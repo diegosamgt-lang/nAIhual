@@ -629,6 +629,25 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .realmap.placing, .realmap.placing .leaflet-interactive { cursor: crosshair; }
 .realmap.placing { outline: 3px solid var(--anil); outline-offset: -3px; }
 .mpop > .row + .row { margin-top: 2px; }
+.campo { display: flex; flex-direction: column; gap: var(--s-3); }
+.campomap-wrap { position: relative; margin: 0 -16px; }
+.campomap { height: 52vh; min-height: 300px; background: var(--piedra); border-block: 1px solid var(--line); }
+.campo-centrar { position: absolute; right: 12px; bottom: 12px; z-index: 500; }
+.campo-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.campo-marcar { grid-column: 1 / -1; min-height: 64px; font-size: 19px; }
+.gpschip { margin: 0; font: 600 14px/1.3 var(--f-data, monospace); color: var(--ink-2); }
+.gpschip.fino { color: var(--ok); } .gpschip.malo { color: var(--check); }
+.gpsbox { margin: 0; padding: 10px 12px; border-radius: var(--r-md); background: var(--check-soft); color: var(--check); font-weight: 700; }
+.gpsbox.fino { background: var(--ok-soft); color: var(--ok); }
+.warn-note { color: var(--check) !important; }
+.marcaform [data-f] { display: none; }
+.marcaform[data-clase="esquina"] [data-f="rotulo"], .marcaform[data-clase="puerta"] [data-f="nombre"], .marcaform[data-clase="puerta"] [data-f="numero"], .marcaform[data-clase="puerta"] [data-f="padre"],
+.marcaform[data-clase="entrada"] [data-f="padre"], .marcaform[data-clase="entrada"] [data-f="para"], .marcaform[data-clase="entrada"] [data-f="numero"], .marcaform[data-clase="gratis"] [data-f="nombre"], .marcaform[data-clase="otro"] [data-f="nombre"] { display: flex; }
+.bform label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 600; }
+.marca-row { flex-direction: row; align-items: center; gap: 12px; }
+.marca-row img, .marca-sinfoto { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: var(--piedra); flex: none; }
+.marca-row > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.marca-row[data-marca-estado="cola"] small { color: var(--check); }
 </style>
 </head>
 <body>
@@ -669,7 +688,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 3.20 · 29-nov-2026';
+var VERSION = 'nAIhual 3.21 · 29-nov-2026';
 var INSTR_VERSION = 'reglas-fijas 3.9';
 var PILOT_MAX = 3;
 var CFG = window.NAIHUAL_CONFIG || {};
@@ -1145,6 +1164,20 @@ var Z3 = {
     entTitle: 'Por revisar', entBody: 'Lo que propone la gente y lo que el chat no supo. Nada de esto se ve hasta que lo aprobés.', entProp: 'Propuesta', entSenal: 'Del chat',
     entPublicar: 'Publicar', entAnotar: 'Anotar', entNo: 'Descartar', entCount: function (n) { return n + ' por revisar'; }, visitante: 'Visitante',
     musica: 'Música para esta caminata', frasesTitle: 'Frases para andar por aquí', frasesBody: 'Español como se habla en Antigua. Un saludo abre puertas.',
+    cmTitulo: 'Modo campo', cmKicker: function (n) { return 'Agente · ' + n; }, cmMarcar: 'Marcar', cmEmpezar: 'Empezar caminata', cmTerminar: 'Terminar caminata', cmTerminarQ: '¿Terminar la caminata?', cmSeguir: 'Seguir caminando',
+    cmDura: function (m, d) { return m + ' min · ' + d + ' m'; }, cmEmpezo: 'Caminata empezada: dejá la pantalla encendida.', cmResumen: 'Caminata guardada', cmResumenTxt: function (m, d, n) { return m + ' minutos, ' + d + ' metros y ' + n + (n === 1 ? ' marca.' : ' marcas.'); },
+    cmSeSube: 'Se está subiendo al buzón. Decile a Claude «leé la caminata».', cmQueda: 'Quedó guardada en este teléfono y se sube sola cuando el servidor esté listo.',
+    cmLocal: 'Aquí todo queda en este teléfono.', cmTodoArriba: 'Todo está en el buzón.', cmPorSubir: function (n) { return n + (n === 1 ? ' cosa por subir' : ' cosas por subir') + ': se suben solas cuando hay señal.'; },
+    cmFaltaServidor: 'Falta pegar el servidor nuevo: todo se guarda en este teléfono y se sube después, sin perder nada.', cmSinLock: 'Este teléfono no deja mantener la pantalla encendida: si se bloquea, la caminata se pausa. Tocá la pantalla de vez en cuando.',
+    cmGpsEspera: 'GPS: buscando…', cmGpsNo: 'GPS apagado o sin permiso. Activá la ubicación para nAIhual.', cmGps: function (a) { return 'GPS: ±' + a + ' m'; }, cmGrabando: 'grabando', cmCentrar: 'Centrar',
+    cmAfinando: 'Afinando el punto… quedate quieto mientras tomás la foto.', cmAfinado: function (a, n) { return (a <= 6 ? 'Punto fino' : 'Afinando') + ': ±' + a + ' m · ' + n + (n === 1 ? ' lectura' : ' lecturas'); }, cmEsperando: 'Esperando el GPS…', cmSinGps: 'Todavía no hay punto del GPS. Esperá unos segundos.',
+    cmPuntoGuardado: function (a) { return 'Punto guardado: ±' + (a || '?') + ' m'; }, cmRemedir: 'Volver a medir aquí', cmEditar: 'Editar marca', cmFoto: 'Tomar foto', cmFotoNota: 'Sin caras de gente. De la esquina, en diagonal.',
+    cmQueEs: '¿Qué es?', cmClase: { esquina: 'Esquina', puerta: 'Puerta o local', entrada: 'Entrada', gratis: 'Gratis o mirador', noche: 'De noche', otro: 'Otro' },
+    cmParteDe: '¿Es parte de un lugar que ya está?', cmNombre: '¿Qué es? (nombre)', cmRotulo: 'Rótulo (tal como está escrito)', cmSinRotulo: 'Sin rótulo', cmNumero: 'Número de casa', cmPadre: '¿De qué lugar grande es?', cmPara: '¿Para qué es esta entrada?', cmParaPh: 'misa, museo, ruinas…',
+    cmNota: 'Nota (podés dictarla con el micrófono del teclado)', cmNotaPh: 'Por qué importa, hacia dónde mirás, la mejor hora…', cmGoogle: 'Enlace de Google Maps (para comprobar)',
+    cmGuardada: 'Marca guardada.', cmGuardadaTel: 'Marca guardada en este teléfono.', cmLejosGoogle: function (d) { return 'Ojo: Google lo pone a ' + d + ' m de tu punto. Queda como duda.'; }, cmDuda: 'duda con Google', cmEnTelefono: 'en el teléfono',
+    cmHoy: function (n) { return 'Hoy · ' + n + (n === 1 ? ' marca' : ' marcas'); }, cmHoyNada: 'Todavía no marcaste nada hoy.', cmBorrarQ: '¿Borrar esta marca?',
+    cmNotaClaude: 'Nota para Claude', cmNotaClaudeTxt: 'Correcciones, ideas o lo que querés que Claude sepa. La lee al empezar cada sesión.', cmNotaLista: 'Nota guardada para Claude.', cmSinMapa: 'El mapa no cargó (sin señal). Igual podés marcar: se guarda con tu punto.',
     pinPoner: 'Poner pin', pinCancelar: 'Cancelar', pinEstoy: 'Estoy aquí', pinEnlace: 'Pegar enlace', pinToca: 'Tocá el punto exacto en el mapa.', pinTitle: 'Nuevo pin', pinAqui: 'El punto ya quedó marcado.', pinEnlaceNota: 'Pegá el enlace de Google Maps (el largo, desde la compu, trae el punto; el corto del teléfono no).',
     pinNombre: 'Nombre del lugar', pinCat: 'Categoría', pinNota: 'Nota (opcional)', pinNotaPh: 'Por qué vale la pena, qué pedir…', pinBorrador: 'Guardar borrador', pinPublicar: 'Publicar', pinBorrar: 'Borrar', pinBorrarQ: '¿Borrar este pin?',
     pinFaltaNombre: 'Escribí el nombre del lugar.', pinSinPunto: 'Ese enlace no trae el punto. Tocá el mapa o usá «Estoy aquí».', pinLejos: 'Ese punto queda lejos de Antigua. Revisalo.', pinGeoNo: 'No se pudo saber dónde estás. Tocá el mapa.', pinBuscando: 'Buscando dónde estás…',
@@ -1172,6 +1205,20 @@ var Z3 = {
     entTitle: 'To review', entBody: 'What people suggest and what the chat didn’t know. None of this shows until you approve it.', entProp: 'Suggestion', entSenal: 'From the chat',
     entPublicar: 'Post', entAnotar: 'Note it', entNo: 'Discard', entCount: function (n) { return n + ' to review'; }, visitante: 'Visitor',
     musica: 'Music for this walk', frasesTitle: 'Phrases to get around', frasesBody: 'Spanish as it’s spoken in Antigua. A greeting opens doors.',
+    cmTitulo: 'Field mode', cmKicker: function (n) { return 'Agent · ' + n; }, cmMarcar: 'Mark', cmEmpezar: 'Start walk', cmTerminar: 'End walk', cmTerminarQ: 'End the walk?', cmSeguir: 'Keep walking',
+    cmDura: function (m, d) { return m + ' min · ' + d + ' m'; }, cmEmpezo: 'Walk started: keep the screen on.', cmResumen: 'Walk saved', cmResumenTxt: function (m, d, n) { return m + ' minutes, ' + d + ' metres and ' + n + (n === 1 ? ' mark.' : ' marks.'); },
+    cmSeSube: 'Uploading to the inbox. Tell Claude “read the walk”.', cmQueda: 'Saved on this phone; it uploads by itself once the server is ready.',
+    cmLocal: 'Here everything stays on this phone.', cmTodoArriba: 'Everything is in the inbox.', cmPorSubir: function (n) { return n + (n === 1 ? ' item to upload' : ' items to upload') + ': they upload when there is signal.'; },
+    cmFaltaServidor: 'The new server isn’t pasted yet: everything is saved on this phone and uploaded later, nothing lost.', cmSinLock: 'This phone can’t keep the screen on: if it locks, the walk pauses. Tap the screen now and then.',
+    cmGpsEspera: 'GPS: searching…', cmGpsNo: 'GPS off or not allowed. Turn on location for nAIhual.', cmGps: function (a) { return 'GPS: ±' + a + ' m'; }, cmGrabando: 'recording', cmCentrar: 'Center',
+    cmAfinando: 'Refining the spot… stay still while you take the photo.', cmAfinado: function (a, n) { return (a <= 6 ? 'Spot is precise' : 'Refining') + ': ±' + a + ' m · ' + n + (n === 1 ? ' reading' : ' readings'); }, cmEsperando: 'Waiting for GPS…', cmSinGps: 'No GPS fix yet. Wait a few seconds.',
+    cmPuntoGuardado: function (a) { return 'Saved spot: ±' + (a || '?') + ' m'; }, cmRemedir: 'Measure again here', cmEditar: 'Edit mark', cmFoto: 'Take photo', cmFotoNota: 'No faces. Corners, diagonally.',
+    cmQueEs: 'What is it?', cmClase: { esquina: 'Corner', puerta: 'Door or shop', entrada: 'Entrance', gratis: 'Free or viewpoint', noche: 'At night', otro: 'Other' },
+    cmParteDe: 'Is it part of a place already here?', cmNombre: 'What is it? (name)', cmRotulo: 'Street sign (as written)', cmSinRotulo: 'No sign', cmNumero: 'House number', cmPadre: 'Which big place is it part of?', cmPara: 'What is this entrance for?', cmParaPh: 'mass, museum, ruins…',
+    cmNota: 'Note (you can dictate it with the keyboard mic)', cmNotaPh: 'Why it matters, where you face, best time…', cmGoogle: 'Google Maps link (to check)',
+    cmGuardada: 'Mark saved.', cmGuardadaTel: 'Mark saved on this phone.', cmLejosGoogle: function (d) { return 'Heads up: Google places it ' + d + ' m from your spot. Marked as a doubt.'; }, cmDuda: 'doubt vs Google', cmEnTelefono: 'on the phone',
+    cmHoy: function (n) { return 'Today · ' + n + (n === 1 ? ' mark' : ' marks'); }, cmHoyNada: 'Nothing marked today yet.', cmBorrarQ: 'Delete this mark?',
+    cmNotaClaude: 'Note for Claude', cmNotaClaudeTxt: 'Corrections, ideas or anything Claude should know. Read at the start of each session.', cmNotaLista: 'Note saved for Claude.', cmSinMapa: 'The map didn’t load (no signal). You can still mark: it saves with your spot.',
     pinPoner: 'Drop a pin', pinCancelar: 'Cancel', pinEstoy: 'I’m here', pinEnlace: 'Paste a link', pinToca: 'Tap the exact spot on the map.', pinTitle: 'New pin', pinAqui: 'The spot is marked.', pinEnlaceNota: 'Paste the Google Maps link (the long one from a computer has the spot; the short phone link doesn’t).',
     pinNombre: 'Name of the place', pinCat: 'Category', pinNota: 'Note (optional)', pinNotaPh: 'Why it’s worth it, what to order…', pinBorrador: 'Save draft', pinPublicar: 'Publish', pinBorrar: 'Delete', pinBorrarQ: 'Delete this pin?',
     pinFaltaNombre: 'Type the name of the place.', pinSinPunto: 'That link has no spot. Tap the map or use “I’m here”.', pinLejos: 'That spot is far from Antigua. Check it.', pinGeoNo: 'Couldn’t find where you are. Tap the map.', pinBuscando: 'Finding where you are…',
@@ -1714,7 +1761,7 @@ try { var ag0 = JSON.parse(localStorage.getItem(AG_LS) || 'null'); if (ag0 && ty
 if (LIBRE) { AG.alias = ''; AG.clave = ''; }
 BETA_ON = DATA_ON && (LIBRE || AG.era);
 function agSave() { try { localStorage.setItem(AG_LS, JSON.stringify({ alias: AG.alias, clave: AG.clave, agente: BETA_ON && !LIBRE, aprender: AG.aprender })); } catch (e) {} }
-var SOLO_AGENTE = { beta: 1, galeria: 1, registro: 1, cerebro: 1, taller: 1 };
+var SOLO_AGENTE = { beta: 1, galeria: 1, registro: 1, cerebro: 1, taller: 1, campo: 1 };
 // Sale del modo agente (lo pidió, o el servidor dijo que la palabra ya no es esa).
 function agOut(msg) {
   if (LIBRE || (!BETA_ON && !AG.clave)) return;
@@ -1746,7 +1793,7 @@ function agCambiar(actual, nueva) {
 // Buzón compartido (mismo servidor). Imita lo que usa la app de la base del visor: collection().add/onSnapshot y doc().set/update/delete.
 // Se lee todo de una vez al entrar, después de escribir y cada minuto mientras la app está a la vista. Si nada cambió, no se redibuja.
 function remoteDb(base) {
-  var subs = {}, last = {}, sig = {}, COLS = ['beta', 'galeria', 'memoria', 'aprendido', 'entrada'], busy = false, again = false, forced = false, n = 0, when = 0;
+  var subs = {}, last = {}, sig = {}, COLS = ['beta', 'galeria', 'memoria', 'aprendido', 'entrada', 'campo'], busy = false, again = false, forced = false, n = 0, when = 0;
   function heads(body) { var h = {}; if (body) h['Content-Type'] = 'text/plain;charset=utf-8'; if (AG.clave) h['X-Naihual-Key'] = AG.clave; return h; }
   function req(method, path, body) {
     return fetch(base + path, { method: method, headers: heads(body), body: body ? JSON.stringify(body) : undefined })
@@ -1769,7 +1816,7 @@ function remoteDb(base) {
     // Con el servidor anterior, cada 10 lecturas se vuelve a probar si ya es el nuevo.
     var p = AG.server === 1 && ++n % 10 ? viejo() : fetch(base + 'buzon', { headers: heads() }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.cols || typeof d.v !== 'number') return viejo();
-      AG.server = d.v; AG.candado = !!d.candado;
+      AG.server = d.v; AG.candado = !!d.candado; AG.campo = Array.isArray(d.cols.campo);
       if (AG.candado && BETA_ON && !d.agente) agOut(AG.clave ? 'claveMala' : 'pideClave');
       COLS.forEach(function (c) { emit(c, d.cols[c] || []); });
     }, function () { return AG.clave ? null : viejo(); });
@@ -2053,6 +2100,7 @@ if (DATA_ON) {
       db.collection('galeria').onSnapshot(function (snap) { GAL.items = soloPub(docsOf(snap)); betaRefresh(); }, function () {});
       db.collection('memoria').onSnapshot(function (snap) { MEM.items = soloPub(docsOf(snap)).filter(function (x) { return typeof x.texto === 'string'; }); betaRefresh(); }, function () {});
       db.collection('aprendido').onSnapshot(function (snap) { LEARN.items = soloPub(docsOf(snap)).filter(function (x) { return typeof x.texto === 'string'; }); betaRefresh(); }, function () { learnLoadLocal(); betaRefresh(); });
+      if (!visor) db.collection('campo').onSnapshot(function (snap) { CAMPO.items = BETA_ON ? docsOf(snap) : []; if (S.view === 'campo') campoPintar(); }, function () {});
       if (!visor) db.collection('entrada').onSnapshot(function (snap) { ENTRADA.items = BETA_ON ? docsOf(snap).filter(function (x) { return typeof x.texto === 'string'; }) : []; betaRefresh(); }, function () {});
       betaRefresh();
   };
@@ -2320,7 +2368,7 @@ function betaFichaHTML(p) {
 function betaCard() {
   var x = X(), n = BETA.items.length;
   return '<div class="wpad" data-beta-card><span class="eyebrow">' + esc(x.betaKicker) + ' · ' + esc(x.betaCount(n)) + (ENTRADA.items.length ? ' · <b data-ent-count>' + esc(Z().entCount(ENTRADA.items.length)) + '</b>' : '') + '</span><p>' + esc(x.betaBody) + '</p>' +
-    '<div class="row"><button type="button" class="btn primary" data-publish>' + icon('plus', 'sm') + esc(x.publish) + '</button><button type="button" class="btn" data-go="beta">' + esc(x.betaOpen) + '</button><button type="button" class="btn ghost" data-go="cerebro">' + icon('spark', 'sm') + esc(x.cereBtn) + '</button></div></div>';
+    '<div class="row"><button type="button" class="btn primary" data-go="campo" data-ir-campo>' + icon('nav', 'sm') + esc(Z().cmTitulo) + '</button><button type="button" class="btn" data-publish>' + icon('plus', 'sm') + esc(x.publish) + '</button><button type="button" class="btn" data-go="beta">' + esc(x.betaOpen) + '</button><button type="button" class="btn ghost" data-go="cerebro">' + icon('spark', 'sm') + esc(x.cereBtn) + '</button></div></div>';
 }
 function byDate(a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); }
 function bqRows(q) {
@@ -2421,6 +2469,8 @@ function betaSubmit(form) {
   var x = X(), f = form.elements, kind = form.getAttribute('data-bform');
   if (kind === 'agente') { agIn(f.alias.value, f.clave ? f.clave.value : ''); return; }
   if (kind === 'pin') { pinSave(form, 'borrador'); return; }
+  if (kind === 'marca') { marcaGuardar(form); return; }
+  if (kind === 'notaclaude') { notaClaudeGuardar(form); return; }
   if (kind === 'clave') { agCambiar(f.actual ? f.actual.value : '', f.nueva.value); return; }
   if (kind === 'propuesta') {
     var qn = String(f.nombre.value || '').trim(), qt = String(f.texto.value || '').trim(), qm = String(f.maps.value || '').trim(), qmsg = form.querySelector('[data-post-msg]');
@@ -2822,7 +2872,8 @@ var CAT_COLOR = { cafe: '#8a5a2b', comida: '#b3472d', postres: '#c27b98', noche:
 // ===================== PINES (3.20) =====================
 // Un pin es un lugar que un agente marca en el mapa: nombre, categoría, nota, el punto y, si quiere, el enlace de Maps.
 // Borrador = solo lo ven los agentes. Publicado = sale en el mapa de todos, con el nombre de quien lo puso.
-var PIN = { poniendo: false };
+var PIN = { poniendo: false, cat: 'comida' };
+try { var pc0 = localStorage.getItem('naihual.pin.cat'); if (pc0) PIN.cat = pc0; } catch (e) {}
 function pinesList() { return DATA_ON ? BETA.items.filter(function (x) { return x.tipo === 'pin' && isFinite(x.lat) && isFinite(x.lng) && String(x.nombre || '').trim(); }) : []; }
 // Cerca de Antigua y sus aldeas (Sacatepéquez). Un punto más lejos casi siempre es un error de dedo o de enlace.
 function pinCerca(lat, lng) { return lat > 14.4 && lat < 14.72 && lng > -90.95 && lng < -90.55; }
@@ -2837,7 +2888,7 @@ function pinForm(lat, lng) {
   return '<form class="bform" data-bform="pin"' + (hay ? ' data-lat="' + (+lat).toFixed(6) + '" data-lng="' + (+lng).toFixed(6) + '"' : '') + '><h2>' + esc(z.pinTitle) + '</h2>' +
     '<p class="muted" data-pin-donde>' + esc(hay ? z.pinAqui : z.pinEnlaceNota) + '</p>' +
     '<label>' + esc(z.pinNombre) + '<input type="text" name="nombre" maxlength="80" required autocomplete="off"></label>' +
-    '<label>' + esc(z.pinCat) + '<select name="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === 'comida' ? ' selected' : '') + '>' + esc(c[1][lang]) + '</option>'; }).join('') + '</select></label>' +
+    '<label>' + esc(z.pinCat) + '<select name="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === (CATS[PIN.cat] ? PIN.cat : 'comida') ? ' selected' : '') + '>' + esc(c[1][lang]) + '</option>'; }).join('') + '</select></label>' +
     '<label>' + esc(z.pinNota) + '<textarea name="nota" maxlength="300" placeholder="' + esc(z.pinNotaPh) + '"></textarea></label>' +
     '<label>' + esc(x.postMaps) + '<input type="url" name="maps" inputmode="url" autocomplete="off" placeholder="https://www.google.com/maps/…"' + (hay ? '' : ' required') + '></label>' +
     '<p class="note" role="status" data-post-msg></p>' +
@@ -2853,6 +2904,7 @@ function pinSave(form, estado) {
   if (!isFinite(lat) || !isFinite(lng)) { var d = pinDeEnlace(maps); if (!d) { say(z.pinSinPunto); return; } lat = d.lat; lng = d.lng; }
   if (!pinCerca(lat, lng)) { say(z.pinLejos); return; }
   var cat = CATS[f.categoria.value] ? f.categoria.value : 'comida', pub = estado === 'publicado';
+  PIN.cat = cat; try { localStorage.setItem('naihual.pin.cat', cat); } catch (e) {}
   var item = { tipo: 'pin', nombre: nombre.slice(0, 80), categoria: cat, nota: String(f.nota.value || '').trim().slice(0, 300), lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, maps: maps.slice(0, 500), estado: pub ? 'publicado' : 'borrador', pub: pub ? 1 : 0 };
   form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
   betaAdd(item, '', function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); HOME.centro = [item.lat, item.lng]; toast(true, pub ? z.pinPublicado : z.pinGuardado); });
@@ -2874,7 +2926,7 @@ function pinAqui() {
     var la = p.coords.latitude, ln = p.coords.longitude;
     if (!pinCerca(la, ln)) { toast(false, z.pinLejos); return; }
     openDialog(pinForm(la, ln));
-  }, function () { toast(false, z.pinGeoNo); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  }, function () { toast(false, z.pinGeoNo); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
 }
 function pinPoner(on) {
   PIN.poniendo = on; var el = document.getElementById('realmap'); if (el) el.classList.toggle('placing', on);
@@ -2885,7 +2937,7 @@ function pinPoner(on) {
 function pinBarHTML() {
   if (!BETA_ON) return '';
   var z = Z(), nb = pinesList().filter(function (x) { return x.estado !== 'publicado'; }).length;
-  return '<div class="pin-bar" data-pin-bar><button type="button" class="btn primary sm" data-pin-modo aria-pressed="false">' + icon('plus', 'sm') + esc(z.pinPoner) + '</button>' +
+  return '<div class="pin-bar" data-pin-bar><button type="button" class="btn sm" data-go="campo" data-ir-campo>' + icon('nav', 'sm') + esc(Z().cmTitulo) + '</button><button type="button" class="btn primary sm" data-pin-modo aria-pressed="false">' + icon('plus', 'sm') + esc(z.pinPoner) + '</button>' +
     '<button type="button" class="btn sm" data-pin-aqui>' + icon('pin', 'sm') + esc(z.pinEstoy) + '</button><button type="button" class="btn sm" data-pin-enlace>' + esc(z.pinEnlace) + '</button>' +
     (nb ? '<button type="button" class="linkish" data-go="beta" data-pin-borradores>' + esc(z.pinBorradores(nb)) + '</button>' : '') + '</div>' +
     '<p class="note pin-hint" data-pin-hint hidden role="status">' + esc(z.pinToca) + '</p>';
@@ -2907,6 +2959,291 @@ function pinPopup(it) {
     '<span class="row"><a class="btn primary" href="' + esc(ir) + '" target="_blank" rel="noopener" data-vamos-name="' + esc(it.nombre) + '">' + icon('pin', 'sm') + esc(t.maps) + '</a>' + (maps ? '<a class="btn" href="' + esc(maps) + '" target="_blank" rel="noopener">' + esc(t.info) + '</a>' : '') + '</span>' +
     (BETA_ON ? '<span class="row">' + (pub ? '' : '<button type="button" class="btn primary" data-pin-pub="' + esc(it._id) + '">' + esc(z.pinPublicar) + '</button>') + '<button type="button" class="btn" data-pin-borrar="' + esc(it._id) + '">' + esc(z.pinBorrar) + '</button></span>' : '') + '</div>';
 }
+// ===================== MODO CAMPO (3.21) · el Agente 0 levanta la ciudad caminando =====================
+// Todo dentro de la app: grabar la caminata (con la pantalla encendida), «Marcar» con foto y GPS promediado, un toque para decir qué es,
+// nota, número de casa, enlace de Google para comprobar. Sin señal no se pierde nada: todo va primero a este teléfono (cola) y se sube después.
+// Lo del campo es privado: va a la colección «campo» del buzón, que el visitante nunca recibe.
+var CAMPO = { items: [], cola: [], caminata: null, watch: null, pos: null, medir: null, lock: null, map: null, capas: null, seguir: true, subiendo: false, urls: {}, clase: 'esquina', editar: '' };
+var CAMPO_LS = 'naihual.caminata', CLASES = ['esquina', 'puerta', 'entrada', 'gratis', 'noche', 'otro'];
+var CLASE_COLOR = { esquina: '#1d2125', puerta: '#b3472d', entrada: '#6b5a3e', gratis: '#3d7a4b', noche: '#3c3f8f', otro: '#62676d' };
+try { var cc0 = localStorage.getItem('naihual.campo.clase'); if (CLASES.indexOf(cc0) >= 0) CAMPO.clase = cc0; } catch (e) {}
+function metros(a, b, c, d) { var k = Math.PI / 180, x = (d - b) * k * Math.cos((a + c) / 2 * k), y = (c - a) * k; return Math.sqrt(x * x + y * y) * 6371000; }
+// --- Cola en este teléfono (IndexedDB guarda también las fotos). Si no hay IndexedDB, queda en memoria y se avisa. ---
+var IDB = null;
+function idb() {
+  if (IDB) return IDB;
+  IDB = new Promise(function (res, rej) {
+    try { var r = indexedDB.open('naihual-campo', 1); r.onupgradeneeded = function () { r.result.createObjectStore('cola', { keyPath: 'k' }); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); }
+  });
+  return IDB;
+}
+function colaTx(modo, fn) { return idb().then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction('cola', modo), st = tx.objectStore('cola'), out = fn(st); tx.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); }; tx.onerror = function () { rej(tx.error); }; }); }); }
+function colaCargar() { return colaTx('readonly', function (st) { return st.getAll(); }).then(function (a) { CAMPO.cola = (a || []).sort(function (x, y) { return x.k < y.k ? -1 : 1; }); }, function () {}); }
+function colaPoner(it) { CAMPO.cola = CAMPO.cola.filter(function (x) { return x.k !== it.k; }).concat([it]); return colaTx('readwrite', function (st) { st.put(it); }).catch(function () { CAMPO.sinIdb = true; }); }
+function colaQuitar(k) { CAMPO.cola = CAMPO.cola.filter(function (x) { return x.k !== k; }); return colaTx('readwrite', function (st) { st.delete(k); }).catch(function () {}); }
+function nuevaK() { return 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+// El buzón ya entiende el campo cuando el servidor nuevo está pegado.
+function campoServidor() { return !LIBRE && !!BETA.db && BETA.where === 'buzon' && AG.campo === true; }
+// Sube lo que está en la cola, en orden. Si algo falla (sin señal), se detiene y lo intenta después.
+function colaSubir() {
+  if (CAMPO.subiendo || !campoServidor() || !CAMPO.cola.length) return Promise.resolve();
+  CAMPO.subiendo = true;
+  var fotos = remoteAssets(SERVER_BASE);
+  var paso = function () {
+    var it = CAMPO.cola[0]; if (!it) return Promise.resolve();
+    var antes = it.foto && !it.doc.foto ? fotos.upload(it.foto).then(function (a) { it.doc.foto = a.url; it.doc.foto_id = a.id; return colaPoner(it); }) : Promise.resolve();
+    return antes.then(function () {
+      if (it.id) return BETA.db.doc('campo/' + it.id).update(it.doc).then(function () { return it.id; });
+      return BETA.db.collection('campo').add(it.doc).then(function (r) { return r.id; });
+    }).then(function () { if (CAMPO.urls[it.k]) { URL.revokeObjectURL(CAMPO.urls[it.k]); delete CAMPO.urls[it.k]; } return colaQuitar(it.k); }).then(paso);
+  };
+  return paso().then(function () { CAMPO.subiendo = false; campoPintar(); }, function () { CAMPO.subiendo = false; campoPintar(); });
+}
+window.addEventListener('online', function () { colaSubir(); });
+// --- GPS ---
+function gpsEncender() {
+  if (CAMPO.watch !== null || !navigator.geolocation) return;
+  CAMPO.watch = navigator.geolocation.watchPosition(gpsLectura, function () { CAMPO.gpsError = true; campoGps(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+}
+function gpsApagar() { if (CAMPO.watch !== null && !CAMPO.caminata && !CAMPO.medir && S.view !== 'campo') { navigator.geolocation.clearWatch(CAMPO.watch); CAMPO.watch = null; } }
+function gpsLectura(p) {
+  var r = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 99), t: Date.now() };
+  CAMPO.pos = r; CAMPO.gpsError = false;
+  if (CAMPO.medir) { CAMPO.medir.push(r); medirPintar(); }
+  var c = CAMPO.caminata;
+  if (c && r.acc <= 30) {
+    var u = c.pts[c.pts.length - 1];
+    if (!u || metros(u[0], u[1], r.lat, r.lng) >= 6 || r.t - u[3] >= 20000) {
+      if (u) c.metros += metros(u[0], u[1], r.lat, r.lng);
+      c.pts.push([+r.lat.toFixed(6), +r.lng.toFixed(6), r.acc, r.t]);
+      // Cada 300 puntos, un tramo va a la cola (así una caminata larga nunca pesa demasiado).
+      if (c.pts.length - c.corte >= 300) tramoCortar(false);
+      caminataGuardar();
+    }
+  }
+  campoGps(); campoMapaPos();
+}
+// Promedio de las lecturas buenas de los últimos 40 segundos: pesa más la más precisa.
+function medirResultado() {
+  var now = Date.now(), L = (CAMPO.medir || []).filter(function (r) { return now - r.t < 40000; }); if (!L.length) return null;
+  var best = Math.min.apply(null, L.map(function (r) { return r.acc; })), usa = L.filter(function (r) { return r.acc <= Math.max(12, best * 2); });
+  var sw = 0, la = 0, ln = 0; usa.forEach(function (r) { var w = 1 / (r.acc * r.acc); sw += w; la += r.lat * w; ln += r.lng * w; });
+  return { lat: +(la / sw).toFixed(7), lng: +(ln / sw).toFixed(7), acc: Math.max(2, Math.round(Math.min(best, 1 / Math.sqrt(sw)))), n: usa.length };
+}
+// --- Caminata ---
+function caminataGuardar() { try { localStorage.setItem(CAMPO_LS, JSON.stringify(CAMPO.caminata)); } catch (e) {} }
+function caminataEmpezar() {
+  CAMPO.caminata = { id: 'cam-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'), inicio: new Date().toISOString(), pts: [], corte: 0, tramo: 0, metros: 0, marcas: 0 };
+  caminataGuardar(); gpsEncender(); pantallaEncendida(true); render({ keep: true }); toast(true, Z().cmEmpezo);
+}
+function tramoCortar(fin) {
+  var c = CAMPO.caminata; if (!c) return;
+  var pts = c.pts.slice(c.corte ? c.corte - 1 : 0); if (pts.length < 2 && !fin) return;
+  if (pts.length >= 2) colaPoner({ k: nuevaK(), doc: { tipo: 'tramo', caminata: c.id, n: c.tramo++, pts: pts.map(function (p) { return [p[0], p[1], p[2]]; }), desde: new Date(pts[0][3]).toISOString(), hasta: new Date(pts[pts.length - 1][3]).toISOString(), de: AG.alias || '' } });
+  c.corte = c.pts.length; caminataGuardar(); colaSubir();
+}
+function caminataTerminar() {
+  var c = CAMPO.caminata; if (!c) return;
+  tramoCortar(true);
+  colaPoner({ k: nuevaK(), doc: { tipo: 'caminata', caminata: c.id, inicio: c.inicio, fin: new Date().toISOString(), metros: Math.round(c.metros), marcas: c.marcas, puntos: c.pts.length, de: AG.alias || '' } });
+  var z = Z(), min = Math.round((Date.now() - Date.parse(c.inicio)) / 60000);
+  CAMPO.caminata = null; try { localStorage.removeItem(CAMPO_LS); } catch (e) {}
+  pantallaEncendida(false); gpsApagar(); colaSubir(); render({ keep: true });
+  openDialog('<h2>' + esc(z.cmResumen) + '</h2><p>' + esc(z.cmResumenTxt(min, Math.round(c.metros), c.marcas)) + '</p><p class="muted">' + esc(campoServidor() ? z.cmSeSube : z.cmQueda) + '</p><button type="button" class="btn primary" data-close>' + esc(T().close) + '</button>');
+}
+// La pantalla encendida mientras se camina (si el teléfono lo permite). Sin esto, al bloquearse se deja de grabar.
+function pantallaEncendida(on) {
+  if (!on) { if (CAMPO.lock) { try { CAMPO.lock.release(); } catch (e) {} CAMPO.lock = null; } return; }
+  // Se pide una sola vez a la vez, y solo se redibuja si cambió la respuesta (si no, se redibujaría sin parar).
+  var sin = function () { CAMPO.lockPide = false; if (!CAMPO.sinLock) { CAMPO.sinLock = true; campoPintar(); } };
+  if (CAMPO.lock || CAMPO.lockPide) return;
+  if (!navigator.wakeLock) { sin(); return; }
+  CAMPO.lockPide = true;
+  try { navigator.wakeLock.request('screen').then(function (l) { CAMPO.lockPide = false; CAMPO.lock = l; l.addEventListener('release', function () { CAMPO.lock = null; }); if (CAMPO.sinLock) { CAMPO.sinLock = false; campoPintar(); } }, sin); } catch (e) { sin(); }
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && CAMPO.caminata) { pantallaEncendida(true); gpsEncender(); colaSubir(); } });
+// Una caminata que quedó abierta (se cerró la app o se acabó la batería) se puede seguir.
+try { var cam0 = JSON.parse(localStorage.getItem(CAMPO_LS) || 'null'); if (cam0 && cam0.id && Array.isArray(cam0.pts)) CAMPO.caminata = cam0; } catch (e) {}
+// --- Marcar ---
+function cercanos(r) {
+  if (!r) return [];
+  var out = [];
+  PIDS.forEach(function (id) { var p = P[id]; if (p.geo) { var d = metros(r.lat, r.lng, p.geo.lat, p.geo.lng); if (d <= 35) out.push([d, p.name]); } });
+  campoTodos().forEach(function (it) { var x = it.doc; if (x.tipo === 'marca' && x.nombre && isFinite(x.lat)) { var d = metros(r.lat, r.lng, x.lat, x.lng); if (d <= 35) out.push([d, x.padre || x.nombre]); } });
+  return out.sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).slice(0, 3);
+}
+function marcaForm(it) {
+  var z = Z(), x = X(), d = it ? it.doc : {}, clase = it ? d.clase : CAMPO.clase;
+  var nombres = PIDS.map(function (id) { return P[id].name; }).concat(campoTodos().map(function (q) { return q.doc.nombre; })).filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+  return '<form class="bform marcaform" data-bform="marca" data-clase="' + esc(clase) + '"' + (it ? ' data-editar="' + esc(it.k) + '"' : '') + '><h2>' + esc(it ? z.cmEditar : z.cmMarcar) + '</h2>' +
+    '<p class="gpsbox" data-medir role="status">' + esc(it ? z.cmPuntoGuardado(d.acc) : z.cmAfinando) + '</p>' +
+    (it ? '<button type="button" class="btn sm" data-marca-remedir>' + icon('pin', 'sm') + esc(z.cmRemedir) + '</button>' : '') +
+    '<label class="fototile" data-fototile><input type="file" name="foto" accept="image/*" capture="environment"><span class="fototile-in" data-foto-prev>' + (it && (d.foto || it.foto) ? '<img src="' + esc(d.foto ? safeHttps(d.foto) : campoUrl(it)) + '" alt="">' : icon('plus') + '<b>' + esc(z.cmFoto) + '</b><small>' + esc(z.cmFotoNota) + '</small>') + '</span></label>' +
+    '<div class="temas" role="radiogroup" aria-label="' + esc(z.cmQueEs) + '">' + CLASES.map(function (c) { return '<label class="chip"><input type="radio" name="clase" value="' + c + '"' + (c === clase ? ' checked' : '') + '>' + esc(z.cmClase[c]) + '</label>'; }).join('') + '</div>' +
+    '<div data-cerca></div>' +
+    '<label data-f="nombre">' + esc(z.cmNombre) + '<input type="text" name="nombre" maxlength="100" autocomplete="off" value="' + esc(d.nombre || '') + '"></label>' +
+    '<label data-f="rotulo">' + esc(z.cmRotulo) + '<input type="text" name="rotulo" maxlength="80" autocomplete="off" placeholder="6a Calle Poniente" value="' + esc(d.rotulo || '') + '"></label>' +
+    '<label class="check" data-f="rotulo"><input type="checkbox" name="sin_rotulo"' + (d.sin_rotulo ? ' checked' : '') + '> ' + esc(z.cmSinRotulo) + '</label>' +
+    '<label data-f="numero">' + esc(z.cmNumero) + '<input type="text" name="numero" maxlength="20" inputmode="text" autocomplete="off" value="' + esc(d.numero || '') + '"></label>' +
+    '<label data-f="padre">' + esc(z.cmPadre) + '<input type="text" name="padre" list="dl-padres" maxlength="100" autocomplete="off" value="' + esc(d.padre || '') + '"></label>' +
+    '<label data-f="para">' + esc(z.cmPara) + '<input type="text" name="para" maxlength="80" autocomplete="off" placeholder="' + esc(z.cmParaPh) + '" value="' + esc(d.para || '') + '"></label>' +
+    '<datalist id="dl-padres">' + nombres.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+    '<label>' + esc(z.cmNota) + '<textarea name="nota" maxlength="600" placeholder="' + esc(z.cmNotaPh) + '">' + esc(d.nota || '') + '</textarea></label>' +
+    '<label>' + esc(z.cmGoogle) + '<input type="url" name="google" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/…" value="' + esc(d.google_url || '') + '"></label>' +
+    '<p class="note" role="status" data-post-msg></p>' +
+    '<div class="row"><button type="submit" class="btn primary" data-marca-guardar' + (it ? '' : ' disabled') + '>' + esc(it ? x.save : z.cmEsperando) + '</button>' + (it ? '<button type="button" class="btn" data-marca-borrar="' + esc(it.k) + '">' + esc(Z().pinBorrar) + '</button>' : '') + '<button type="button" class="btn ghost" data-close>' + esc(T().close) + '</button></div></form>';
+}
+function medirPintar() {
+  var box = document.querySelector('[data-medir]'); if (!box || !CAMPO.medir) return;
+  var z = Z(), r = medirResultado(), b = document.querySelector('[data-marca-guardar]');
+  box.textContent = r ? z.cmAfinado(r.acc, r.n) : z.cmAfinando; box.setAttribute('data-acc', r ? r.acc : '');
+  box.classList.toggle('fino', !!r && r.acc <= 6);
+  if (b && r) { b.disabled = false; b.textContent = X().save; }
+  var cerca = document.querySelector('[data-cerca]');
+  if (cerca && r && !cerca.getAttribute('data-hecho')) { var ns = cercanos(r); if (ns.length) { cerca.setAttribute('data-hecho', '1'); cerca.innerHTML = '<p class="note">' + esc(z.cmParteDe) + '</p><div class="chips">' + ns.map(function (n) { return '<button type="button" class="chip" data-marca-padre="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>'; } }
+}
+function marcaAbrir() {
+  CAMPO.medir = []; CAMPO.editar = ''; gpsEncender();
+  if (CAMPO.pos && Date.now() - CAMPO.pos.t < 3000) CAMPO.medir.push(CAMPO.pos);
+  openDialog(marcaForm()); medirPintar();
+}
+function marcaEditar(k) {
+  var it = campoTodos().filter(function (x) { return x.k === k; })[0]; if (!it) return;
+  CAMPO.medir = null; CAMPO.editar = k; openDialog(marcaForm(it));
+}
+function marcaGuardar(form) {
+  var z = Z(), f = form.elements, msg = form.querySelector('[data-post-msg]'), k = form.getAttribute('data-editar');
+  var clase = (form.querySelector('input[name="clase"]:checked') || {}).value || 'otro';
+  var g = String(f.google.value || '').trim(); if (g && !MAPS_RE.test(g)) { msg.textContent = X().badMaps; return; }
+  var r = CAMPO.medir ? medirResultado() : null;
+  if (!k && !r) { msg.textContent = z.cmSinGps; return; }
+  var cambios = { clase: clase, nombre: String(f.nombre.value || '').trim().slice(0, 100), rotulo: String(f.rotulo.value || '').trim().slice(0, 80), sin_rotulo: !!f.sin_rotulo.checked,
+    numero: String(f.numero.value || '').trim().slice(0, 20), padre: String(f.padre.value || '').trim().slice(0, 100), para: String(f.para.value || '').trim().slice(0, 80), nota: String(f.nota.value || '').trim().slice(0, 600), google_url: g.slice(0, 500) };
+  if (r) { cambios.lat = r.lat; cambios.lng = r.lng; cambios.acc = r.acc; cambios.lecturas = r.n; }
+  CAMPO.clase = clase; try { localStorage.setItem('naihual.campo.clase', clase); } catch (e) {}
+  var fi = form.querySelector('input[name="foto"]'), file = fi && fi.files && fi.files[0];
+  var sigue = function (blob) {
+    var it;
+    if (k) {
+      it = campoTodos().filter(function (x) { return x.k === k; })[0]; if (!it) return;
+      it = { k: it.cola ? it.k : nuevaK(), id: it.cola ? it.id : it.id, doc: Object.assign({}, it.doc, cambios), foto: blob || it.foto || null };
+      if (blob) { delete it.doc.foto; delete it.doc.foto_id; }
+    } else {
+      it = { k: nuevaK(), doc: Object.assign({ tipo: 'marca', caminata: CAMPO.caminata ? CAMPO.caminata.id : null, fecha: new Date().toISOString(), de: AG.alias || '' }, cambios), foto: blob || null };
+      if (CAMPO.caminata) { CAMPO.caminata.marcas++; caminataGuardar(); }
+    }
+    colaPoner(it).then(function () {
+      CAMPO.medir = null; gpsApagar();
+      var dl = document.getElementById('dlg'); if (dl.open) dl.close();
+      toast(true, campoServidor() ? z.cmGuardada : z.cmGuardadaTel);
+      // Comprobación con Google (si hay señal): se guarda el punto de Google y la distancia, nunca nada más.
+      if (g && campoServidor()) googleComprobar(it);
+      campoPintar(); colaSubir();
+    });
+  };
+  var b = form.querySelector('[data-marca-guardar]'); if (b) { b.disabled = true; b.textContent = X().uploading; }
+  if (file) shrinkPhoto(file).then(sigue, function () { msg.textContent = X().photoFail; if (b) { b.disabled = false; b.textContent = X().save; } });
+  else sigue(null);
+}
+function googleComprobar(it) {
+  var h = AG.clave ? { 'X-Naihual-Key': AG.clave } : {};
+  fetch(SERVER_BASE + 'enlace?u=' + encodeURIComponent(it.doc.google_url), { headers: h }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !isFinite(d.lat) || d.lat === null) return;
+    var dist = Math.round(metros(it.doc.lat, it.doc.lng, d.lat, d.lng));
+    it.doc.google = { lat: d.lat, lng: d.lng, nombre: String(d.nombre || '').slice(0, 120), distancia: dist };
+    it.doc.duda = dist > 30;
+    return colaPoner(it).then(function () { colaSubir(); if (dist > 30) toast(false, Z().cmLejosGoogle(dist)); });
+  }, function () {});
+}
+function notaClaude() {
+  var z = Z();
+  openDialog('<form class="bform" data-bform="notaclaude"><h2>' + esc(z.cmNotaClaude) + '</h2><p class="muted">' + esc(z.cmNotaClaudeTxt) + '</p><label><span class="sr-label">' + esc(z.cmNotaClaude) + '</span><textarea name="texto" maxlength="2000" required></textarea></label>' +
+    '<div class="row"><button type="submit" class="btn primary">' + esc(X().save) + '</button><button type="button" class="btn ghost" data-close>' + esc(T().close) + '</button></div></form>');
+}
+function notaClaudeGuardar(form) {
+  var t = String(form.elements.texto.value || '').trim(); if (!t) return;
+  var doc = { tipo: 'nota_claude', texto: t.slice(0, 2000), fecha: new Date().toISOString(), de: AG.alias || '' };
+  if (CAMPO.pos && Date.now() - CAMPO.pos.t < 60000) { doc.lat = +CAMPO.pos.lat.toFixed(6); doc.lng = +CAMPO.pos.lng.toFixed(6); }
+  colaPoner({ k: nuevaK(), doc: doc }).then(function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); toast(true, Z().cmNotaLista); campoPintar(); colaSubir(); });
+}
+// Todo lo del campo: lo que ya está en el buzón y lo que espera en la cola (la cola manda si es la misma marca).
+function campoTodos() {
+  var enCola = {}; CAMPO.cola.forEach(function (q) { if (q.id) enCola[q.id] = 1; });
+  return CAMPO.cola.map(function (q) { return { k: q.k, id: q.id, doc: q.doc, foto: q.foto, cola: true }; })
+    .concat(CAMPO.items.filter(function (x) { return !enCola[x._id]; }).map(function (x) { var d = Object.assign({}, x); delete d._id; return { k: 'srv-' + x._id, id: x._id, doc: d, cola: false }; }));
+}
+function campoUrl(it) { if (!it.foto) return ''; if (!CAMPO.urls[it.k]) CAMPO.urls[it.k] = URL.createObjectURL(it.foto); return CAMPO.urls[it.k]; }
+function marcaBorrar(k) {
+  var it = campoTodos().filter(function (x) { return x.k === k; })[0]; if (!it) return;
+  var dl = document.getElementById('dlg'); if (dl.open) dl.close();
+  var fin = function () { campoPintar(); toast(true, X().toastDeleted); };
+  if (it.cola) { colaQuitar(it.k).then(function () { if (it.id && BETA.db) BETA.db.doc('campo/' + it.id).delete().catch(function () {}); fin(); }); return; }
+  if (BETA.db) BETA.db.doc('campo/' + it.id).delete().then(fin, function () { toast(false); });
+}
+// --- Pantalla ---
+function campoHTML() {
+  var z = Z(), c = CAMPO.caminata, hoy = new Date().toISOString().slice(0, 10);
+  var marcas = campoTodos().filter(function (x) { return x.doc.tipo === 'marca' && String(x.doc.fecha || '').slice(0, 10) === hoy; }).sort(function (a, b) { return String(b.doc.fecha).localeCompare(String(a.doc.fecha)); });
+  var porSubir = CAMPO.cola.length;
+  var estado = LIBRE ? z.cmLocal : campoServidor() ? (porSubir ? z.cmPorSubir(porSubir) : z.cmTodoArriba) : z.cmFaltaServidor;
+  return '<div class="campo" data-campo>' + backBtn() + '<div class="pagehead"><span class="eyebrow">' + esc(z.cmKicker(AG.alias || 'Agente 0')) + '</span><h1>' + esc(z.cmTitulo) + '</h1></div>' +
+    '<p class="note campo-estado" data-campo-estado="' + (LIBRE ? 'local' : campoServidor() ? 'buzon' : 'falta') + '">' + esc(estado) + '</p>' +
+    (c && CAMPO.sinLock ? '<p class="note warn-note">' + esc(z.cmSinLock) + '</p>' : '') +
+    '<p class="gpschip" data-gps role="status">' + esc(z.cmGpsEspera) + '</p>' +
+    '<div class="campomap-wrap"><div id="campomap" class="campomap" role="region" aria-label="' + esc(z.cmTitulo) + '"></div>' +
+    '<button type="button" class="btn sm campo-centrar" data-campo-centrar>' + icon('pin', 'sm') + esc(z.cmCentrar) + '</button></div>' +
+    '<div class="campo-acciones">' +
+      '<button type="button" class="btn primary campo-marcar" data-marca-nueva>' + icon('plus') + esc(z.cmMarcar) + '</button>' +
+      (c ? '<button type="button" class="btn" data-caminata-fin>' + esc(z.cmTerminar) + '</button>'
+         : '<button type="button" class="btn" data-caminata-ini>' + icon('nav', 'sm') + esc(z.cmEmpezar) + '</button>') +
+      '<button type="button" class="btn ghost" data-nota-claude>' + esc(z.cmNotaClaude) + '</button>' +
+    '</div>' +
+    '<section class="sec" data-campo-hoy><h2 style="font-size:17px">' + esc(z.cmHoy(marcas.length)) + '</h2>' +
+    (marcas.length ? '<div class="list">' + marcas.map(function (it) {
+      var d = it.doc, f = d.foto ? safeHttps(d.foto) : campoUrl(it);
+      return '<button type="button" class="rowlink marca-row" data-marca-editar="' + esc(it.k) + '" data-marca-estado="' + (it.cola ? 'cola' : 'arriba') + '">' + (f ? '<img src="' + esc(f) + '" alt="">' : '<span class="marca-sinfoto"></span>') +
+        '<span><b>' + esc(d.nombre || d.rotulo || z.cmClase[d.clase] || '') + '</b><small>' + esc(z.cmClase[d.clase] || '') + ' · ±' + (d.acc || '?') + ' m' + (d.duda ? ' · ' + z.cmDuda : '') + (it.cola ? ' · ' + z.cmEnTelefono : '') + '</small></span></button>'; }).join('') + '</div>' : '<p class="note">' + esc(z.cmHoyNada) + '</p>') + '</section></div>';
+}
+// Redibuja solo lo del campo cuando no se está escribiendo (no cierra formularios abiertos).
+function campoPintar() { if (S.view === 'campo' && !document.getElementById('dlg').open) render({ keep: true }); else if (S.view === 'campo') { var e = document.querySelector('[data-campo-estado]'); if (e) e.textContent = campoServidor() ? (CAMPO.cola.length ? Z().cmPorSubir(CAMPO.cola.length) : Z().cmTodoArriba) : e.textContent; } }
+function campoGps() {
+  var el = document.querySelector('[data-gps]'); if (!el) return;
+  var z = Z(), r = CAMPO.pos;
+  var c = CAMPO.caminata, dura = c ? ' · ' + z.cmGrabando + ' ' + z.cmDura(Math.round((Date.now() - Date.parse(c.inicio)) / 60000), Math.round(c.metros)) : '';
+  el.textContent = CAMPO.gpsError && !r ? z.cmGpsNo : r ? z.cmGps(r.acc) + dura : z.cmGpsEspera;
+  el.setAttribute('data-acc', r ? r.acc : ''); el.classList.toggle('fino', !!r && r.acc <= 8); el.classList.toggle('malo', !!r && r.acc > 25);
+}
+function campoMapaPos() {
+  var m = CAMPO.map, r = CAMPO.pos; if (!m || !r || !CAMPO.capas) return;
+  var ll = [r.lat, r.lng];
+  if (!CAMPO.capas.yo) { CAMPO.capas.radio = window.L.circle(ll, { radius: r.acc, color: '#2f4b7c', weight: 1, fillOpacity: 0.12 }).addTo(m); CAMPO.capas.yo = window.L.circleMarker(ll, { radius: 7, color: '#fff', weight: 3, fillColor: '#2f4b7c', fillOpacity: 1 }).addTo(m); }
+  else { CAMPO.capas.yo.setLatLng(ll); CAMPO.capas.radio.setLatLng(ll).setRadius(r.acc); }
+  if (CAMPO.caminata && CAMPO.capas.linea) CAMPO.capas.linea.setLatLngs(CAMPO.caminata.pts.map(function (p) { return [p[0], p[1]]; }));
+  if (CAMPO.seguir) m.panTo(ll, { animate: false });
+}
+function mountCampo() {
+  var el = document.getElementById('campomap'); if (!el || el.getAttribute('data-ok')) return;
+  gpsEncender(); colaCargar().then(function () { colaSubir(); });
+  leafLoad().then(function () {
+    el = document.getElementById('campomap'); if (!el || el.getAttribute('data-ok')) return; el.setAttribute('data-ok', '1');
+    if (CAMPO.map) { try { CAMPO.map.remove(); } catch (e) {} }
+    var r = CAMPO.pos, m = CAMPO.map = window.L.map(el, { zoomControl: true }).setView(r ? [r.lat, r.lng] : [14.5573, -90.7337], 18);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    m.on('dragstart', function () { CAMPO.seguir = false; });
+    CAMPO.capas = {};
+    PIDS.forEach(function (id) { var p = P[id]; if (p.geo) window.L.circleMarker([p.geo.lat, p.geo.lng], { radius: 5, color: '#fff', weight: 1, fillColor: '#8a8f96', fillOpacity: 0.9 }).addTo(m).bindTooltip(p.name); });
+    var todos = campoTodos();
+    todos.filter(function (x) { return x.doc.tipo === 'tramo'; }).forEach(function (x) { if (Array.isArray(x.doc.pts)) window.L.polyline(x.doc.pts.map(function (p) { return [p[0], p[1]]; }), { color: '#e8b400', weight: 6, opacity: 0.75 }).addTo(m); });
+    CAMPO.capas.linea = window.L.polyline(CAMPO.caminata ? CAMPO.caminata.pts.map(function (p) { return [p[0], p[1]]; }) : [], { color: '#f2c200', weight: 7, opacity: 0.95 }).addTo(m);
+    todos.filter(function (x) { return x.doc.tipo === 'marca' && isFinite(x.doc.lat); }).forEach(function (x) {
+      window.L.circleMarker([x.doc.lat, x.doc.lng], { radius: 8, color: '#fff', weight: 2, fillColor: CLASE_COLOR[x.doc.clase] || '#444', fillOpacity: 0.95, className: 'marca-mk' }).addTo(m)
+        .bindPopup('<div class="mpop"><b>' + esc(x.doc.nombre || x.doc.rotulo || Z().cmClase[x.doc.clase]) + '</b><span>' + esc(Z().cmClase[x.doc.clase] || '') + ' · ±' + (x.doc.acc || '?') + ' m</span><span class="row"><button type="button" class="btn" data-marca-editar="' + esc(x.k) + '">' + esc(Z().cmEditar) + '</button></span></div>');
+    });
+    campoMapaPos();
+  }, function () { el = document.getElementById('campomap'); if (el) { el.setAttribute('data-ok', 'sin'); el.innerHTML = '<p class="note" style="padding:16px">' + esc(Z().cmSinMapa) + '</p>'; } });
+  campoGps();
+}
+
 function mapHTML() {
   var t = T(), ids = PIDS.filter(function (id) { return visible(P[id]) && P[id].geo; });
   return '<div class="realmap-wrap">' + pinBarHTML() + '<div id="realmap" class="realmap" data-realmap="' + ids.length + '" role="region" aria-label="' + esc(t.homeMap) + '"></div><p class="note" data-realmap-note>' + esc(t.realMapNote) + '</p></div>';
@@ -2937,12 +3274,15 @@ function mountMap() {
     PIDS.filter(function (id) { return visible(P[id]) && P[id].geo; }).forEach(function (id) {
       var p = P[id], c = CAT_COLOR[p.cat] || '#444';
       window.L.circleMarker([p.geo.lat, p.geo.lng], { radius: 9, color: '#fff', weight: 2, fillColor: c, fillOpacity: 0.95 }).addTo(m)
+        // Poniendo un pin, tocar un lugar que ya está en el mapa también pone el pin ahí (antes abría su ventanita y no pasaba nada).
+        .on('click', function (ev) { if (!PIN.poniendo) return; setTimeout(function () { m.closePopup(); }, 0); pinPoner(false); openDialog(pinForm(ev.latlng.lat, ev.latlng.lng)); })
         .bindPopup('<div class="mpop" data-mpop="' + esc(id) + '"><b>' + esc(p.name) + '</b><span>' + esc(p.tipo || catName(p.cat)) + (p.geo.aprox ? ' · ' + esc(t.mapAprox) : '') + '</span><span class="row">' + mapsBtn(p, 'primary') + '<button type="button" class="btn" data-open="p:' + esc(id) + '">' + esc(t.info) + '</button></span></div>');
     });
     // Pines de los agentes: publicados para todos (borde oscuro); borradores solo para agentes (punteados y claros).
     pinesList().forEach(function (it) {
       var pub = it.estado === 'publicado', c = CAT_COLOR[it.categoria] || '#444';
-      var mk = window.L.circleMarker([+it.lat, +it.lng], { radius: 11, color: pub ? '#15181b' : c, weight: 3, dashArray: pub ? null : '4 3', fillColor: c, fillOpacity: pub ? 0.95 : 0.35, className: 'pin-mk pin-' + (pub ? 'pub' : 'borrador') }).addTo(m).bindPopup(pinPopup(it));
+      var mk = window.L.circleMarker([+it.lat, +it.lng], { radius: 11, color: pub ? '#15181b' : c, weight: 3, dashArray: pub ? null : '4 3', fillColor: c, fillOpacity: pub ? 0.95 : 0.35, className: 'pin-mk pin-' + (pub ? 'pub' : 'borrador') }).addTo(m).bindPopup(pinPopup(it))
+        .on('click', function (ev) { if (!PIN.poniendo) return; setTimeout(function () { m.closePopup(); }, 0); pinPoner(false); openDialog(pinForm(ev.latlng.lat, ev.latlng.lng)); });
       if (PIN.abrir === it._id) { PIN.abrir = ''; mk.openPopup(); }
     });
     m.on('click', function (e) { if (!PIN.poniendo) return; pinPoner(false); openDialog(pinForm(e.latlng.lat, e.latlng.lng)); });
@@ -3218,8 +3558,8 @@ function tallerHTML() {
 // Agente: «+ Publicar» al centro. Visitante: «+ Proponer» (cuando el servidor ya recibe propuestas).
 function tabsList() { return [['inicio', 'home'], ['rutas', 'map']].concat(BETA_ON ? [['publicar', 'plus']] : puedeProponer() ? [['proponer', 'plus']] : [], [['guia', 'chat'], ['guardados', 'heart']]); }
 function puedeProponer() { return DATA_ON && !BETA_ON && !LIBRE && AG.server >= 2 && !!(BETA.db && BETA.db.drop); }
-var VIEWS = { inicio: inicioHTML, rutas: rutasHTML, guia: guiaHTML, guardados: guardadosHTML, explorar: explorarHTML, cultura: culturaHTML, costumbres: costumbresHTML, nawales: nawalesHTML, nawal: nawalHTML, guardianes: guardianesHTML, ficha: fichaHTML, beta: betaHTML, galeria: galeriaHTML, registro: registroHTML, cerebro: cerebroHTML, taller: tallerHTML, agente: agenteHTML };
-var TAB_OF = { inicio: 'inicio', explorar: 'inicio', cultura: 'inicio', costumbres: 'inicio', nawales: 'inicio', nawal: 'inicio', guardianes: 'inicio', beta: 'inicio', galeria: 'inicio', registro: 'inicio', cerebro: 'inicio', taller: 'inicio', agente: 'inicio', rutas: 'rutas', guia: 'guia', guardados: 'guardados', ficha: null };
+var VIEWS = { inicio: inicioHTML, rutas: rutasHTML, guia: guiaHTML, guardados: guardadosHTML, explorar: explorarHTML, cultura: culturaHTML, costumbres: costumbresHTML, nawales: nawalesHTML, nawal: nawalHTML, guardianes: guardianesHTML, ficha: fichaHTML, beta: betaHTML, galeria: galeriaHTML, registro: registroHTML, cerebro: cerebroHTML, taller: tallerHTML, agente: agenteHTML, campo: campoHTML };
+var TAB_OF = { inicio: 'inicio', explorar: 'inicio', cultura: 'inicio', costumbres: 'inicio', nawales: 'inicio', nawal: 'inicio', guardianes: 'inicio', beta: 'inicio', galeria: 'inicio', registro: 'inicio', cerebro: 'inicio', taller: 'inicio', agente: 'inicio', campo: 'inicio', rutas: 'rutas', guia: 'guia', guardados: 'guardados', ficha: null };
 var main = document.getElementById('main');
 document.addEventListener('visibilitychange', function () { if (!document.hidden) fuiBar(); });
 function render(opts) {
@@ -3250,6 +3590,7 @@ function render(opts) {
   var hadFocus = document.activeElement && document.activeElement.id === 'fq', caret = hadFocus ? document.activeElement.selectionStart : 0;
   main.innerHTML = (VIEWS[v] || inicioHTML)(opts.scroll);
   if (v === 'inicio' && HOME.modo === 'mapa') mountMap();
+  if (v === 'campo') { mountCampo(); if (CAMPO.caminata) pantallaEncendida(true); } else gpsApagar();
   if (onGuia && opts.scroll) { var msgs = main.querySelectorAll('.msg'); var target = msgs[Math.max(0, msgs.length - 2)]; if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   fuiBar();
   if (hadFocus) { var fi = document.getElementById('fq'); if (fi) { fi.focus(); try { fi.setSelectionRange(caret, caret); } catch (e) {} } }
@@ -3344,6 +3685,17 @@ var ACTIONS = [
   ['data-aprender', function (v) { permisoSet(v); }],
   ['data-ent-ok', function (v) { entradaDo(v, true); }],
   ['data-ent-no', function (v) { entradaDo(v, false); }],
+  ['data-marca-nueva', function () { marcaAbrir(); }],
+  ['data-marca-editar', function (v) { if (CAMPO.map) CAMPO.map.closePopup(); marcaEditar(v); }],
+  ['data-marca-remedir', function () { CAMPO.medir = []; gpsEncender(); medirPintar(); }],
+  ['data-marca-padre', function (v, e, el) { var fm = el.closest('form'); if (fm) { fm.elements.padre.value = v; if (fm.getAttribute('data-clase') === 'esquina' || fm.getAttribute('data-clase') === 'otro') { var rb = fm.querySelector('input[name="clase"][value="entrada"]'); rb.checked = true; fm.setAttribute('data-clase', 'entrada'); } } }],
+  ['data-marca-borrar', function (v) { var z = Z(); openDialog('<h2>' + esc(z.cmBorrarQ) + '</h2><div class="row"><button type="button" class="btn primary" data-marca-borrar-si="' + esc(v) + '">' + esc(z.pinBorrar) + '</button><button type="button" class="btn" data-close>' + esc(T().close) + '</button></div>'); }],
+  ['data-marca-borrar-si', function (v) { marcaBorrar(v); }],
+  ['data-caminata-ini', function () { caminataEmpezar(); }],
+  ['data-caminata-fin', function () { var z = Z(); openDialog('<h2>' + esc(z.cmTerminarQ) + '</h2><div class="row"><button type="button" class="btn primary" data-caminata-fin-si>' + esc(z.cmTerminar) + '</button><button type="button" class="btn" data-close>' + esc(z.cmSeguir) + '</button></div>'); }],
+  ['data-caminata-fin-si', function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); caminataTerminar(); }],
+  ['data-nota-claude', function () { notaClaude(); }],
+  ['data-campo-centrar', function () { CAMPO.seguir = true; campoMapaPos(); }],
   ['data-pin-modo', function () { pinPoner(!PIN.poniendo); }],
   ['data-pin-aqui', function () { pinPoner(false); pinAqui(); }],
   ['data-pin-enlace', function () { pinPoner(false); openDialog(pinForm()); }],
@@ -3380,11 +3732,13 @@ var SWIPE = null;
 document.addEventListener('touchstart', function (e) { var a = e.target.closest && e.target.closest('[data-ahora]'); SWIPE = a && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
 document.addEventListener('touchend', function (e) { if (!SWIPE) return; var c = e.changedTouches[0], dx = c.clientX - SWIPE.x, dy = c.clientY - SWIPE.y; SWIPE = null; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) ahoraGo(dx < 0 ? 1 : -1); }, { passive: true });
 document.addEventListener('change', function (e) {
+  if (e.target.name === 'clase' && e.target.closest && e.target.closest('[data-bform="marca"]')) { e.target.closest('form').setAttribute('data-clase', e.target.value); return; }
   var tile = e.target.name === 'foto' && e.target.closest && e.target.closest('[data-fototile]'); if (!tile) return;
   var file = e.target.files && e.target.files[0], prev = tile.querySelector('[data-foto-prev]'); if (!file || !prev) return;
   var img = document.createElement('img'); img.alt = ''; img.src = URL.createObjectURL(file); img.onload = function () { URL.revokeObjectURL(img.src); };
   prev.innerHTML = ''; prev.appendChild(img); tile.classList.add('has');
 });
+document.getElementById('dlg').addEventListener('close', function () { if (CAMPO.medir && !document.querySelector('[data-bform="marca"]:not([data-editar])')) { CAMPO.medir = null; gpsApagar(); } });
 document.addEventListener('submit', function (e) { var f = e.target.closest && e.target.closest('[data-bform]'); if (!f) return; e.preventDefault(); betaSubmit(f); });
 document.addEventListener('toggle', function (e) { if (e.target && e.target.matches && e.target.matches('[data-bru-test]')) BRU.testOpen = e.target.open; if (e.target && e.target.matches && e.target.matches('[data-beta-new]')) BETA.newOpen = e.target.open; }, true);
 document.addEventListener('focusout', function () { setTimeout(function () { if (BETA.dirty && !betaTyping()) { BETA.dirty = false; render({ keep: true }); } }, 0); });

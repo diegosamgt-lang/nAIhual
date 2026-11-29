@@ -204,6 +204,27 @@ const hoy = new Date().toISOString();
 KV.store.set('col:entrada', { value: JSON.stringify(Array.from({ length: 150 }, (_, i) => ({ _id: 'e' + i, tipo: 'propuesta', texto: 't' + i, de: 'visitante', fecha: hoy }))) });
 r = await run(breq('POST', '/buzon/entrada', { doc: { tipo: 'propuesta', texto: 'una más' } }), EB); t('tope del día: después de 150 no entra más (protege el buzón)', r.s === 429 && r.j.error === 'lleno', r);
 
+// ===== Modo campo (2.1): lo que levanta un agente caminando es privado =====
+W = await fresco(); KV = nuevoKV(); EB = { GEMINI_KEY: 'K', BUZON: KV };
+await run(breq('POST', '/buzon-clave', { nueva: 'palabra-de-campo' }), EB);
+const HC = { 'X-Naihual-Key': 'palabra-de-campo' };
+r = await run(breq('POST', '/buzon/campo', { doc: { tipo: 'marca', clase: 'esquina', lat: 14.5573, lng: -90.7337, rotulo: '6a Calle Poniente' } }), EB); t('campo: sin la palabra no se puede guardar una marca', r.s === 401, r);
+r = await run(breq('POST', '/buzon/campo', { doc: { tipo: 'marca', clase: 'esquina', lat: 14.5573, lng: -90.7337, rotulo: '6a Calle Poniente' } }, HC), EB); t('campo: el agente guarda su marca', r.s === 200 && typeof r.j.id === 'string', r);
+r = await run(breq('GET', '/buzon/campo'), EB); t('campo: un visitante no recibe nada del campo', r.s === 200 && r.j.docs.length === 0, r.j);
+r = await run(breq('GET', '/buzon'), EB); t('campo: tampoco viene en la lectura de todo (visitante)', !r.j.cols.campo, r.j);
+r = await run(breq('GET', '/buzon', undefined, HC), EB); t('campo: el agente sí lo recibe', Array.isArray(r.j.cols.campo) && r.j.cols.campo.length === 1 && r.j.cols.campo[0].rotulo === '6a Calle Poniente', r.j);
+r = await run(new Request('https://x.dev/salud', { headers: { Origin: O } }), EB); t('salud dice que ya entiende el modo campo', r.j.campo === true, r.j);
+// Enlaces de Google: sigue redirecciones solo dentro de Google
+mock((n, u) => n === 1 ? new Response('', { status: 302, headers: { Location: 'https://www.google.com/maps/place/Catedral+de+San+Jos%C3%A9/@14.5567,-90.7329,17z/data=!3d14.556731!4d-90.733012' } }) : okResp('{}'));
+r = await run(breq('GET', '/enlace?u=' + encodeURIComponent('https://maps.app.goo.gl/abc'), undefined, HC), EB);
+t('enlace corto: el servidor lo abre y saca el punto exacto y el nombre', r.s === 200 && r.j.lat === 14.556731 && r.j.lng === -90.733012 && r.j.nombre === 'Catedral de San José' && calls.length === 1, r.j);
+r = await run(breq('GET', '/enlace?u=' + encodeURIComponent('https://maps.app.goo.gl/abc')), EB); t('enlace: con candado, sin la palabra → 401', r.s === 401, r);
+mock(() => new Response('', { status: 302, headers: { Location: 'https://malo.example/robar' } }));
+r = await run(breq('GET', '/enlace?u=' + encodeURIComponent('https://maps.app.goo.gl/abc'), undefined, HC), EB); t('enlace: si Google redirige fuera de Google, no se sigue', r.s === 400, r);
+mock(() => okResp('{}'));
+r = await run(breq('GET', '/enlace?u=' + encodeURIComponent('https://malo.example/maps'), undefined, HC), EB); t('enlace: solo acepta enlaces de Google', r.s === 400 && calls.length === 0, r);
+r = await run(breq('GET', '/enlace?u=' + encodeURIComponent('https://www.google.com/maps/place/X/@14.55,-90.73,17z'), undefined, HC), EB); t('enlace largo: se lee sin salir a internet', r.s === 200 && r.j.lat === 14.55 && calls.length === 0, r.j);
+
 console.log('\n' + pass + ' de ' + (pass + fail));
 clearInterval(keep);
 process.exit(fail ? 1 : 0);

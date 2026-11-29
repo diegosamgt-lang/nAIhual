@@ -1,4 +1,4 @@
-/* nAIhual · servidor (Cloudflare Worker) · versión 2 (16-nov-2026)
+/* nAIhual · servidor (Cloudflare Worker) · versión 2.1 (29-nov-2026: modo campo)
    Hace dos cosas:
    1) IA: guarda la llave de Gemini (nunca va en el teléfono, B15). La app manda la plática y recibe la respuesta en JSON.
       Si un modelo tarda, sale otro a la par y gana el primero que contesta (antes esperaba 20 s por cada uno, en fila).
@@ -24,11 +24,12 @@ const ESPERA_TOTAL = 22000;    // ms en total: nunca más que esto
 const BUENO = 30 * 60000;      // el modelo que ganó se prueba primero durante 30 minutos
 const CASTIGO = 10 * 60000;    // el que falló o tardó va al final durante 10 minutos
 
-const COLECCIONES = { beta: 1500, galeria: 500, memoria: 200, aprendido: 800, entrada: 400 }; // máximo de anotaciones por colección
+// «campo» = lo que levanta un agente caminando (marcas con foto y punto, tramos del recorrido). Es privado: el visitante nunca lo recibe.
+const COLECCIONES = { beta: 1500, galeria: 500, memoria: 200, aprendido: 800, entrada: 400, campo: 4000 }; // máximo de anotaciones por colección
 const MAX_DOC = 30000;         // letras por anotación (la memoria va en partes de 20,000)
 const MAX_FOTO = 2000000;      // bytes por foto (la app las achica antes)
 const ENTRADA_DIA = 150;       // propuestas y señales de visitantes por día
-const RITMO = { ia: [12, 60000], entrada: [6, 60000], clave: [8, 600000], escribir: [60, 60000] }; // [veces, ms] por persona (por IP)
+const RITMO = { ia: [12, 60000], entrada: [6, 60000], clave: [8, 600000], escribir: [60, 60000], enlace: [30, 60000] }; // [veces, ms] por persona (por IP)
 
 const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const lista = (v) => String(v || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -191,6 +192,28 @@ async function buzon(req, env, url, reply, ip) {
   return reply({ id });
 }
 
+// ---------- Comprobar un enlace de Google Maps ----------
+// El agente pega el enlace (el corto del teléfono no trae el punto): el servidor lo abre, sigue las redirecciones
+// solo dentro de Google y saca el punto y el nombre. No usa llave ni guarda nada de Google.
+const GOOGLE = /^(maps\.app\.goo\.gl|goo\.gl|(www\.)?google\.[a-z.]+|maps\.google\.[a-z.]+)$/;
+function leerEnlace(u) {
+  let t = u; try { t = decodeURIComponent(u); } catch (e) {}
+  const m = /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/.exec(t) || /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(t) || /[?&](?:q|query|destination|ll|center)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(t);
+  const n = /\/maps\/place\/([^/@?]+)/.exec(t);
+  return { lat: m ? +m[1] : null, lng: m ? +m[2] : null, nombre: n ? n[1].replace(/\+/g, ' ').slice(0, 120) : '' };
+}
+async function enlace(u) {
+  let url; try { url = new URL(String(u || '')); } catch (e) { return null; }
+  if (url.protocol !== 'https:' || !GOOGLE.test(url.hostname)) return null;
+  for (let i = 0; i < 4 && /goo\.gl$/.test(url.hostname); i++) {
+    const r = await fetch(url.toString(), { redirect: 'manual', signal: AbortSignal.timeout(6000) });
+    const loc = r.headers.get('Location'); if (!loc) break;
+    const sig = new URL(loc, url); if (sig.protocol !== 'https:' || !GOOGLE.test(sig.hostname)) return null;
+    url = sig;
+  }
+  return Object.assign({ url: url.toString().slice(0, 600) }, leerEnlace(url.toString()));
+}
+
 // ---------- IA ----------
 async function cargarIA(env) {
   if (IA.cargado || !env.BUZON) return; IA.cargado = true;
@@ -264,13 +287,20 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: ok ? 204 : 403, headers: cors });
     if (!ok) return reply({ error: 'not_granted' }, 403);
     if (url.pathname.startsWith('/buzon')) { try { return await buzon(req, env, url, reply, ip); } catch (e) { return reply({ error: 'buzon' }, 502); } }
+    if (req.method === 'GET' && url.pathname === '/enlace') {
+      // Con candado, solo agentes (así nadie lo usa como puente gratis hacia Google).
+      const c = await leerCandado(env), clave = req.headers.get('X-Naihual-Key') || '';
+      if (c && !(await valida(c, clave))) return reply({ error: 'no_agente' }, 401);
+      if (!ritmo('enlace', ip)) return reply({ error: 'rate_limited' }, 429);
+      try { const d = await enlace(url.searchParams.get('u')); return d ? reply(d) : reply({ error: 'invalid_request' }, 400); } catch (e) { return reply({ error: 'proveedor' }, 502); }
+    }
     const key = env.GEMINI_KEY || (LLAVE !== 'PEGÁ_AQUÍ_TU_LLAVE' ? LLAVE : '');
 
     try {
       // Revisión rápida, sin gastar a Google: qué versión es, si hay buzón y candado, y qué modelo va ganando.
       if (req.method === 'GET' && url.pathname === '/salud') {
         const c = await leerCandado(env);
-        return reply({ v: VERSION, llave: !!key, buzon: !!env.BUZON, candado: !!c, ia: { mejor: IA.hasta > Date.now() ? IA.mejor : '', castigados: Object.keys(IA.castigo).filter(k => IA.castigo[k] > Date.now()) } });
+        return reply({ v: VERSION, campo: true, llave: !!key, buzon: !!env.BUZON, candado: !!c, ia: { mejor: IA.hasta > Date.now() ? IA.mejor : '', castigados: Object.keys(IA.castigo).filter(k => IA.castigo[k] > Date.now()) } });
       }
       if (!key) return reply({ error: 'sin_llave' }, 500);
       // Qué modelos ofrece Google a esta llave (solo nombres, nunca la llave).
