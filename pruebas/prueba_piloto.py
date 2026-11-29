@@ -1023,6 +1023,40 @@ def main():
         check(R + ' El visitante ve la publicación en «¿Qué hay?», con quién la comparte', pv.locator('[data-feed="post"]').count() == 1 and 'Feria del libro' in pv.locator('[data-feed="post"]').inner_text() and pv.locator('[data-feed="post"] [data-bmark="Ana"]').count() == 1)
         pv.locator('[data-feed="p:%s"] [data-open]' % pid).first.click() if pv.locator('[data-feed="p:%s"]' % pid).count() else pv.goto(url)
         check(R + ' El gusto del agente sale con su nombre («A Ana le gusta»), no como «Te gustó»', 'A Ana le gusta' in pv.inner_text('main') and 'Te gustó' not in pv.inner_text('main'), pv.inner_text('main')[:200])
+        # --- Pines (3.20): el agente los pone de tres formas; el borrador solo lo ven los agentes ---
+        P_ = '[Pines]'
+        pa.goto(url); pa.reload(); pa.wait_for_selector('.home-top'); pa.click('[data-home="mapa"]'); pa.wait_for_selector('.leaflet-container', timeout=15000); pa.wait_for_timeout(500)
+        check(P_ + ' El agente ve la barra del mapa: «Poner pin», «Estoy aquí» y «Pegar enlace»', pa.locator('[data-pin-bar] [data-pin-modo]').count() == 1 and pa.locator('[data-pin-aqui]').count() == 1 and pa.locator('[data-pin-enlace]').count() == 1)
+        pa.click('[data-pin-modo]')
+        check(P_ + ' «Poner pin» pide tocar el mapa', pa.locator('#realmap.placing').count() == 1 and pa.locator('[data-pin-hint]').is_visible())
+        pa.click('#realmap', position={'x': 195, 'y': 220}); pa.wait_for_selector('[data-bform="pin"]')
+        pa.fill('[data-bform="pin"] input[name="nombre"]', 'Comedor de prueba'); pa.fill('[data-bform="pin"] textarea[name="nota"]', 'Pepián los jueves')
+        pa.click('[data-bform="pin"] [data-pin-borrador]'); pa.wait_for_timeout(900)
+        pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']
+        check(P_ + ' Tocar el mapa → borrador con el punto, la categoría «comida», la nota y quién lo puso; no es público', len(pins) == 1 and pins[0].get('estado') == 'borrador' and not pins[0].get('pub') and pins[0].get('categoria') == 'comida' and pins[0].get('de') == 'Ana' and 14.4 < pins[0].get('lat', 0) < 14.72 and pins[0].get('nota') == 'Pepián los jueves', pins)
+        # Enlace corto (sin punto) no alcanza; enlace largo sí.
+        pa.click('[data-pin-enlace]'); pa.fill('[data-bform="pin"] input[name="nombre"]', 'Panadería del enlace')
+        pa.fill('[data-bform="pin"] input[name="maps"]', 'https://maps.app.goo.gl/abc123'); pa.click('[data-bform="pin"] [data-pin-borrador]')
+        corto = pa.locator('[data-bform="pin"] [data-post-msg]').inner_text()
+        pa.fill('[data-bform="pin"] input[name="maps"]', 'https://www.google.com/maps/place/Pan/@14.5581,-90.7302,17z'); pa.select_option('[data-bform="pin"] select[name="categoria"]', 'postres'); pa.click('[data-pin-save="publicado"]'); pa.wait_for_timeout(900)
+        pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']; pe = [x for x in pins if x.get('nombre') == 'Panadería del enlace']
+        check(P_ + ' Pegar enlace: el corto avisa que no trae el punto; el largo guarda el punto y se publica', 'no trae el punto' in corto and len(pe) == 1 and pe[0].get('lat') == 14.5581 and pe[0].get('lng') == -90.7302 and pe[0].get('pub') == 1 and pe[0].get('categoria') == 'postres', [corto, pe])
+        # Estoy aquí (ubicación del teléfono simulada en el Parque Central).
+        ca.grant_permissions(['geolocation']); ca.set_geolocation({'latitude': 14.5573, 'longitude': -90.7337})
+        pa.click('[data-pin-aqui]'); pa.wait_for_selector('[data-bform="pin"][data-lat]'); pa.fill('[data-bform="pin"] input[name="nombre"]', 'Café donde estoy'); pa.press('[data-bform="pin"] input[name="nombre"]', 'Enter'); pa.wait_for_timeout(900)
+        pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']; pq = [x for x in pins if x.get('nombre') == 'Café donde estoy']
+        check(P_ + ' «Estoy aquí» toma el punto del teléfono; Enter guarda como borrador', len(pq) == 1 and abs(pq[0]['lat'] - 14.5573) < 1e-4 and pq[0].get('estado') == 'borrador', pq)
+        # El visitante solo recibe y ve el publicado.
+        vistos['visitante'].clear(); pv.goto(url); pv.reload(); pv.wait_for_selector('.home-top'); pv.click('[data-home="mapa"]'); pv.wait_for_selector('.leaflet-container', timeout=15000); pv.wait_for_timeout(700)
+        crudo = ' '.join(b for _, _, _, b in vistos['visitante'])
+        check(P_ + ' Visitante: no le llegan los borradores, ve el pin publicado y no ve la barra de agente', 'Comedor de prueba' not in crudo and 'Café donde estoy' not in crudo and 'Panadería del enlace' in crudo and pv.locator('.pin-mk.pin-pub').count() == 1 and pv.locator('.pin-mk.pin-borrador').count() == 0 and pv.locator('[data-pin-bar]').count() == 0, crudo[:200])
+        pv.click('[data-home="feed"]')  # la app recuerda «Mapa»; el visitante vuelve a «¿Qué hay?» para lo que sigue
+        # El agente publica un borrador desde «Mis pines».
+        pa.click('[data-tab="inicio"]'); pa.click('[data-beta-card] [data-go="beta"]'); pa.wait_for_selector('[data-pines]')
+        n_b = pa.locator('[data-pin-item="borrador"]').count()
+        pa.locator('[data-pin-item="borrador"] [data-pin-pub]').first.click(); pa.wait_for_timeout(900)
+        pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']
+        check(P_ + ' «Mis pines» en el taller: 2 borradores; «Publicar» deja uno público', n_b == 2 and len([x for x in pins if x.get('pub') == 1]) == 2 and pa.locator('[data-beta-item="pin"]').count() == 0, pins)
         # --- Palabra equivocada ---
         pv.goto(url + '#agente'); pv.reload(); pv.wait_for_selector('[data-bform="agente"]'); pv.wait_for_timeout(400)
         check(R + ' Con la palabra ya creada, «Soy agente» pide la palabra (no ofrece crear otra)', pv.locator('[data-ag-crear]').count() == 0 and 'Palabra de agentes' in pv.inner_text('main'))
