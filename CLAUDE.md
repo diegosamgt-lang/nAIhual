@@ -12,6 +12,7 @@
 - ❌ El Plan Fundador de Q250 fue solo una idea. No es base.
 
 ## Cómo hablarle a Diego
+- **Diego es el Agente 0** (29-nov): camina Antigua y su forma de trabajar es la que se enseña a los demás agentes. Sus notas llegan por el chat o por «Nota para Claude» en la app: se anotan en la bitácora.
 - Es artista, no programador. Tiene TDAH.
 - Español de Guatemala (vos). Respuestas cortas, una cosa a la vez, sin palabras técnicas. Nunca le mandés código.
 - PAUSA = solo responder y anotar. CONSTRUYE = ejecutar. **FIJA = esto ya es final.**

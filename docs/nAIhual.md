@@ -157,6 +157,8 @@ Orden fijo: **No'j → Iq' → Kej → E'**. Empieza No'j y sigue hasta que el v
 
 ## B9. Las personas: Diego (beta) y los agentes
 - ✅ **Diego es la beta de todo, antes que los agentes** (24-oct).
+- ✅ **Diego es el Agente 0 (FIJA, 29-nov).** Tiene todas las instrucciones, las bases y las preguntas que pueden salir. Lo que hace él es el modelo que se replica para enseñar a los demás agentes. **Fase cero:** Diego camina solo (empieza el 30-nov). **Fase alfa:** con varios agentes, después.
+- ✅ **Dónde deja Diego sus notas y correcciones (FIJA, 29-nov):** en el chat con Claude (todo lo que diga como nota se anota en esta bitácora) y en la app, como agente, con «Nota para Claude» (va al buzón; Claude la lee al empezar cada sesión y en «leé la beta»). ⚠️ «Nota para Claude» todavía no existe en la app: se construye en la fase 1.
 - ✅ Los agentes son personas reales, casi todas locales, y también extranjeros que viven en Guatemala y quieren aportar sin gentrificar.
 - ✅ Cómo trabajan:
   1. Usan nAIhual con lo que necesitan.
@@ -168,7 +170,7 @@ Orden fijo: **No'j → Iq' → Kej → E'**. Empieza No'j y sigue hasta que el v
 - ✅ nAIhual aprende de cada uno en 4 roles: **alumno** (pregunta qué le gusta) · **receptor** (guarda) · **guía** (acompaña la siguiente salida) · **maestro** (recomienda mejor a otros). Con eso arma el arquetipo de cada uno, visto desde cada guardián.
 - ✅ Los primeros 9 (sus nombres los guarda Diego; aquí no van, porque este repositorio es público), y lo que mira cada uno:
   - Agente 1: comida, cafés, vida diaria.
-  - Agente 2, Diego: cultura, amor por Guatemala.
+  - Agente 2: era Diego; desde el 29-nov Diego es el Agente 0 (cultura, amor por Guatemala).
   - Agente 3: gastronomía de primer nivel.
   - Agente 4: hostales con mirada local, viaje por el país.
   - Agente 5: foodie, la mecánica del turismo.
