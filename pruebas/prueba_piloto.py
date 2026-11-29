@@ -1057,6 +1057,66 @@ def main():
         pa.locator('[data-pin-item="borrador"] [data-pin-pub]').first.click(); pa.wait_for_timeout(900)
         pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']
         check(P_ + ' «Mis pines» en el taller: 2 borradores; «Publicar» deja uno público', n_b == 2 and len([x for x in pins if x.get('pub') == 1]) == 2 and pa.locator('[data-beta-item="pin"]').count() == 0, pins)
+        # --- Modo campo (3.21): el Agente 0 camina, marca con foto y GPS promediado; todo privado ---
+        C_ = '[Campo]'
+        campo = lambda: [x for x in kv().get('col:campo', [])]
+        ca.set_geolocation({'latitude': 14.55730, 'longitude': -90.73370, 'accuracy': 5})
+        pa.goto(url + '#campo'); pa.reload(); pa.wait_for_selector('[data-campo]'); pa.wait_for_timeout(1200)
+        check(C_ + ' El agente entra al modo campo: mapa, GPS con su margen, «Marcar» grande y «Empezar caminata»; dice que se sube al buzón', pa.locator('[data-campo-estado="buzon"]').count() == 1 and '±5 m' in pa.locator('[data-gps]').inner_text() and pa.locator('[data-marca-nueva]').count() == 1 and pa.locator('[data-caminata-ini]').count() == 1, pa.locator('[data-campo]').inner_text()[:200])
+        pa.click('[data-caminata-ini]'); pa.wait_for_timeout(400)
+        for i in range(6):
+            ca.set_geolocation({'latitude': 14.55730 + i * 0.00012, 'longitude': -90.73370, 'accuracy': 6}); pa.wait_for_timeout(350)
+        cam = pa.evaluate("JSON.parse(localStorage.getItem('naihual.caminata') || 'null')")
+        check(C_ + ' La caminata se graba con la pantalla encendida y queda a salvo en el teléfono (si se cierra la app, sigue)', cam and len(cam.get('pts', [])) >= 4 and cam.get('metros', 0) > 40 and pa.locator('[data-caminata-fin]').count() == 1, cam and len(cam.get('pts', [])))
+        # Marcar en la Catedral: foto, entrada de un lugar grande, enlace de Google
+        ca.set_geolocation({'latitude': 14.556735, 'longitude': -90.733005, 'accuracy': 4})
+        pa.click('[data-marca-nueva]'); pa.wait_for_selector('[data-bform="marca"]')
+        pa.wait_for_function("() => !document.querySelector('[data-marca-guardar]').disabled", timeout=8000)
+        foto = pa.screenshot(type='jpeg', quality=60)
+        pa.set_input_files('[data-bform="marca"] input[name="foto"]', files=[{'name': 'catedral.jpg', 'mimeType': 'image/jpeg', 'buffer': foto}])
+        pa.click('[data-bform="marca"] label.chip:has(input[value="entrada"])')
+        chip = pa.locator('[data-cerca] [data-marca-padre]')
+        sugiere = chip.count() >= 1 and 'Catedral' in chip.first.inner_text()
+        if chip.count(): chip.first.click()
+        pa.fill('[data-bform="marca"] input[name="para"]', 'misa')
+        pa.fill('[data-bform="marca"] input[name="google"]', 'https://www.google.com/maps/place/Catedral/@14.556731,-90.733012,17z')
+        acc_txt = pa.locator('[data-medir]').inner_text()
+        pa.click('[data-marca-guardar]'); pa.wait_for_timeout(2500)
+        ms = [x for x in campo() if x.get('tipo') == 'marca']
+        m0 = ms[0] if ms else {}
+        check(C_ + ' «Marcar»: el punto se afina con varias lecturas, sugiere la Catedral que está a la par y la marca queda como entrada de ese lugar grande', sugiere and 'Punto fino' in acc_txt and m0.get('clase') == 'entrada' and m0.get('padre') == 'Catedral de San José' and m0.get('para') == 'misa' and abs(m0.get('lat', 0) - 14.556735) < 0.0001 and m0.get('acc', 99) <= 6, [acc_txt, m0])
+        check(C_ + ' La foto sube al buzón (achicada, sin la ubicación escondida de la cámara) y la marca lleva quién la hizo y su caminata', str(m0.get('foto', '')).startswith('https://') and m0.get('de') == 'Ana' and str(m0.get('caminata', '')).startswith('cam-'), m0)
+        check(C_ + ' Comprobación con Google: guarda el punto de Google y la distancia (aquí, 1 m: sin duda)', (m0.get('google') or {}).get('distancia') is not None and m0['google']['distancia'] <= 3 and m0.get('duda') is False, m0.get('google'))
+        # Sin señal: se guarda en el teléfono y se sube después
+        corte = lambda r: r.abort('internetdisconnected')  # sin señal: nada llega al servidor
+        pa.route('https://ia.example.test/**', corte)
+        ca.set_geolocation({'latitude': 14.55760, 'longitude': -90.73400, 'accuracy': 5})
+        pa.click('[data-marca-nueva]'); pa.wait_for_selector('[data-bform="marca"]'); pa.wait_for_function("() => !document.querySelector('[data-marca-guardar]').disabled", timeout=8000)
+        pa.click('[data-bform="marca"] label.chip:has(input[value="esquina"])'); pa.fill('[data-bform="marca"] input[name="rotulo"]', '4a Calle Poniente')
+        pa.click('[data-marca-guardar]'); pa.wait_for_timeout(1200)
+        en_tel = pa.locator('[data-marca-estado="cola"]').count(); n_antes = len([x for x in campo() if x.get('tipo') == 'marca'])
+        pa.unroute('https://ia.example.test/**', corte); pa.evaluate("window.dispatchEvent(new Event('online'))"); pa.wait_for_timeout(2500)
+        ms = [x for x in campo() if x.get('tipo') == 'marca']
+        check(C_ + ' Sin señal la marca queda en el teléfono («en el teléfono») y al volver la señal se sube sola', en_tel == 1 and n_antes == 1 and len(ms) == 2 and any(x.get('rotulo') == '4a Calle Poniente' for x in ms), [en_tel, n_antes, len(ms)])
+        # Editar: cambiar el nombre de la marca ya subida
+        pa.goto(url + '#campo'); pa.reload(); pa.wait_for_selector('[data-campo]'); pa.wait_for_timeout(1200)
+        pa.locator('[data-marca-editar]').filter(has_text='4a Calle').first.click(); pa.wait_for_selector('[data-bform="marca"][data-editar]')
+        pa.fill('[data-bform="marca"] input[name="rotulo"]', '4a Calle Poniente (azulejo)'); pa.click('[data-marca-guardar]'); pa.wait_for_timeout(2000)
+        ms = [x for x in campo() if x.get('tipo') == 'marca']
+        check(C_ + ' Editar una marca la corrige sin duplicarla', len(ms) == 2 and any(x.get('rotulo') == '4a Calle Poniente (azulejo)' for x in ms), ms)
+        # Nota para Claude
+        pa.click('[data-nota-claude]'); pa.fill('[data-bform="notaclaude"] textarea', 'La entrada del museo es por atrás'); pa.click('[data-bform="notaclaude"] button[type="submit"]'); pa.wait_for_timeout(1500)
+        check(C_ + ' «Nota para Claude» queda en el buzón para que Claude la lea', any(x.get('tipo') == 'nota_claude' and 'museo' in x.get('texto', '') for x in campo()))
+        # Terminar la caminata: el recorrido sube en tramos
+        pa.click('[data-caminata-fin]'); pa.click('[data-caminata-fin-si]'); pa.wait_for_timeout(2500)
+        tr = [x for x in campo() if x.get('tipo') == 'tramo']; cm = [x for x in campo() if x.get('tipo') == 'caminata']
+        check(C_ + ' Terminar la caminata: el recorrido sube con sus puntos y queda el resumen (metros y marcas)', tr and len(tr[0].get('pts', [])) >= 4 and cm and cm[0].get('marcas') == 2 and cm[0].get('metros', 0) > 40 and pa.evaluate("localStorage.getItem('naihual.caminata')") is None, [len(tr), cm])
+        # El visitante nunca recibe nada del campo
+        vistos['visitante'].clear(); pv.goto(url); pv.reload(); pv.wait_for_selector('main > *'); pv.wait_for_timeout(700)
+        crudo = ' '.join(b for _, _, _, b in vistos['visitante'])
+        check(C_ + ' Al visitante no le llega nada del campo (ni marcas, ni recorrido, ni notas)', 'misa' not in crudo and 'museo es por atr' not in crudo and '"pts"' not in crudo and pv.locator('[data-ir-campo]').count() == 0, crudo[:200])
+        pv.goto(url + '#campo'); pv.reload(); pv.wait_for_selector('main > *')
+        check(C_ + ' El visitante no puede abrir el modo campo (el enlace directo lo deja en Inicio)', pv.locator('[data-campo]').count() == 0 and pv.locator('.home-top').count() == 1)
         # --- Palabra equivocada ---
         pv.goto(url + '#agente'); pv.reload(); pv.wait_for_selector('[data-bform="agente"]'); pv.wait_for_timeout(400)
         check(R + ' Con la palabra ya creada, «Soy agente» pide la palabra (no ofrece crear otra)', pv.locator('[data-ag-crear]').count() == 0 and 'Palabra de agentes' in pv.inner_text('main'))

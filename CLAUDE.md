@@ -27,6 +27,9 @@
 ## Cuando Diego dice «leé la beta»
 Seguí el proceso de `docs/nAIhual.md` (Parte 4): leer → verificar con fuente → cargar al catálogo → marcar cada anotación con su revisión en el buzón → investigar lo «por investigar» → anotar en el registro → publicar y guardar → reportar.
 
+## Cuando Diego dice «leé la caminata»
+Leé la colección «campo» del buzón (con la palabra de agentes, pedida con el formulario seguro): marcas (esquina, puerta, entrada, gratis, de noche), tramos del recorrido, caminatas y «Nota para Claude». Armá esquinas, espacios y lugares (bitácora A64), compará con Google lo que traiga enlace, devolvé a Diego una lista corta de dudas y cargá como borrador. Las notas de Diego van a la bitácora. Nada del campo se publica sin aprobación de un agente.
+
 ## Cuando Diego dice «cargá el directorio»
 Leé el archivo (Excel o Google Sheets), quitá duplicados contra `app/data/lugares.js`, no copiés calificaciones ni reseñas, guardá fuente y enlace, cargalo al catálogo, anotá en el registro, probá, publicá y guardá.
 
