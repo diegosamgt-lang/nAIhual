@@ -624,6 +624,11 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .fototile:focus-within { outline: 3px solid var(--anil); outline-offset: 2px; }
 .fototile-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 16px; text-align: center; color: var(--ink-2); } .fototile-in b { color: var(--ink); font-size: 16px; } .fototile-in small { font-weight: 400; }
 .fototile.has { border-style: solid; } .fototile.has .fototile-in { padding: 0; } .fototile-in img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
+.pin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 16px; }
+.pin-hint { padding: 0 16px; font-weight: 600; color: var(--anil) !important; }
+.realmap.placing, .realmap.placing .leaflet-interactive { cursor: crosshair; }
+.realmap.placing { outline: 3px solid var(--anil); outline-offset: -3px; }
+.mpop > .row + .row { margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -664,7 +669,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 3.19 · 16-nov-2026';
+var VERSION = 'nAIhual 3.20 · 29-nov-2026';
 var INSTR_VERSION = 'reglas-fijas 3.9';
 var PILOT_MAX = 3;
 var CFG = window.NAIHUAL_CONFIG || {};
@@ -1140,6 +1145,11 @@ var Z3 = {
     entTitle: 'Por revisar', entBody: 'Lo que propone la gente y lo que el chat no supo. Nada de esto se ve hasta que lo aprobés.', entProp: 'Propuesta', entSenal: 'Del chat',
     entPublicar: 'Publicar', entAnotar: 'Anotar', entNo: 'Descartar', entCount: function (n) { return n + ' por revisar'; }, visitante: 'Visitante',
     musica: 'Música para esta caminata', frasesTitle: 'Frases para andar por aquí', frasesBody: 'Español como se habla en Antigua. Un saludo abre puertas.',
+    pinPoner: 'Poner pin', pinCancelar: 'Cancelar', pinEstoy: 'Estoy aquí', pinEnlace: 'Pegar enlace', pinToca: 'Tocá el punto exacto en el mapa.', pinTitle: 'Nuevo pin', pinAqui: 'El punto ya quedó marcado.', pinEnlaceNota: 'Pegá el enlace de Google Maps (el largo, desde la compu, trae el punto; el corto del teléfono no).',
+    pinNombre: 'Nombre del lugar', pinCat: 'Categoría', pinNota: 'Nota (opcional)', pinNotaPh: 'Por qué vale la pena, qué pedir…', pinBorrador: 'Guardar borrador', pinPublicar: 'Publicar', pinBorrar: 'Borrar', pinBorrarQ: '¿Borrar este pin?',
+    pinFaltaNombre: 'Escribí el nombre del lugar.', pinSinPunto: 'Ese enlace no trae el punto. Tocá el mapa o usá «Estoy aquí».', pinLejos: 'Ese punto queda lejos de Antigua. Revisalo.', pinGeoNo: 'No se pudo saber dónde estás. Tocá el mapa.', pinBuscando: 'Buscando dónde estás…',
+    pinGuardado: 'Pin guardado como borrador: solo lo ven los agentes.', pinPublicado: 'Pin publicado: ya sale en el mapa de todos.', pinBorradores: function (n) { return n === 1 ? '1 borrador' : n + ' borradores'; },
+    pinesTitle: 'Mis pines', pinesBody: 'Los borradores solo los ven los agentes. Al publicarlos salen en el mapa de todos, con tu nombre.', pinesNone: 'Todavía no hay pines. Abrí el mapa y tocá «Poner pin».', pinEsPub: 'Publicado', pinEsBorrador: 'Borrador', pinVer: 'Ver en el mapa',
     ahora: 'Ahorita en Antigua', otra: 'Otra recomendación', antes: 'La anterior', fotoAdd: 'Agregá una foto', postLugar: '¿De qué lugar es? (opcional)', postLugarPh: 'Escribí y elegí de la lista', postPlaylist: 'Sumarlo a una playlist (opcional)', postNoPlaylist: 'No, es una visita simple', plPosts: 'Lo que la gente sumó a esta playlist', postDeAqui: 'Publicar de aquí',
     verMas: function (n) { return 'Ver más (' + n + ')'; }, veces: function (n) { return 'lo pidieron ' + n + ' veces'; } },
   en: { agSoy: 'I’m an agent', agComo: function (n) { return 'Agent: ' + n; }, agKicker: 'nAIhual team', agTitle: 'I’m an agent',
@@ -1162,6 +1172,11 @@ var Z3 = {
     entTitle: 'To review', entBody: 'What people suggest and what the chat didn’t know. None of this shows until you approve it.', entProp: 'Suggestion', entSenal: 'From the chat',
     entPublicar: 'Post', entAnotar: 'Note it', entNo: 'Discard', entCount: function (n) { return n + ' to review'; }, visitante: 'Visitor',
     musica: 'Music for this walk', frasesTitle: 'Phrases to get around', frasesBody: 'Spanish as it’s spoken in Antigua. A greeting opens doors.',
+    pinPoner: 'Drop a pin', pinCancelar: 'Cancel', pinEstoy: 'I’m here', pinEnlace: 'Paste a link', pinToca: 'Tap the exact spot on the map.', pinTitle: 'New pin', pinAqui: 'The spot is marked.', pinEnlaceNota: 'Paste the Google Maps link (the long one from a computer has the spot; the short phone link doesn’t).',
+    pinNombre: 'Name of the place', pinCat: 'Category', pinNota: 'Note (optional)', pinNotaPh: 'Why it’s worth it, what to order…', pinBorrador: 'Save draft', pinPublicar: 'Publish', pinBorrar: 'Delete', pinBorrarQ: 'Delete this pin?',
+    pinFaltaNombre: 'Type the name of the place.', pinSinPunto: 'That link has no spot. Tap the map or use “I’m here”.', pinLejos: 'That spot is far from Antigua. Check it.', pinGeoNo: 'Couldn’t find where you are. Tap the map.', pinBuscando: 'Finding where you are…',
+    pinGuardado: 'Pin saved as a draft: only agents see it.', pinPublicado: 'Pin published: it’s on everyone’s map now.', pinBorradores: function (n) { return n === 1 ? '1 draft' : n + ' drafts'; },
+    pinesTitle: 'My pins', pinesBody: 'Drafts are only seen by agents. Once published they show on everyone’s map, with your name.', pinesNone: 'No pins yet. Open the map and tap “Drop a pin”.', pinEsPub: 'Published', pinEsBorrador: 'Draft', pinVer: 'See on the map',
     ahora: 'Right now in Antigua', otra: 'Another pick', antes: 'Previous', fotoAdd: 'Add a photo', postLugar: 'Which place is it? (optional)', postLugarPh: 'Type and pick from the list', postPlaylist: 'Add it to a playlist (optional)', postNoPlaylist: 'No, just a visit', plPosts: 'What people added to this playlist', postDeAqui: 'Post from here',
     verMas: function (n) { return 'Show more (' + n + ')'; }, veces: function (n) { return 'asked ' + n + ' times'; } }
 };
@@ -1820,7 +1835,8 @@ function aiData(q, gid) {
         frase: p.why.es || null, frase_de: p.fraseDe || null, fuente: p.fuente ? p.fuente + (p.fuenteUrl ? ' (' + p.fuenteUrl + ')' : '') : null,
         le_gusto_a_quien_pregunta: betaLiked(id), les_gusta_a: likers(id), gusto_privado: BETA_ON ? gustoDe(puntajes(mine(id, 'visita').concat(mine(id, 'nota')))) : null,
         notas_de_la_beta: BETA_ON ? textos(mine(id, 'nota').concat(mine(id, 'dato'), mine(id, 'visita')), 5) : [], patrocinado: p.patro, horario: p.horario || null, precio: p.precio || null }; }),
-    lugares_agregados_en_la_beta: BETA.items.filter(function (x) { return x.tipo === 'nuevo'; }).slice(-20).map(function (x) { return { nombre: x.nombre, momento: x.momento || null, le_gusto: !!x.gusta, nota: String(x.texto || '').slice(0, 300) || null }; }),
+    lugares_agregados_en_la_beta: BETA.items.filter(function (x) { return x.tipo === 'nuevo'; }).slice(-20).map(function (x) { return { nombre: x.nombre, momento: x.momento || null, le_gusto: !!x.gusta, nota: String(x.texto || '').slice(0, 300) || null }; })
+      .concat(pinesList().filter(function (x) { return x.estado === 'publicado'; }).slice(-30).map(function (x) { return { nombre: x.nombre, categoria: catName(x.categoria, 'es'), puso_el_pin: x.de || null, nota: x.nota || null }; })),
     visitas_fuera_del_catalogo: BETA.items.filter(function (x) { return (x.tipo === 'visita' || x.tipo === 'nota' || x.tipo === 'dato') && (!x.lugar || !P[x.lugar]); }).slice(-10).map(function (x) { return { nombre: x.nombre, comentario: String(x.texto || '').slice(0, 300) || null, gusto_privado: gustoDe(puntajes([x])) }; }),
     libretas: LIBRETAS,
     aprendido_confirmado: learnedConfirmed(),
@@ -2354,7 +2370,7 @@ function betaItemHTML(it) {
     '<div class="row"><small>' + esc(String(it.fecha || '').slice(0, 10)) + '</small>' + (it._id ? delBtns('beta:' + it._id) : '') + '</div></div>';
 }
 function betaListHTML() {
-  var x = X(), items = BETA.items.filter(function (it) { return it.tipo !== 'post'; }).sort(byDate);
+  var x = X(), items = BETA.items.filter(function (it) { return it.tipo !== 'post' && it.tipo !== 'pin'; }).sort(byDate);
   return '<section class="sec" data-beta-list><h2>' + esc(x.list) + ' · ' + items.length + '</h2>' + (items.length ? '<div class="list">' + items.map(betaItemHTML).join('') + '</div>' : '<p class="note">' + esc(x.none) + '</p>') + '</section>';
 }
 // ===================== CEREBRO (centro de control) =====================
@@ -2391,7 +2407,7 @@ function betaHTML() {
     '<div class="status plain" data-beta-where="' + BETA.where + '"><span>' + esc(BETA.where === 'db' ? x.whereDb : BETA.where === 'buzon' ? x.whereBuzon : x.whereLocal) + '</span></div>' +
     '<details class="panel" data-beta-how><summary><b>' + esc(x.howTitle) + '</b></summary><ol>' + x.how.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ol></details>' +
     (!LIBRE && !(AG.server >= 2 && AG.candado) ? '<p class="note" data-sin-candado>' + esc(AG.server >= 2 ? Z().faltaPalabra : Z().sinCandado) + ' <button type="button" class="linkish" data-go="agente">' + esc(Z().agTitle) + '</button></p>' : '') +
-    entradaHTML() + wallHTML() + '<div class="row"><button type="button" class="btn" data-go="registro">' + esc(x.regTitle) + '</button><button type="button" class="btn" data-go="galeria">' + esc(x.galTitle) + '</button></div>' + memoriaHTML() + betaQuickHTML() + betaNewHTML() + learnedHTML() + libretasHTML() + betaListHTML();
+    entradaHTML() + pinesHTML() + wallHTML() + '<div class="row"><button type="button" class="btn" data-go="registro">' + esc(x.regTitle) + '</button><button type="button" class="btn" data-go="galeria">' + esc(x.galTitle) + '</button></div>' + memoriaHTML() + betaQuickHTML() + betaNewHTML() + learnedHTML() + libretasHTML() + betaListHTML();
 }
 function scoreOf(form) { var r = form.querySelector('input[name="puntaje"]'); return r && r.getAttribute('data-touched') ? +r.value : null; }
 function withPhoto(form, item, onSaved) {
@@ -2404,6 +2420,7 @@ function withPhoto(form, item, onSaved) {
 function betaSubmit(form) {
   var x = X(), f = form.elements, kind = form.getAttribute('data-bform');
   if (kind === 'agente') { agIn(f.alias.value, f.clave ? f.clave.value : ''); return; }
+  if (kind === 'pin') { pinSave(form, 'borrador'); return; }
   if (kind === 'clave') { agCambiar(f.actual ? f.actual.value : '', f.nueva.value); return; }
   if (kind === 'propuesta') {
     var qn = String(f.nombre.value || '').trim(), qt = String(f.texto.value || '').trim(), qm = String(f.maps.value || '').trim(), qmsg = form.querySelector('[data-post-msg]');
@@ -2802,9 +2819,97 @@ function feedHTML() {
 // Mapa real: Leaflet + OpenStreetMap (gratis, sin llave; B15). Se carga solo al abrir «Mapa». Sin internet, el plano del centro.
 var LEAF = { state: '', map: null };
 var CAT_COLOR = { cafe: '#8a5a2b', comida: '#b3472d', postres: '#c27b98', noche: '#3c3f8f', parque: '#3d7a4b', hospedaje: '#2f6f7a', cultura: '#6b5a3e' };
+// ===================== PINES (3.20) =====================
+// Un pin es un lugar que un agente marca en el mapa: nombre, categoría, nota, el punto y, si quiere, el enlace de Maps.
+// Borrador = solo lo ven los agentes. Publicado = sale en el mapa de todos, con el nombre de quien lo puso.
+var PIN = { poniendo: false };
+function pinesList() { return DATA_ON ? BETA.items.filter(function (x) { return x.tipo === 'pin' && isFinite(x.lat) && isFinite(x.lng) && String(x.nombre || '').trim(); }) : []; }
+// Cerca de Antigua y sus aldeas (Sacatepéquez). Un punto más lejos casi siempre es un error de dedo o de enlace.
+function pinCerca(lat, lng) { return lat > 14.4 && lat < 14.72 && lng > -90.95 && lng < -90.55; }
+// Del enlace de Google Maps se saca el punto, cuando lo trae (@lat,lng · !3dlat!4dlng · ?q=lat,lng). Los enlaces cortos (maps.app.goo.gl) no lo traen.
+function pinDeEnlace(u) {
+  var t = String(u || ''); try { t = decodeURIComponent(t); } catch (e) {}
+  var m = /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/.exec(t) || /@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(t) || /[?&](?:q|query|destination|ll|center)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/.exec(t);
+  return m ? { lat: +m[1], lng: +m[2] } : null;
+}
+function pinForm(lat, lng) {
+  var z = Z(), x = X(), lang = L(), hay = isFinite(lat) && isFinite(lng);
+  return '<form class="bform" data-bform="pin"' + (hay ? ' data-lat="' + (+lat).toFixed(6) + '" data-lng="' + (+lng).toFixed(6) + '"' : '') + '><h2>' + esc(z.pinTitle) + '</h2>' +
+    '<p class="muted" data-pin-donde>' + esc(hay ? z.pinAqui : z.pinEnlaceNota) + '</p>' +
+    '<label>' + esc(z.pinNombre) + '<input type="text" name="nombre" maxlength="80" required autocomplete="off"></label>' +
+    '<label>' + esc(z.pinCat) + '<select name="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === 'comida' ? ' selected' : '') + '>' + esc(c[1][lang]) + '</option>'; }).join('') + '</select></label>' +
+    '<label>' + esc(z.pinNota) + '<textarea name="nota" maxlength="300" placeholder="' + esc(z.pinNotaPh) + '"></textarea></label>' +
+    '<label>' + esc(x.postMaps) + '<input type="url" name="maps" inputmode="url" autocomplete="off" placeholder="https://www.google.com/maps/…"' + (hay ? '' : ' required') + '></label>' +
+    '<p class="note" role="status" data-post-msg></p>' +
+    '<div class="row"><button type="submit" class="btn" data-pin-borrador>' + esc(z.pinBorrador) + '</button><button type="button" class="btn primary" data-pin-save="publicado">' + icon('pin', 'sm') + esc(z.pinPublicar) + '</button><button type="button" class="btn ghost" data-close>' + esc(T().close) + '</button></div></form>';
+}
+function pinSave(form, estado) {
+  var z = Z(), f = form.elements, msg = form.querySelector('[data-post-msg]');
+  var say = function (t) { if (msg) msg.textContent = t; };
+  var nombre = String(f.nombre.value || '').trim(), maps = String(f.maps.value || '').trim();
+  if (!nombre) { say(z.pinFaltaNombre); f.nombre.focus(); return; }
+  if (maps && !MAPS_RE.test(maps)) { say(X().badMaps); return; }
+  var lat = parseFloat(form.getAttribute('data-lat')), lng = parseFloat(form.getAttribute('data-lng'));
+  if (!isFinite(lat) || !isFinite(lng)) { var d = pinDeEnlace(maps); if (!d) { say(z.pinSinPunto); return; } lat = d.lat; lng = d.lng; }
+  if (!pinCerca(lat, lng)) { say(z.pinLejos); return; }
+  var cat = CATS[f.categoria.value] ? f.categoria.value : 'comida', pub = estado === 'publicado';
+  var item = { tipo: 'pin', nombre: nombre.slice(0, 80), categoria: cat, nota: String(f.nota.value || '').trim().slice(0, 300), lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, maps: maps.slice(0, 500), estado: pub ? 'publicado' : 'borrador', pub: pub ? 1 : 0 };
+  form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+  betaAdd(item, '', function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); HOME.centro = [item.lat, item.lng]; toast(true, pub ? z.pinPublicado : z.pinGuardado); });
+}
+function pinPublicar(id) {
+  var z = Z(), data = { estado: 'publicado', pub: 1 };
+  if (BETA.db) { BETA.db.doc('beta/' + id).update(data).then(function () { toast(true, z.pinPublicado); }, function () { toast(false); }); return; }
+  BETA.items = BETA.items.map(function (x) { return x._id === id ? Object.assign({}, x, data) : x; }); betaSaveLocal(); render({ keep: true }); toast(true, z.pinPublicado);
+}
+function pinIr(id) {
+  var it = BETA.items.filter(function (x) { return x._id === id; })[0]; if (!it) return;
+  HOME.modo = 'mapa'; HOME.centro = [it.lat, it.lng]; HOME.zoom = 18; homeSave(); PIN.abrir = id; nav('inicio', { tab: true });
+}
+function pinAqui() {
+  var z = Z();
+  if (!navigator.geolocation) { toast(false, z.pinGeoNo); return; }
+  toast(true, z.pinBuscando);
+  navigator.geolocation.getCurrentPosition(function (p) {
+    var la = p.coords.latitude, ln = p.coords.longitude;
+    if (!pinCerca(la, ln)) { toast(false, z.pinLejos); return; }
+    openDialog(pinForm(la, ln));
+  }, function () { toast(false, z.pinGeoNo); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+}
+function pinPoner(on) {
+  PIN.poniendo = on; var el = document.getElementById('realmap'); if (el) el.classList.toggle('placing', on);
+  var b = document.querySelector('[data-pin-modo]'); if (b) { b.setAttribute('aria-pressed', String(on)); b.innerHTML = icon(on ? 'back' : 'plus', 'sm') + esc(on ? Z().pinCancelar : Z().pinPoner); }
+  var n = document.querySelector('[data-pin-hint]'); if (n) n.hidden = !on;
+}
+// Barra del mapa para agentes, y la lista «Mis pines» del taller.
+function pinBarHTML() {
+  if (!BETA_ON) return '';
+  var z = Z(), nb = pinesList().filter(function (x) { return x.estado !== 'publicado'; }).length;
+  return '<div class="pin-bar" data-pin-bar><button type="button" class="btn primary sm" data-pin-modo aria-pressed="false">' + icon('plus', 'sm') + esc(z.pinPoner) + '</button>' +
+    '<button type="button" class="btn sm" data-pin-aqui>' + icon('pin', 'sm') + esc(z.pinEstoy) + '</button><button type="button" class="btn sm" data-pin-enlace>' + esc(z.pinEnlace) + '</button>' +
+    (nb ? '<button type="button" class="linkish" data-go="beta" data-pin-borradores>' + esc(z.pinBorradores(nb)) + '</button>' : '') + '</div>' +
+    '<p class="note pin-hint" data-pin-hint hidden role="status">' + esc(z.pinToca) + '</p>';
+}
+function pinesHTML() {
+  var z = Z(), list = pinesList().slice().sort(function (a, b) { return (a.estado === 'publicado') - (b.estado === 'publicado') || byDate(a, b); });
+  return '<section class="sec" data-pines><div class="sec-head"><h2>' + esc(z.pinesTitle) + ' · ' + list.length + '</h2><button type="button" class="btn primary sm" data-pin-ir-mapa>' + icon('map', 'sm') + esc(z.pinPoner) + '</button></div>' +
+    '<p class="muted">' + esc(z.pinesBody) + '</p>' + (list.length ? '<div class="list">' + list.map(function (it) {
+      var pub = it.estado === 'publicado';
+      return '<div class="bitem" data-pin-item="' + (pub ? 'publicado' : 'borrador') + '"><span class="tags"><span class="tag' + (pub ? ' ok' : ' check') + '">' + esc(pub ? z.pinEsPub : z.pinEsBorrador) + '</span><span class="tag">' + esc(catName(it.categoria) || '') + '</span></span>' +
+        '<b>' + esc(it.nombre) + '</b>' + (it.nota ? '<p>' + esc(it.nota) + '</p>' : '') + (it.de ? '<small>— ' + esc(it.de) + '</small>' : '') +
+        '<div class="row"><button type="button" class="btn sm" data-pin-ver="' + esc(it._id) + '">' + icon('map', 'sm') + esc(z.pinVer) + '</button>' + (pub ? '' : '<button type="button" class="btn primary sm" data-pin-pub="' + esc(it._id) + '">' + esc(z.pinPublicar) + '</button>') + delBtns('beta:' + it._id) + '</div></div>'; }).join('') + '</div>' : '<p class="note">' + esc(z.pinesNone) + '</p>') + '</section>';
+}
+function pinPopup(it) {
+  var z = Z(), t = T(), pub = it.estado === 'publicado', maps = MAPS_RE.test(String(it.maps || '')) ? String(it.maps) : '',
+    ir = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + (+it.lat).toFixed(6) + ',' + (+it.lng).toFixed(6);
+  return '<div class="mpop" data-mpop-pin="' + esc(it._id) + '"><b>' + esc(it.nombre) + '</b><span>' + esc(catName(it.categoria) || '') + (it.de ? ' · ' + esc(t.byWho(String(it.de).slice(0, 30))) : '') + (BETA_ON && !pub ? ' · ' + esc(z.pinEsBorrador) : '') + '</span>' +
+    (it.nota ? '<span>' + esc(it.nota) + '</span>' : '') +
+    '<span class="row"><a class="btn primary" href="' + esc(ir) + '" target="_blank" rel="noopener" data-vamos-name="' + esc(it.nombre) + '">' + icon('pin', 'sm') + esc(t.maps) + '</a>' + (maps ? '<a class="btn" href="' + esc(maps) + '" target="_blank" rel="noopener">' + esc(t.info) + '</a>' : '') + '</span>' +
+    (BETA_ON ? '<span class="row">' + (pub ? '' : '<button type="button" class="btn primary" data-pin-pub="' + esc(it._id) + '">' + esc(z.pinPublicar) + '</button>') + '<button type="button" class="btn" data-pin-borrar="' + esc(it._id) + '">' + esc(z.pinBorrar) + '</button></span>' : '') + '</div>';
+}
 function mapHTML() {
   var t = T(), ids = PIDS.filter(function (id) { return visible(P[id]) && P[id].geo; });
-  return '<div class="realmap-wrap"><div id="realmap" class="realmap" data-realmap="' + ids.length + '" role="region" aria-label="' + esc(t.homeMap) + '"></div><p class="note" data-realmap-note>' + esc(t.realMapNote) + '</p></div>';
+  return '<div class="realmap-wrap">' + pinBarHTML() + '<div id="realmap" class="realmap" data-realmap="' + ids.length + '" role="region" aria-label="' + esc(t.homeMap) + '"></div><p class="note" data-realmap-note>' + esc(t.realMapNote) + '</p></div>';
 }
 function leafLoad() {
   if (LEAF.state) return LEAF.state === 'ok' ? Promise.resolve() : LEAF.state === 'error' ? Promise.reject() : LEAF.wait;
@@ -2834,6 +2939,14 @@ function mountMap() {
       window.L.circleMarker([p.geo.lat, p.geo.lng], { radius: 9, color: '#fff', weight: 2, fillColor: c, fillOpacity: 0.95 }).addTo(m)
         .bindPopup('<div class="mpop" data-mpop="' + esc(id) + '"><b>' + esc(p.name) + '</b><span>' + esc(p.tipo || catName(p.cat)) + (p.geo.aprox ? ' · ' + esc(t.mapAprox) : '') + '</span><span class="row">' + mapsBtn(p, 'primary') + '<button type="button" class="btn" data-open="p:' + esc(id) + '">' + esc(t.info) + '</button></span></div>');
     });
+    // Pines de los agentes: publicados para todos (borde oscuro); borradores solo para agentes (punteados y claros).
+    pinesList().forEach(function (it) {
+      var pub = it.estado === 'publicado', c = CAT_COLOR[it.categoria] || '#444';
+      var mk = window.L.circleMarker([+it.lat, +it.lng], { radius: 11, color: pub ? '#15181b' : c, weight: 3, dashArray: pub ? null : '4 3', fillColor: c, fillOpacity: pub ? 0.95 : 0.35, className: 'pin-mk pin-' + (pub ? 'pub' : 'borrador') }).addTo(m).bindPopup(pinPopup(it));
+      if (PIN.abrir === it._id) { PIN.abrir = ''; mk.openPopup(); }
+    });
+    m.on('click', function (e) { if (!PIN.poniendo) return; pinPoner(false); openDialog(pinForm(e.latlng.lat, e.latlng.lng)); });
+    if (PIN.poniendo) pinPoner(true);
   }, function () {
     el = document.getElementById('realmap'); if (!el) return;
     el.setAttribute('data-ok', 'plano'); el.classList.add('offline');
@@ -2856,7 +2969,7 @@ function inicioHTML() {
   var seg = '<div class="hseg" role="tablist" aria-label="' + esc(t.homeFeed) + '">' + [['feed', t.homeFeed, 'grid'], ['mapa', t.homeMap, 'map']].map(function (o) {
     return '<button type="button" role="tab" data-home="' + o[0] + '" aria-selected="' + (HOME.modo === o[0]) + '">' + icon(o[2], 'sm') + esc(o[1]) + '</button>'; }).join('') + '</div>';
   return '<section class="home-top"><p class="hello-line"><span><span data-saludo>' + esc(saludo()) + '</span> · Antigua</span>' + (DATA_ON && !LIBRE ? '<button type="button" class="hello-ag" data-go="agente" data-ag-top>' + icon('user', 'sm') + esc(BETA_ON ? AG.alias : Z().agSoy) + '</button>' : '') + '</p>' +
-    ahoraHTML() +
+    (HOME.modo === 'mapa' ? '' : ahoraHTML()) +
     '<button type="button" class="askbar" data-guide="' + S.guide + '">' + icon('chat') + '<span>' + esc(t.askHint(G[S.guide].name)) + '</span></button>' +
     '<div class="quick"><button type="button" class="chip" data-ask="cafe" id="cta-cafe">' + icon('coffee', 'sm') + esc(t.coffee) + '</button><button type="button" class="chip" data-ask="empezar">' + esc(t.arrived) + '</button></div>' + seg + '</section>' +
     (HOME.modo === 'mapa' ? mapHTML() : feedHTML()) +
@@ -3231,6 +3344,15 @@ var ACTIONS = [
   ['data-aprender', function (v) { permisoSet(v); }],
   ['data-ent-ok', function (v) { entradaDo(v, true); }],
   ['data-ent-no', function (v) { entradaDo(v, false); }],
+  ['data-pin-modo', function () { pinPoner(!PIN.poniendo); }],
+  ['data-pin-aqui', function () { pinPoner(false); pinAqui(); }],
+  ['data-pin-enlace', function () { pinPoner(false); openDialog(pinForm()); }],
+  ['data-pin-save', function (v, e, el) { var fm = el.closest('form'); if (fm) pinSave(fm, v === 'publicado' ? 'publicado' : 'borrador'); }],
+  ['data-pin-pub', function (v) { pinPublicar(v); }],
+  ['data-pin-ver', function (v) { pinIr(v); }],
+  ['data-pin-ir-mapa', function () { HOME.modo = 'mapa'; homeSave(); PIN.poniendo = true; nav('inicio', { tab: true }); }],
+  ['data-pin-borrar', function (v) { var z = Z(); openDialog('<h2>' + esc(z.pinBorrarQ) + '</h2><div class="row"><button type="button" class="btn primary" data-pin-borrar-si="' + esc(v) + '">' + esc(z.pinBorrar) + '</button><button type="button" class="btn" data-close>' + esc(T().close) + '</button></div>'); }],
+  ['data-pin-borrar-si', function (v) { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); betaDelete('beta:' + v); }],
   ['data-ahora-go', function (v) { ahoraGo(+v < 0 ? -1 : 1); }],
   ['data-publish-lugar', function (v) { tick(); if (BETA_ON) openDialog(postForm('lugar', v)); }],
   ['data-feedmore', function () { HOME.n += 12; tick(); render({ keep: true }); }],
