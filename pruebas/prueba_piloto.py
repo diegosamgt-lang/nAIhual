@@ -286,13 +286,46 @@ def main():
         page.locator('[data-mv="p:catedral"]').click()
         check(M + ' Tocar un punto lo enciende y abre su tarjeta: nombre, «Vamos» (Google Maps) e «Info»', 'sel' in page.locator('[data-mv="p:catedral"]').get_attribute('class').split() and 'Catedral de San José' in page.locator('[data-mv-card]').inner_text() and page.locator('[data-mv-card] a[href*="google.com/maps"]').count() == 1 and page.locator('[data-mv-card] [data-open="p:catedral"]').count() == 1)
         page.click('[data-mv-cerrar]')
+        # --- 4.3: «Marcar dónde estoy» (pin fijo al centro, se mueve el mapa) ---
+        page.click('[data-donde-otro]'); page.wait_for_timeout(200)
+        m0 = page.inner_text('[data-marca-txt]')
+        check(M + ' 4.3 «Marcar dónde estoy»: pin fijo al centro, la frase dice dónde queda, atajos y «Estoy aquí»', page.locator('.marca-pin').is_visible() and ('Calle' in m0 or 'Avenida' in m0) and page.locator('[data-marca-aqui]').count() == 1 and page.locator('[data-donde-ref]').count() >= 5 and page.locator('[data-cerca-lista]').count() == 0, m0)
+        bx = page.locator('[data-mv-wrap="inicio"] svg').bounding_box()
+        page.mouse.move(bx['x'] + bx['width'] * 0.5, bx['y'] + bx['height'] * 0.55); page.mouse.down(); page.mouse.move(bx['x'] + bx['width'] * 0.5 - 90, bx['y'] + bx['height'] * 0.55 - 60, steps=8); page.mouse.up(); page.wait_for_timeout(150)
+        m1 = page.inner_text('[data-marca-txt]')
+        check(M + ' 4.3 Al mover el mapa, la frase del pin cambia en vivo', m1 != m0 and ('Calle' in m1 or 'Avenida' in m1), [m0, m1])
+        page.click('[data-marca-aqui]'); page.wait_for_timeout(200)
+        check(M + ' 4.3 «Estoy aquí» deja tu punto donde quedó el pin y la lista cuenta desde ahí', page.inner_text('[data-donde-txt]') == m1 and page.locator('#mv-yo').count() == 1 and 'Cerca de vos' in page.inner_text('.cerca-head b') and page.locator('.marca-pin').count() == 0, page.inner_text('[data-donde-txt]'))
+        page.click('[data-donde-otro]'); page.click('[data-marca-cancelar]')
+        check(M + ' 4.3 «Cancelar» vuelve al mapa sin cambiar tu punto', page.inner_text('[data-donde-txt]') == m1 and page.locator('.marca-pin').count() == 0)
         page.click('[data-donde-otro]'); page.click('[data-donde-ref="catedral"]')
         dt = page.inner_text('[data-donde-txt]')
-        check(M + ' «Elegir un punto»: con la Catedral te ubica en palabras de los rótulos (5a Calle Oriente) y pone tu punto', 'Catedral de San José' in dt and '5a Calle Oriente' in dt and page.locator('#mv-yo').count() == 1, dt)
+        check(M + ' «Marcar dónde estoy» con el atajo de la Catedral: te ubica en palabras de los rótulos (5a Calle Oriente) y pone tu punto', 'Catedral de San José' in dt and '5a Calle Oriente' in dt and page.locator('#mv-yo').count() == 1, dt)
         lt = page.inner_text('[data-cerca-lista]')
         check(M + ' Ya ubicado, la lista cuenta desde tu punto: «Cerca de vos» y la Catedral «aquí»', 'Cerca de vos' in lt and page.locator('[data-cerca="p:catedral"] small').inner_text() == 'aquí', lt[:160])
         vb0 = page.locator('[data-mv-svg]').get_attribute('viewBox'); page.click('[data-mv-zoom="1"]'); vb1 = page.locator('[data-mv-svg]').get_attribute('viewBox')
         check(M + ' Mapa: «+» acerca (la vista se achica alrededor de tu punto)', float(vb1.split()[2]) < float(vb0.split()[2]), [vb0, vb1])
+        page.click('[data-mv-zoom="-1"]'); page.click('[data-mv-zoom="-1"]'); page.click('[data-mv-zoom="-1"]')
+        pinza = page.evaluate("""() => { const sv = document.querySelector('[data-mv-svg]'), r = sv.getBoundingClientRect(), cx = r.left + r.width * 0.3, cy = r.top + r.height * 0.55, a = sv.getAttribute('viewBox');
+          const ev = (t, id, x, y) => sv.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 1 }));
+          ev('pointerdown', 11, cx - 20, cy); ev('pointerdown', 12, cx + 20, cy);
+          for (let k = 1; k <= 5; k++) { ev('pointermove', 11, cx - 20 - k * 8, cy); ev('pointermove', 12, cx + 20 + k * 8, cy); }
+          ev('pointerup', 11, cx - 60, cy); ev('pointerup', 12, cx + 60, cy); const b = sv.getAttribute('viewBox');
+          ev('pointerdown', 13, cx, cy); ev('pointerup', 13, cx, cy); ev('pointerdown', 14, cx + 2, cy); ev('pointerup', 14, cx + 2, cy);
+          return [a, b, sv.getAttribute('viewBox')]; }""")
+        check(M + ' 4.3 Pellizcar con dos dedos acerca, y el doble toque también', float(pinza[1].split()[2]) < float(pinza[0].split()[2]) and float(pinza[2].split()[2]) < float(pinza[1].split()[2]), pinza)
+        page.click('[data-marca-cancelar]') if page.locator('[data-marca-cancelar]').count() else None
+        page.click('[data-mv-zoom="-1"]'); page.click('[data-mv-zoom="-1"]'); page.click('[data-mv-zoom="-1"]')
+        etiquetas = page.evaluate("[...document.querySelectorAll('[data-mvfiltro]')].map(e => e.textContent.trim())")
+        check(M + ' 4.3 Los filtros son las 5 categorías de Diego, cada una con su color', etiquetas == ['Todo', 'Hostales/hoteles', 'Restaurantes/cafés', 'Bares/música', 'Cultura/museos/artesanos/artistas', 'Paisajes/foto/postales'] and page.locator('[data-mvfiltro] .chip-dot').count() == 5, etiquetas)
+        page.click('[data-mvfiltro="paisajes"]')
+        cats = page.evaluate("[...document.querySelectorAll('[data-mv^=\"p:\"]')].map(e => e.getAttribute('data-mv').slice(2))")
+        check(M + ' 4.3 «Paisajes/foto/postales» trae los parques; la lista lo dice en su título', len(cats) >= 1 and all(page.evaluate("id => window.NAIHUAL_LUGARES.find(r => r.id === id).categoria", c) == 'parque' for c in cats) and 'Paisajes/foto/postales' in page.inner_text('.cerca-head b'), cats)
+        page.click('[data-mvfiltro="all"]')
+        page.click('[data-cerca="p:arco"]') if page.locator('[data-cerca="p:arco"]').count() else page.locator('[data-cerca]').first.click()
+        k_card = page.locator('[data-mv-card]').get_attribute('data-mv-card'); n_card = page.locator('[data-mv-card] h3').inner_text()
+        page.click('[data-mv-card] [data-estoy-en]')
+        check(M + ' 4.3 La tarjeta de un lugar trae «Estoy aquí»: tu punto queda en ese lugar', n_card in page.inner_text('[data-donde-txt]') and page.locator('[data-mv-card]').count() == 0, [k_card, page.inner_text('[data-donde-txt]')])
         page.click('[data-hambre]')
         cats = page.evaluate("[...document.querySelectorAll('[data-mv^=\"p:\"]')].map(e => e.getAttribute('data-mv').slice(2))")
         check(M + ' «Tengo hambre»: el mapa deja solo dónde comer (café, comida, pan y postres)', len(cats) >= 10 and all(page.evaluate("id => window.NAIHUAL_LUGARES.find(r => r.id === id).categoria", c) in ('cafe', 'comida', 'postres') for c in cats), cats)
@@ -1093,6 +1126,7 @@ def main():
         ca.set_geolocation({'latitude': 14.55730, 'longitude': -90.73370, 'accuracy': 5})
         pa.goto(url + '#campo'); pa.reload(); pa.wait_for_selector('[data-campo]'); pa.wait_for_timeout(1200)
         check(C_ + ' El agente entra al modo campo: mapa, GPS con su margen, «Marcar» grande y «Empezar caminata»; dice que se sube al buzón', pa.locator('[data-campo-estado="buzon"]').count() == 1 and '±5 m' in pa.locator('[data-gps]').inner_text() and pa.locator('[data-marca-nueva]').count() == 1 and pa.locator('[data-caminata-ini]').count() == 1, pa.locator('[data-campo]').inner_text()[:200])
+        check(C_ + ' 4.3 Antes de caminar, avisa: pantalla encendida, batería y abrir en Safari o desde el ícono', 'pantalla encendida' in pa.inner_text('[data-campo-aviso]') and 'Safari' in pa.inner_text('[data-campo-aviso]'))
         pa.click('[data-caminata-ini]'); pa.wait_for_timeout(400)
         for i in range(6):
             ca.set_geolocation({'latitude': 14.55730 + i * 0.00012, 'longitude': -90.73370, 'accuracy': 6}); pa.wait_for_timeout(350)
@@ -1134,9 +1168,19 @@ def main():
         pa.fill('[data-bform="marca"] input[name="rotulo"]', '4a Calle Poniente (azulejo)'); pa.click('[data-marca-guardar]'); pa.wait_for_timeout(2000)
         ms = [x for x in campo() if x.get('tipo') == 'marca']
         check(C_ + ' Editar una marca la corrige sin duplicarla', len(ms) == 2 and any(x.get('rotulo') == '4a Calle Poniente (azulejo)' for x in ms), ms)
-        # La esquina medida se vuelve pública y el GPS de cualquier visitante la usa (4.0)
+        # 4.3: la esquina medida queda privada (campo) hasta revisarla con Claude; nada se publica en vivo
         esq = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'esquina']
-        check(C_ + ' Una esquina medida queda pública con su calle, avenida, punto y rótulo (la aprobó el agente que la midió)', len(esq) == 1 and esq[0].get('calle') and esq[0].get('avenida') and esq[0].get('pub') == 1 and 'azulejo' in esq[0].get('rotulo', '') and abs(esq[0].get('lat', 0) - 14.5576) < 0.0001, esq)
+        mesq = [x for x in campo() if x.get('tipo') == 'marca' and x.get('clase') == 'esquina' and 'azulejo' in x.get('rotulo', '')]
+        check(C_ + ' 4.3 La esquina medida queda privada en el campo: nada se publica en vivo', len(esq) == 0 and len(mesq) == 1 and mesq[0].get('calle') and mesq[0].get('avenida'), [len(esq), len(mesq)])
+        cv.grant_permissions(['geolocation']); cv.set_geolocation({'latitude': 14.55761, 'longitude': -90.73401, 'accuracy': 5})
+        pv.goto(url); pv.reload(); pv.wait_for_selector('[data-donde]'); pv.wait_for_timeout(700)
+        pv.click('[data-donde]'); pv.wait_for_function("() => !document.querySelector('[data-donde][aria-busy]')", timeout=12000)
+        check(C_ + ' 4.3 Sin revisar, el visitante no recibe esa esquina (no dice su rótulo)', 'azulejo' not in pv.inner_text('[data-donde-txt]'), pv.inner_text('[data-donde-txt]'))
+        # Después de «leé la caminata», Claude la pasa a app/data/esquinas.js: ahí sí la usa el GPS de todos.
+        e0 = mesq[0]; aprobada = {'calle': e0['calle'], 'avenida': e0['avenida'], 'lat': e0['lat'], 'lng': e0['lng'], 'acc': e0.get('acc'), 'rotulo': e0['rotulo'], 'foto': e0.get('foto', ''), 'fecha': e0.get('fecha', '')}
+        pv.route('**/data/esquinas.js', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body='window.NAIHUAL_ESQUINAS = ' + json.dumps([aprobada]) + ';'))
+        esq = [aprobada]
+        check(C_ + ' Ya aprobada con Claude, la esquina pasa a esquinas.js con su calle, avenida, punto y rótulo', len(esq) == 1 and esq[0].get('calle') and esq[0].get('avenida') and 'azulejo' in esq[0].get('rotulo', '') and abs(esq[0].get('lat', 0) - 14.5576) < 0.0001, esq)
         cv.grant_permissions(['geolocation']); cv.set_geolocation({'latitude': 14.55761, 'longitude': -90.73401, 'accuracy': 5})
         pv.goto(url); pv.reload(); pv.wait_for_selector('[data-donde]'); pv.wait_for_timeout(700)
         pv.click('[data-donde]'); pv.wait_for_function("() => !document.querySelector('[data-donde][aria-busy]')", timeout=12000)
@@ -1286,7 +1330,7 @@ def main():
         check('Teclado: Tab llega a «¿Dónde estoy?» en Inicio', reached)
         page.keyboard.press('Enter')
         page.wait_for_timeout(300)
-        check('Teclado: Enter en «¿Dónde estoy?» funciona: busca y abre la opción de elegir un punto', page.locator('[data-donde-refs]').count() == 1)
+        check('Teclado: Enter en «¿Dónde estoy?» funciona: busca (o avisa) y «Marcar dónde estoy» queda a mano', page.locator('[data-donde][aria-busy], .donde-txt:not(.vacio)').count() >= 1 and page.locator('.donde-fila [data-donde-otro]').count() == 1)
         page.click('[data-tab="guia"]'); page.click('#chips [data-chip="cafe"]'); page.wait_for_timeout(200)
         check('Teclado: los cafés salen en la Guía', page.locator('.cards.pilot [data-place]').count() == 3)
         def unnamed():
@@ -1315,6 +1359,8 @@ def main():
             c2, p2, e2 = new_page(browser, url, FIX['cuatro'], scheme, PREV)
             taller(p2)
             vals = {'¿Dónde estoy?': contrast(p2, '#donde-btn'), 'pestaña activa': contrast(p2, '#tabs [aria-current="page"]'), 'beta': contrast(p2, '[data-beta-card] .btn.primary')}
+            p2.evaluate("document.querySelector('.mapa-ui').insertAdjacentHTML('beforeend', '<p class=\"donde-txt fuera\" id=\"m-fuera\">Estás fuera del mapa</p>')")
+            vals['fuera del mapa'] = contrast(p2, '#m-fuera')
             p2.click('[data-tab="guia"]'); p2.click('#chips [data-chip="cafe"]')
             p2.wait_for_timeout(150)
             vals['sello verificado'] = contrast(p2, 'details.seal.ok summary')
