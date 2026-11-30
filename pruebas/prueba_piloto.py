@@ -280,6 +280,49 @@ def main():
         pj.click('[data-mvfiltro="cultura"]')
         check(M + ' 4.4 Al filtrar «Cultura», sus lugares se destapan', pj.locator('.mvi.sombra').count() == 0 and pj.locator('[data-mv^="p:"]').count() >= 5)
         cj.close()
+        # --- 4.5: el mapa crece con lo caminado (herramienta de «leé la caminata» y app/data/calles.js) ---
+        import tempfile, shutil
+        tmp = tempfile.mkdtemp(prefix='naihual-caminata-')
+        try:
+            for f in ('lugares.js', 'calles.js', 'esquinas.js'):
+                shutil.copy(os.path.join(APP, 'data', f), tmp)
+            campo_json = os.path.join(tmp, 'campo.json')
+            json.dump({'docs': [
+                {'_id': 't1', 'tipo': 'tramo', 'caminata': 'cam-prueba', 'n': 0, 'pts': [[14.5650 + i * 0.0003, -90.7340, 6] for i in range(10)] + [[14.5679, -90.7341, 45]], 'desde': '2026-12-01T08:00:00Z', 'de': 'Ana'},
+                {'_id': 'm1', 'tipo': 'marca', 'clase': 'esquina', 'calle': 4, 'avenida': 5, 'lat': 14.5576, 'lng': -90.734, 'acc': 5, 'rotulo': '4a Calle <b>azulejo</b>', 'foto': 'javascript:alert(1)', 'fecha': '2026-12-01T08:05:00Z', 'de': 'Ana'},
+                {'_id': 'm2', 'tipo': 'marca', 'clase': 'puerta', 'lat': 14.5655, 'lng': -90.7339, 'acc': 8, 'nombre': 'Tienda', 'fecha': '2026-12-01T08:06:00Z', 'de': 'Ana'}]}, open(campo_json, 'w'))
+            herr = os.path.join(ROOT, 'herramientas', 'caminata.mjs')
+            html_rev = os.path.join(tmp, 'revision.html')
+            subprocess.run(['node', herr, 'pagina', campo_json, html_rev, '--datos', tmp], check=True, capture_output=True, timeout=60)
+            rev = open(html_rev, encoding='utf-8').read()
+            check('[Caminata] La página de revisión muestra la ruta C1 y las marcas numeradas, sin dejar pasar código ni enlaces raros', 'class="ruta"' in rev and '>C1<' in rev and 'M1' in rev and 'M2' in rev and '<b>azulejo' not in rev and 'javascript:' not in rev)
+            r1 = json.loads(subprocess.run(['node', herr, 'aprobar', campo_json, '--caminata', 'C1=9a Calle de prueba', '--esquina', 'M1', '--esquina', 'M2', '--datos', tmp], check=True, capture_output=True, text=True, timeout=60).stdout)
+            subprocess.run(['node', herr, 'aprobar', campo_json, '--caminata', 'C1=9a Calle de prueba', '--esquina', 'M1', '--datos', tmp], check=True, capture_output=True, timeout=60)
+            calles_js = open(os.path.join(tmp, 'calles.js'), encoding='utf-8').read(); esq_js = open(os.path.join(tmp, 'esquinas.js'), encoding='utf-8').read()
+            check('[Caminata] Solo se carga lo aprobado (la puerta M2 no es esquina), sin repetir y sin nombres de personas', r1['calles'] == ['C1'] and r1['esquinas'] == ['M1'] and len(r1['dudas']) == 1 and calles_js.count('cam-prueba') == 1 and esq_js.count('"calle":4') == 1 and 'Ana' not in calles_js + esq_js and '"de":"agente"' in calles_js and 'javascript' not in esq_js and calles_js.startswith('/* nAIhual'), r1)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        cc = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, has_touch=True)
+        pc = cc.new_page(); pc.goto(url); pc.wait_for_selector('.mapa-app'); pc.wait_for_timeout(300)
+        vb_sin = [float(x) for x in pc.locator('[data-mv-svg]').get_attribute('viewBox').split()]
+        cc.close()
+        cc = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, has_touch=True)
+        cc.grant_permissions(['geolocation']); cc.set_geolocation({'latitude': 14.5662, 'longitude': -90.7340, 'accuracy': 6})
+        pc = cc.new_page()
+        pc.route('**/data/calles.js', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=calles_js))
+        pc.goto(url); pc.wait_for_selector('.mapa-app'); pc.wait_for_timeout(300)
+        vb_con = [float(x) for x in pc.locator('[data-mv-svg]').get_attribute('viewBox').split()]
+        check(M + ' 4.5 Con una calle aprobada al norte, el mapa crece hasta ella y la dibuja', pc.locator('.mv-tramo').count() == 1 and vb_con[1] < vb_sin[1] - 20, [vb_sin, vb_con])
+        pc.click('[data-donde]'); pc.wait_for_function("() => !document.querySelector('[data-donde][aria-busy]')", timeout=12000)
+        dtc = pc.inner_text('[data-donde-txt]')
+        check(M + ' 4.5 Parado en esa calle, «¿Dónde estoy?» la nombra (ya no dice «fuera del mapa»)', 'Estás sobre 9a Calle de prueba' in dtc and pc.locator('.donde-txt.fuera').count() == 0, dtc)
+        pc.click('[data-modo="juego"]')
+        check(M + ' 4.5 En el juego, la calle aprobada sale gris y cuenta en el total', pc.locator('.mv-tramo.gris').count() == 1 and 'de 43 cuadras y calles' in pc.inner_text('[data-juego-cuenta]'), pc.inner_text('[data-juego-cuenta]'))
+        pc.click('[data-juego-ini]'); pc.wait_for_timeout(400)
+        for i in range(4):
+            cc.set_geolocation({'latitude': 14.5662 + i * 0.00005, 'longitude': -90.7340, 'accuracy': 6}); pc.wait_for_timeout(1000)
+        check(M + ' 4.5 Al caminarla, la calle se destapa', pc.locator('.mv-tramo.gris').count() == 0 and pc.locator('.mv-tramo').count() == 1, pc.inner_text('[data-juego-cuenta]'))
+        pc.click('[data-juego-fin]'); cc.close()
         # --- 4.2: el Mapa como app ---
         alto = page.evaluate("() => [document.documentElement.scrollHeight, innerHeight, Math.round(document.querySelector('[data-mv-wrap=\"inicio\"] svg').getBoundingClientRect().height)]")
         check(M + ' Mapa 4.2: llena la pantalla del teléfono sin bajar la página (los botones flotan encima)', alto[0] <= alto[1] + 1 and alto[2] >= alto[1] * 0.8 and page.locator('.mapa-ui [data-donde]').count() == 1, alto)

@@ -55,7 +55,7 @@
   --tap: 44px;
   --shadow-1: 0 1px 2px rgba(20,24,28,.06), 0 6px 18px rgba(20,24,28,.06);
   --shadow-2: 0 10px 30px rgba(20,24,28,.16);
-  --mz-gris: #d6d3cd; --mz-calle: #ece4d4; --mz-0: #f5df9c; --mz-1: #f0c4ae; --mz-2: #c9d7ee; --mz-3: #cbe5d1; --mz-4: #f8efdd; --mz-parque: #a6d6ab; --mz-parque-borde: #3f8a4f; --mz-borde: rgba(110,80,50,.16);
+  --mz-tramo: #cdbf9f; --mz-gris: #d6d3cd; --mz-calle: #ece4d4; --mz-0: #f5df9c; --mz-1: #f0c4ae; --mz-2: #c9d7ee; --mz-3: #cbe5d1; --mz-4: #f8efdd; --mz-parque: #a6d6ab; --mz-parque-borde: #3f8a4f; --mz-borde: rgba(110,80,50,.16);
   /* movimiento */
   --ease: cubic-bezier(.2,.7,.2,1); --dur-1: .18s; --dur-2: .35s; --dur-route: 1.4s;
 }
@@ -73,7 +73,7 @@
   --g-noj-on: #121518; --g-iq-on: #121518; --g-kej-on: #eceae4; --g-e-on: #121518;
   --g-noj-soft: #3a221d; --g-iq-soft: #2c2f33; --g-kej-soft: #0e1012; --g-e-soft: #362b13;
   --shadow-1: 0 1px 2px rgba(0,0,0,.5); --shadow-2: 0 10px 30px rgba(0,0,0,.5);
-  --mz-gris: #2c2e31; --mz-calle: #0e1319; --mz-0: #4a3e1f; --mz-1: #4a2b24; --mz-2: #24385c; --mz-3: #1f4631; --mz-4: #322f29; --mz-parque: #1e4a2c; --mz-parque-borde: #63b37b; --mz-borde: rgba(255,255,255,.07);
+  --mz-tramo: #4a4334; --mz-gris: #2c2e31; --mz-calle: #0e1319; --mz-0: #4a3e1f; --mz-1: #4a2b24; --mz-2: #24385c; --mz-3: #1f4631; --mz-4: #322f29; --mz-parque: #1e4a2c; --mz-parque-borde: #63b37b; --mz-borde: rgba(255,255,255,.07);
   color-scheme: dark;
 } }
 /* Mismo bloque para quien fuerce el modo oscuro con data-theme (así lo pide el visor de Claude). */
@@ -91,7 +91,7 @@
   --g-noj-on: #121518; --g-iq-on: #121518; --g-kej-on: #eceae4; --g-e-on: #121518;
   --g-noj-soft: #3a221d; --g-iq-soft: #2c2f33; --g-kej-soft: #0e1012; --g-e-soft: #362b13;
   --shadow-1: 0 1px 2px rgba(0,0,0,.5); --shadow-2: 0 10px 30px rgba(0,0,0,.5);
-  --mz-gris: #2c2e31; --mz-calle: #0e1319; --mz-0: #4a3e1f; --mz-1: #4a2b24; --mz-2: #24385c; --mz-3: #1f4631; --mz-4: #322f29; --mz-parque: #1e4a2c; --mz-parque-borde: #63b37b; --mz-borde: rgba(255,255,255,.07);
+  --mz-tramo: #4a4334; --mz-gris: #2c2e31; --mz-calle: #0e1319; --mz-0: #4a3e1f; --mz-1: #4a2b24; --mz-2: #24385c; --mz-3: #1f4631; --mz-4: #322f29; --mz-parque: #1e4a2c; --mz-parque-borde: #63b37b; --mz-borde: rgba(255,255,255,.07);
   color-scheme: dark;
 }
 
@@ -743,6 +743,8 @@ main[data-view="inicio"] { padding: 0; gap: 0; }
 .mapa-app.marcando .mv-zoom { top: 42%; }
 .campo-aviso { border-left: 3px solid var(--check); padding-left: 10px; }
 .mv.map .block.gris, .mv.map .park.gris { fill: var(--mz-gris); stroke: var(--mz-borde); }
+.mv-tramo { fill: none; stroke: var(--mz-tramo); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.mv-tramo.gris { stroke: var(--mz-gris); }
 .mv-juego { fill: none; stroke: #f2c200; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; pointer-events: none; }
 .mvi.sombra .punto { stroke: #fff; stroke-dasharray: 2 1.6; }
 .mvi .q { font: 700 7px var(--f-body); fill: #fff; pointer-events: none; }
@@ -800,6 +802,7 @@ main[data-view="inicio"] { padding: 0; gap: 0; }
 <script src="data/config.js"></script>
 <script src="data/lugares.js"></script>
 <script src="data/esquinas.js"></script>
+<script src="data/calles.js"></script>
 <script src="data/fuentes.js"></script>
 <script src="data/libretas.js"></script>
 <script src="data/cerebro.js"></script>
@@ -809,7 +812,7 @@ main[data-view="inicio"] { padding: 0; gap: 0; }
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 4.4 · 30-nov-2026';
+var VERSION = 'nAIhual 4.5 · 30-nov-2026';
 var INSTR_VERSION = 'reglas-fijas 3.9';
 var PILOT_MAX = 3;
 var CFG = window.NAIHUAL_CONFIG || {};
@@ -1290,6 +1293,7 @@ var Z3 = {
     dNoSe: function (a) { return 'No estoy seguro de dónde estás (el GPS marca ±' + a + ' m). Tocá de nuevo en unos segundos o marcá dónde estás.'; }, dFuera: 'Estás fuera del mapa.', dFueraN: function (n) { return 'Estás fuera del mapa, a unas ' + n + ' cuadras del Parque.'; }, dSin: 'Todavía no hay esquinas medidas para ubicarte con el GPS. Marcá dónde estás.',
     dAprox: ' (aproximado)', dGpsNo: 'No se pudo usar el GPS. Revisá que nAIhual tenga permiso de ubicación, o marcá dónde estás.', dEsquinaTit: 'Esquina', dFotoEsq: 'Foto de la esquina para comparar con lo que ves', dCompara: 'Compará la foto con lo que tenés enfrente.', dSinFoto: 'Esta esquina todavía no tiene foto.',
     cercaTit: 'Cerca de vos', cercaDesdeParque: 'Cerca del Parque', cercaMuy: 'Muy cerca', cercaCerca: 'Cerca', cercaAqui: 'aquí', cercaCuadras: function (n) { return 'a ' + n + (n === 1 ? ' cuadra' : ' cuadras'); }, cercaNada: 'Nada cerca con este filtro.', cercaNadaTodo: 'Todavía no hay lugares cerca.',
+    dTramo: function (n) { return n ? 'Estás sobre ' + n : 'Estás en una calle que ya caminó un agente'; }, jgContador2: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras y calles'; },
     modoAbierto: 'Abierto', modoJuego: 'Juego', modoLabel: 'Versión del mapa', jgContador: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras'; }, jgIni: 'Jugar caminando', jgFin: 'Parar', jgGrabando: 'Grabando tu juego', jgAviso: 'Tu juego se guarda solo en este teléfono. Dejá la pantalla encendida mientras caminás.', jgPorDescubrir: 'Por descubrir', jgGpsNo: 'No se pudo usar el GPS para el juego. Revisá el permiso de ubicación.',
     mkTit: 'Mové el mapa hasta que el pin quede donde estás', mkAqui: 'Estoy aquí', mkCancelar: 'Cancelar', mkFuera: 'El pin está fuera del mapa', mkAyuda: 'Las calles van de oriente a poniente; las avenidas, de norte a sur.',
     cmAviso: 'Para grabar tu ruta, dejá la pantalla encendida y la app abierta: el iPhone no graba con la pantalla bloqueada. Gasta batería, así que llevá cargador. Abrí la app en Safari o desde el ícono de tu pantalla de inicio.',
@@ -1341,6 +1345,7 @@ var Z3 = {
     dNoSe: function (a) { return 'Not sure where you are (GPS says ±' + a + ' m). Tap again in a few seconds or mark where you are.'; }, dFuera: 'You’re outside the map.', dFueraN: function (n) { return 'You’re outside the map, about ' + n + ' blocks from the Park.'; }, dSin: 'No measured corners yet to place you by GPS. Mark where you are.',
     dAprox: ' (approximate)', dGpsNo: 'Couldn’t use GPS. Check that nAIhual may use your location, or mark where you are.', dEsquinaTit: 'Corner', dFotoEsq: 'Photo of the corner to compare with what you see', dCompara: 'Compare the photo with what’s in front of you.', dSinFoto: 'This corner has no photo yet.',
     cercaTit: 'Near you', cercaDesdeParque: 'Near the Park', cercaMuy: 'Very close', cercaCerca: 'Close', cercaAqui: 'here', cercaCuadras: function (n) { return n + (n === 1 ? ' block away' : ' blocks away'); }, cercaNada: 'Nothing close with this filter.', cercaNadaTodo: 'No places close yet.',
+    dTramo: function (n) { return n ? 'You’re on ' + n : 'You’re on a street an agent already walked'; }, jgContador2: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks and streets'; },
     modoAbierto: 'Open', modoJuego: 'Game', modoLabel: 'Map version', jgContador: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks'; }, jgIni: 'Play while walking', jgFin: 'Stop', jgGrabando: 'Recording your game', jgAviso: 'Your game is saved only on this phone. Keep the screen on while you walk.', jgPorDescubrir: 'To discover', jgGpsNo: 'Couldn’t use GPS for the game. Check the location permission.',
     mkTit: 'Move the map until the pin is where you are', mkAqui: 'I’m here', mkCancelar: 'Cancel', mkFuera: 'The pin is outside the map', mkAyuda: 'Calles run east–west; avenidas run north–south.',
     cmAviso: 'To record your route, keep the screen on and the app open: iPhone does not record with the screen locked. It uses battery, so bring a charger. Open the app in Safari or from its home-screen icon.',
@@ -3388,6 +3393,8 @@ function mountCampo() {
 // El único mapa es el dibujado de nAIhual. Para poner un punto del GPS sobre él se usan las esquinas medidas por los agentes
 // (modo campo) y, mientras faltan, los lugares del catálogo que tienen las dos cosas (punto real y lugar en la cuadrícula): eso es «aproximado».
 // Nombres de las calles según la guía de orientación (tesis USAC, docs/fuentes): la 5a Calle separa Norte y Sur; la 4a Avenida, Oriente y Poniente.
+// Calles caminadas y aprobadas con Claude (FIJA 30-nov, A65). Con ellas el mapa crece más allá de la cuadrícula. Nunca se inventan.
+var CALLES_DATA = (Array.isArray(window.NAIHUAL_CALLES) ? window.NAIHUAL_CALLES : []).filter(function (t) { return t && t.id && Array.isArray(t.pts) && t.pts.length >= 2; });
 var ESQ_DATA = (Array.isArray(window.NAIHUAL_ESQUINAS) ? window.NAIHUAL_ESQUINAS : []).filter(function (e) { return e && isFinite(e.lat) && isFinite(e.lng) && isFinite(e.calle) && isFinite(e.avenida); });
 function esquinasTodas() {
   var out = {}, put = function (e, src) { if (!e || !isFinite(e.lat) || !isFinite(e.lng) || !(+e.calle >= 1) || !(+e.avenida >= 1)) return; var k = (+e.calle) + '-' + (+e.avenida), o = out[k]; if (!o || String(e.fecha || '') >= String(o.fecha || '')) out[k] = { calle: +e.calle, avenida: +e.avenida, lat: +e.lat, lng: +e.lng, acc: e.acc || null, foto: safeHttps(e.foto), rotulo: String(e.rotulo || ''), fecha: String(e.fecha || ''), src: src }; };
@@ -3435,7 +3442,7 @@ function nAv(n, ca) { return ord(n, 'es') + ' Avenida' + (ca < 5 - 0.05 ? ' Nort
 // De un punto en la cuadrícula a palabras: esquina, sobre una calle o sobre una avenida.
 function dondeTexto(av, ca, mAv, mCa) {
   var z = Z();
-  if (av < 0.6 || av > MAP.avs + 0.4 || ca < 0.6 || ca > MAP.cas + 0.4) return { tipo: 'fuera', txt: z.dFuera };
+  if (av < 0.6 || av > MAP.avs + 0.4 || ca < 0.6 || ca > MAP.cas + 0.4) { var tr = tramoCerca(av, ca, 30); return tr ? { tipo: 'tramo', txt: z.dTramo(tr.nombre) } : { tipo: 'fuera', txt: z.dFuera }; }
   var ra = Math.round(av), rc = Math.round(ca), da = Math.abs(av - ra) * (mAv || 100), dc = Math.abs(ca - rc) * (mCa || 100);
   if (da < 15 && dc < 15) return { tipo: 'esquina', txt: z.dEsquina(nCalle(rc, av), nAv(ra, ca)), calle: rc, avenida: ra };
   if (dc <= da) { var a = Math.floor(av); return { tipo: 'calle', txt: z.dSobre(nCalle(rc, av), ord(a, 'es'), ord(a + 1, 'es') + ' Avenida'), calle: rc }; }
@@ -3509,13 +3516,14 @@ var MV = { lista: true, agente: false, marcando: false, gpsW: null, box: null, i
 var CAT_ORDEN = ['cultura', 'parque', 'cafe', 'comida', 'postres', 'noche', 'hospedaje'];
 // Juego (FIJA 30-nov, A65): todo gris y cada quien destapa lo que camina. Se guarda solo en este teléfono.
 var JUEGO_LS = 'naihual.juego', MODO_LS = 'naihual.modo';
-var JUEGO = { pts: [], cuadras: {}, desc: {}, jugando: false, watch: null, saltos: 0 };
-try { var jg0 = JSON.parse(localStorage.getItem(JUEGO_LS) || 'null'); if (jg0 && Array.isArray(jg0.pts)) { JUEGO.pts = jg0.pts; JUEGO.cuadras = jg0.cuadras || {}; JUEGO.desc = jg0.desc || {}; } } catch (e) {}
+var JUEGO = { pts: [], cuadras: {}, desc: {}, tramos: {}, jugando: false, watch: null, saltos: 0 };
+try { var jg0 = JSON.parse(localStorage.getItem(JUEGO_LS) || 'null'); if (jg0 && Array.isArray(jg0.pts)) { JUEGO.pts = jg0.pts; JUEGO.cuadras = jg0.cuadras || {}; JUEGO.desc = jg0.desc || {}; JUEGO.tramos = jg0.tramos || {}; } } catch (e) {}
 try { MV.modo = localStorage.getItem(MODO_LS) === 'juego' ? 'juego' : 'abierto'; } catch (e) { MV.modo = 'abierto'; }
 // En el juego se esconden como «?» solo los descubrimientos (cultura y paisajes); comida y hospedaje nunca se esconden (B17).
 var SOMBRA = { cultura: 1, parque: 1 };
-function juegoGuardar() { try { localStorage.setItem(JUEGO_LS, JSON.stringify({ pts: JUEGO.pts, cuadras: JUEGO.cuadras, desc: JUEGO.desc })); } catch (e) {} }
-function juegoTotal() { return (MAP.avs - 1) * (MAP.cas - 1); }
+function juegoGuardar() { try { localStorage.setItem(JUEGO_LS, JSON.stringify({ pts: JUEGO.pts, cuadras: JUEGO.cuadras, desc: JUEGO.desc, tramos: JUEGO.tramos })); } catch (e) {} }
+function juegoTotal() { return (MAP.avs - 1) * (MAP.cas - 1) + tramosGrid().length; }
+function juegoHechas() { return Object.keys(JUEGO.cuadras).length + tramosGrid().filter(function (t) { return JUEGO.tramos[t.id]; }).length; }
 function enJuego() { return MV.modo === 'juego'; }
 function juegoSombra(id, p) { return enJuego() && SOMBRA[p.cat] && !JUEGO.desc[id] && !(GRUPO_DE[p.cat] && MV.cat === GRUPO_DE[p.cat].k); }
 // Un punto del recorrido destapa las cuadras a 25 m o menos y los lugares a 40 m o menos.
@@ -3527,6 +3535,7 @@ function juegoPunto(lat, lng) {
     var dx = Math.max(i - g.av, 0, g.av - (i + 1)), dy = Math.max(j - g.ca, 0, g.ca - (j + 1));
     if (Math.hypot(dx * ma, dy * mc) <= 25) { JUEGO.cuadras[k] = 1; cambio = true; }
   }
+  tramosGrid().forEach(function (t) { if (JUEGO.tramos[t.id]) return; for (var n = 1; n < t.g.length; n++) if (distSeg(g.av, g.ca, t.g[n - 1], t.g[n]) * 100 <= 25) { JUEGO.tramos[t.id] = 1; cambio = true; return; } });
   PIDS.forEach(function (id) { var p = P[id]; if (JUEGO.desc[id] || !SOMBRA[p.cat]) return; var q = posLugar(p); if (!q) return;
     if (Math.hypot((q.av - g.av) * ma, (q.ca - g.ca) * mc) <= 40) { JUEGO.desc[id] = 1; cambio = true; } });
   return cambio;
@@ -3571,19 +3580,40 @@ function grupoColor(cat) { var g = GRUPO_DE[cat]; return g ? g.color : (CAT_COLO
 function grupoNombre(k) { var g = GRUPO_K[k]; return g ? (g[L()] || g.es) : (CATS[k] ? CATS[k].many[L()] : ''); }
 function gridDe(lat, lng) { var k = (+lat).toFixed(6) + ',' + (+lng).toFixed(6); if (!(k in MV.cache)) MV.cache[k] = geoAGrid(+lat, +lng); return MV.cache[k]; }
 function posLugar(p) { if (p.pos) return { av: p.pos.av, ca: p.pos.ca, aprox: !!p.pos.aprox }; if (p.geo) { var g = gridDe(p.geo.lat, p.geo.lng); if (g) return { av: g.av, ca: g.ca, aprox: true }; } return null; }
-function enMapa(av, ca) { return av >= 0.4 && av <= MAP.avs + 0.6 && ca >= 0.4 && ca <= MAP.cas + 0.6; }
+function enCuadricula(av, ca) { return av >= 0.4 && av <= MAP.avs + 0.6 && ca >= 0.4 && ca <= MAP.cas + 0.6; }
+function enMapa(av, ca) { return enCuadricula(av, ca) || !!tramoCerca(av, ca, 40); }
+// Las calles aprobadas, en la cuadrícula (se calculan una vez).
+function tramosGrid() {
+  if (MV.tg) return MV.tg;
+  var out = CALLES_DATA.map(function (t) { var g = t.pts.map(function (p) { var q = gridDe(p[0], p[1]); return q ? [q.av, q.ca] : null; }).filter(Boolean); return { id: String(t.id), nombre: String(t.nombre || ''), g: g }; }).filter(function (t) { return t.g.length >= 2; });
+  if (out.length || !CALLES_DATA.length) MV.tg = out;
+  return out;
+}
+function distSeg(x, y, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, u = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)) : 0; return Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); }
+// La calle aprobada más cercana a menos de m metros (una cuadra ≈ 100 m).
+function tramoCerca(av, ca, m) {
+  var best = null, bd = Infinity;
+  tramosGrid().forEach(function (t) { for (var i = 1; i < t.g.length; i++) { var d = distSeg(av, ca, t.g[i - 1], t.g[i]) * 100; if (d < bd) { bd = d; best = t; } } });
+  return bd <= (m || 30) ? best : null;
+}
+// Límites del dibujo: la cuadrícula con su borde y las calles aprobadas.
+function mvLim() {
+  var x0 = -REF_M, y0 = -REF_M, x1 = MAP.W + REF_M, y1 = MAP.H + REF_M;
+  tramosGrid().forEach(function (t) { t.g.forEach(function (q) { var x = mx(q[0]), y = my(q[1]); x0 = Math.min(x0, x - 30); x1 = Math.max(x1, x + 30); y0 = Math.min(y0, y - 30); y1 = Math.max(y1, y + 30); }); });
+  return { x0: x0, y0: y0, W: x1 - x0, H: y1 - y0 };
+}
 function mvFiltra(cat) { if (MV.cat === 'all') return true; var g = GRUPO_K[MV.cat]; return g ? g.cats.indexOf(cat) >= 0 : MV.cat === cat; }
 function mvYoDentro() { return !!MV.yo && isFinite(MV.yo.av) && enMapa(MV.yo.av, MV.yo.ca); }
 function mvOrigen() { return mvYoDentro() ? { av: MV.yo.av, ca: MV.yo.ca } : { av: 4.5, ca: 4.5 }; }
 function mvCtx(sv) { var w = sv && sv.closest('[data-mv-wrap]'); return w ? w.getAttribute('data-mv-wrap') : ''; }
 // Caja del mapa (px) y lo que tapan los controles: arriba, abajo (la barra) y a la derecha (la lista, en el teléfono).
 function mvCaja(ctx) {
-  var W = MAP.W + 2 * REF_M, H = MAP.H + 2 * REF_M;
+  var lim = mvLim(), W = lim.W, H = lim.H;
   if (ctx === 'inicio' && MV.box) return { w: MV.box.w, h: MV.box.h, t: MV.ins.t, b: MV.ins.b, r: MV.ins.r };
   return { w: W, h: H, t: 0, b: 0, r: 0 };
 }
 function mvVista(ctx) {
-  var W = MAP.W + 2 * REF_M, H = MAP.H + 2 * REF_M, x0 = -REF_M, y0 = -REF_M, c = mvCaja(ctx);
+  var lim = mvLim(), W = lim.W, H = lim.H, x0 = lim.x0, y0 = lim.y0, c = mvCaja(ctx);
   var fh = Math.max(120, c.h - c.t - c.b), k = Math.min(c.w / W, c.h / H) * MV.zoom;   // px por unidad; con zoom 1 cabe el mapa entero en la caja
   var w = c.w / k, h = c.h / k, vw = Math.max(60, c.w - c.r) / k, vh = fh / k, top = c.t / k;
   var o = mvOrigen(), cx = MV.cx === null ? (MV.zoom <= 1 && !c.r ? x0 + W / 2 : mx(o.av)) : MV.cx, cy = MV.cy === null ? (MV.zoom <= 1 ? y0 + H / 2 : my(o.ca)) : MV.cy;
@@ -3656,6 +3686,7 @@ function mvSVG(ctx) {
   for (i = 1; i <= MAP.avs; i++) s += '<text class="lbl" x="' + mx(i) + '" y="12" text-anchor="middle">' + ord(i, L()) + ' Av</text>';
   for (j = 1; j <= MAP.cas; j++) s += '<text class="lbl" x="3" y="' + (my(j) + 3) + '">' + ord(j, L()) + (L() === 'en' ? ' St' : ' C') + '</text>';
   s += '<text class="lbl park-lbl" x="' + ((mx(4) + mx(5)) / 2) + '" y="' + ((my(4) + my(5)) / 2 + 3) + '" text-anchor="middle">Parque</text>';
+  tramosGrid().forEach(function (t) { s += '<polyline class="mv-tramo' + (ctx === 'inicio' && enJuego() && !JUEGO.tramos[t.id] ? ' gris' : '') + '" data-tramo="' + esc(t.id) + '" points="' + t.g.map(function (q) { return mx(q[0]).toFixed(1) + ',' + my(q[1]).toFixed(1); }).join(' ') + '"/>'; });
   s += refsSVG(true);
   if (ctx === 'campo') {
     var lineas = campoTodos().filter(function (x) { return x.doc.tipo === 'tramo' && Array.isArray(x.doc.pts); }).map(function (x) { return x.doc.pts; });
@@ -3796,8 +3827,8 @@ function inicioHTML() {
 }
 function juegoHTML() {
   if (!enJuego()) return '';
-  var z = Z(), n = Object.keys(JUEGO.cuadras).length;
-  return '<div class="juego-panel" data-juego><b data-juego-cuenta>' + esc(z.jgContador(n, juegoTotal())) + '</b>' +
+  var z = Z(), n = juegoHechas();
+  return '<div class="juego-panel" data-juego><b data-juego-cuenta>' + esc((tramosGrid().length ? z.jgContador2 : z.jgContador)(n, juegoTotal())) + '</b>' +
     (JUEGO.jugando ? '<span class="juego-rec">' + esc(z.jgGrabando) + '</span><button type="button" class="btn sm" data-juego-fin>' + esc(z.jgFin) + '</button>'
       : '<button type="button" class="btn sm anil" data-juego-ini>' + icon('nav', 'sm') + esc(z.jgIni) + '</button><small>' + esc(z.jgAviso) + '</small>') + '</div>';
 }
