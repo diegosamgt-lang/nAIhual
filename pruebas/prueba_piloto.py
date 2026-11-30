@@ -1128,8 +1128,9 @@ def main():
         check(C_ + ' El agente entra al modo campo: mapa, GPS con su margen, «Marcar» grande y «Empezar caminata»; dice que se sube al buzón', pa.locator('[data-campo-estado="buzon"]').count() == 1 and '±5 m' in pa.locator('[data-gps]').inner_text() and pa.locator('[data-marca-nueva]').count() == 1 and pa.locator('[data-caminata-ini]').count() == 1, pa.locator('[data-campo]').inner_text()[:200])
         check(C_ + ' 4.3 Antes de caminar, avisa: pantalla encendida, batería y abrir en Safari o desde el ícono', 'pantalla encendida' in pa.inner_text('[data-campo-aviso]') and 'Safari' in pa.inner_text('[data-campo-aviso]'))
         pa.click('[data-caminata-ini]'); pa.wait_for_timeout(400)
-        for i in range(6):
-            ca.set_geolocation({'latitude': 14.55730 + i * 0.00012, 'longitude': -90.73370, 'accuracy': 6}); pa.wait_for_timeout(350)
+        # A paso de persona (unos 5 m por segundo como mucho): 4.3 descarta saltos del GPS de más de 6 m por segundo.
+        for i in range(9):
+            ca.set_geolocation({'latitude': 14.55730 + i * 0.00005, 'longitude': -90.73370, 'accuracy': 6}); pa.wait_for_timeout(1000)
         cam = pa.evaluate("JSON.parse(localStorage.getItem('naihual.caminata') || 'null')")
         check(C_ + ' La caminata se graba con la pantalla encendida y queda a salvo en el teléfono (si se cierra la app, sigue)', cam and len(cam.get('pts', [])) >= 4 and cam.get('metros', 0) > 40 and pa.locator('[data-caminata-fin]').count() == 1, cam and len(cam.get('pts', [])))
         # Marcar en la Catedral: foto, entrada de un lugar grande, enlace de Google
