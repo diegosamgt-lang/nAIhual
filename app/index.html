@@ -685,7 +685,8 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 body.en-mapa { overflow: hidden; overscroll-behavior: none; }
 main[data-view="inicio"] { padding: 0; gap: 0; }
 .mapa-app { position: relative; margin: 0 -16px; height: calc(100vh - var(--top-h, 60px) - env(safe-area-inset-top, 0px)); height: calc(100dvh - var(--top-h, 60px) - env(safe-area-inset-top, 0px)); overflow: hidden; background: var(--mz-calle); }
-.mapa-app .mv { position: absolute; inset: 0; margin: 0; border: 0; }
+.mapa-app .mv { position: absolute; z-index: 0; inset: 0; margin: 0; border: 0; }
+.mapa-app .mv-zoom { z-index: 3; }
 .mapa-app::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: var(--velo, 150px); background: linear-gradient(var(--mz-calle) 55%, transparent); pointer-events: none; }
 .mapa-ui { z-index: 2; }
 .mapa-app .mv svg { width: 100%; height: 100%; max-height: none; }
@@ -3600,7 +3601,8 @@ function inicioHTML() {
   var refs = MV.refAbierto ? '<div class="donde-refs" data-donde-refs><p class="note">' + esc(z.dElegi) + '</p><div class="chips">' + refsDisponibles().map(function (id) { return '<button type="button" class="chip glass" data-donde-ref="' + id + '" aria-pressed="' + (!!y && y.ref === id) + '">' + esc(P[id].name) + '</button>'; }).join('') + '</div></div>' : '';
   var txt = MV.msg || (y ? y.txt : '');
   var aviso = MV.poniendo && BETA_ON ? '<p class="mv-aviso" data-pin-hint role="status"><span>' + esc(z.pinToca) + '</span><button type="button" class="btn sm" data-pin-modo aria-pressed="true">' + esc(z.pinCancelar) + '</button></p>' : '';
-  return '<section class="mapa-app" aria-label="' + esc(z.mvLabel) + '">' + mvSVG('inicio') +
+  // Los botones van primero (con el teclado se llega antes a «¿Dónde estoy?»); el mapa queda debajo.
+  return '<section class="mapa-app" aria-label="' + esc(z.mvLabel) + '">' +
     '<div class="mapa-ui"><div class="home-top donde-top">' +
       '<div class="donde-fila"><button type="button" class="btn anil donde-btn" id="donde-btn" data-donde' + (MV.buscando ? ' aria-busy="true"' : '') + '>' + icon('pin') + esc(MV.buscando ? z.dBuscando : z.dondeBtn) + '</button>' +
       '<button type="button" class="chip glass" data-donde-otro aria-expanded="' + !!MV.refAbierto + '">' + esc(z.dOtro) + '</button></div>' +
@@ -3611,7 +3613,7 @@ function inicioHTML() {
       '<p class="donde-txt' + (txt ? '' : ' vacio') + (y && y.aprox ? ' aprox' : '') + '" data-donde-txt="' + (y ? esc(y.tipo || 'ref') : '') + '" role="status">' + esc(txt || z.dInvita) + (y && y.gps && y.acc ? ' <span class="donde-acc">±' + y.acc + ' m</span>' : '') + '</p>' + refs + aviso + '</div>' +
       '<div class="mapa-medio">' + cercaHTML() + '</div>' +
       '<div class="mapa-abajo">' + agHTML() + '</div>' +
-    '</div></section>' +
+    '</div>' + mvSVG('inicio') + '</section>' +
     '<div data-mv-card-slot>' + mvCard() + '</div>';
 }
 // Agentes: un solo botón sobre el mapa que abre sus herramientas (sin botones repetidos).
