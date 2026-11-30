@@ -58,6 +58,12 @@ POR_CAT = collections.Counter(r['categoria'] for r in CATALOGO)
 NOMBRES_REALES = sorted({r['nombre'] for r in CATALOGO if len(r['nombre']) >= 6})
 
 
+def taller(pg):
+    """4.2: las herramientas de agente están detrás del botón «Agente» del mapa; esto las abre si hace falta."""
+    if pg.locator('[data-ag-tools]').count() == 0 and pg.locator('[data-ag-panel]').count():
+        pg.click('[data-ag-panel]'); pg.wait_for_selector('[data-ag-tools]')
+
+
 def check(name, ok, detail=''):
     RESULTS.append((name, bool(ok), detail))
     print(('PASA ' if ok else 'FALLA') + ' · ' + name + (' · ' + str(detail) if detail else ''))
@@ -251,6 +257,14 @@ def main():
         n_ico = page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"]').count()
         check(M + ' Mapa 4.1: los lugares son puntos de colores, sin dibujo ni nombre (el nombre sale al tocar)', n_ico >= 20 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"] text').count() == 0 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"] path').count() == 0 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"] .punto').count() == n_ico, n_ico)
         check(M + ' Mapa 4.1: las ruinas también son puntos (los arquitos quedan solo en los mapas de las playlists)', page.locator('[data-mv-wrap="inicio"] .ruin .punto').count() >= 1 and page.locator('[data-mv-wrap="inicio"] .ruin rect').count() == 0)
+        # --- 4.2: el Mapa como app ---
+        alto = page.evaluate("() => [document.documentElement.scrollHeight, innerHeight, Math.round(document.querySelector('[data-mv-wrap=\"inicio\"] svg').getBoundingClientRect().height)]")
+        check(M + ' Mapa 4.2: llena la pantalla del teléfono sin bajar la página (los botones flotan encima)', alto[0] <= alto[1] + 1 and alto[2] >= alto[1] * 0.8 and page.locator('.mapa-ui [data-donde]').count() == 1, alto)
+        check(M + ' Mapa 4.2: la versión se ve arriba, junto al nombre', page.locator('#ver').inner_text() == ver, page.locator('#ver').inner_text())
+        check(M + ' Mapa 4.2: las herramientas de agente van detrás de un solo botón (cerrado al abrir)', page.locator('[data-ag-panel]').count() == 1 and page.locator('[data-ag-tools]').count() == 0 and page.locator('[data-pin-bar]').count() == 0)
+        taller(page)
+        check(M + ' Mapa 4.2: al abrirlo, «Modo campo» sale una sola vez, con pin, «Estoy aquí», «Pegar enlace» y la beta', page.locator('[data-ir-campo]').count() == 1 and page.locator('[data-ag-tools] [data-pin-modo]').count() == 1 and page.locator('[data-ag-tools] [data-beta-card]').count() == 1 and page.locator('[data-publish]:not(#tabs [data-publish])').count() == 0)
+        page.click('[data-ag-panel]')
         lista = page.locator('[data-cerca-lista]')
         check(M + ' Lista al lado del mapa: «Cerca del Parque» (sin ubicarte) con «Muy cerca» y «Cerca»', lista.count() == 1 and 'Cerca del Parque' in lista.inner_text() and 'MUY CERCA' in lista.inner_text().upper() and lista.locator('[data-cerca]').count() >= 5, lista.inner_text()[:200] if lista.count() else '')
         d_lista = page.evaluate("[...document.querySelectorAll('[data-cerca] small')].map(e => e.textContent)")
@@ -379,6 +393,7 @@ def main():
         page.wait_for_function("document.getElementById('bru-status').textContent.indexOf('no deja usar el sensor') >= 0", timeout=6000)
         check(M + ' Brújula: si el teléfono no manda el sensor, lo dice y se puede tocar el volcán', 'no deja usar el sensor' in page.inner_text('#bru-status'))
         page.click('[data-tab="inicio"]')
+        taller(page)
         check(M + ' Inicio: tarjeta de la beta', page.locator('[data-beta-card]').count() == 1 and '0 anotaciones' in page.locator('[data-beta-card]').inner_text().lower())
         check(M + ' Botón de emergencias visible', page.locator('#sos').is_visible())
         page.click('#sos')
@@ -520,7 +535,7 @@ def main():
 
         # Beta del fundador (sin visor: se guarda en este teléfono)
         page.click('[data-tab="inicio"]')
-        page.click('[data-beta-card] [data-go="beta"]')
+        taller(page); page.click('[data-beta-card] [data-go="beta"]')
         b = page.inner_text('main')
         check(M + ' Beta: dice dónde se guarda (este teléfono)', page.locator('[data-beta-where="local"]').count() == 1 and 'solo en este teléfono' in b)
         page.locator('[data-beta-new] summary').click()
@@ -637,7 +652,7 @@ def main():
         page.fill('#q', 'cultura maya')
         page.press('#q', 'Enter')
         page.click('[data-tab="inicio"]')
-        page.click('footer [data-go="taller"]')
+        taller(page); page.click('[data-ag-tools] [data-go="taller"]')
         t = page.inner_text('main')
         check(M + ' Vista interna: aviso y revisión de las %d fichas' % TOTAL, 'no la ve el visitante' in t and ('Publicadas hoy: %d de %d' % (PUBLICADOS, TOTAL)) in t and page.locator('[data-review]').count() == TOTAL)
         check(M + ' Revisión: Coffea sin la frase sin fuente', 'Afirmación retirada hasta tener fuente' in t and 'Entre las 100 mejores coffee shops del mundo.' not in page.inner_text('body').replace('«Entre las 100 mejores coffee shops del mundo».', ''))
@@ -784,6 +799,7 @@ def main():
                     'otros': [{'nombre': 'Lugar que conoce la IA', 'porque': 'Lo que se sabe de él.'}], 'buscar': 'café tranquilo', 'cultural': False, 'suficiente': True,
                     'opciones': ['Contame más'], 'aprendido': ['La gente quiere empezar con calma.']}
         ctx, page, errors = new_page(browser, url, None, 'light', None, '', ok_reply)
+        page.click('[data-tab="guia"]')  # 4.2: el aviso de la IA vive en la Guía (el Mapa no tiene pie)
         page.wait_for_selector('[data-ai="listo"]')
         check('[Claude] Avisa que responde una IA, que no pongan datos personales y que la pregunta no se guarda', 'Responde una IA' in page.inner_text('main') and 'no pongás datos personales' in page.inner_text('main') and 'no se guarda' in page.inner_text('main'))
         page.click('[data-tab="guia"]')
@@ -825,7 +841,7 @@ def main():
         check('[Claude] Si la IA nombra un lugar del catálogo, sale su ficha (no una tarjeta suelta)', last.locator('[data-place="coffea"]').count() == 1 and last.locator('[data-ia-place]').count() == 0)
         check('[Claude] Un consejo que ya salió no se repite', last.locator('.tipcard').count() == 0)
         page.click('[data-tab="inicio"]')
-        page.click('[data-beta-card] [data-go="beta"]')
+        taller(page); page.click('[data-beta-card] [data-go="beta"]')
         check('[Claude] La beta muestra lo aprendido por confirmar', page.locator('[data-learn="por_confirmar"]').count() == 1)
         page.click('[data-learn-ok]')
         check('[Claude] Confirmar lo pasa a «Confirmado»', page.locator('[data-learn="confirmado"]').count() == 1)
@@ -843,7 +859,7 @@ def main():
         po = page.evaluate('JSON.parse(localStorage.getItem("naihual.beta")).filter(x => x.tipo === "post")[0]')
         check('[Claude] «+ Publicar»: Claude lo ordena solo (tema, guardián y lugar del catálogo)', po['orden']['guardian'] == 'iq' and po['orden']['lugar'] == 'doce' and po['orden']['tema'] == 'evento', po)
         page.click('[data-tab="inicio"]')
-        page.click('[data-beta-card] [data-go="beta"]')
+        taller(page); page.click('[data-beta-card] [data-go="beta"]')
         check('[Claude] Tu muro muestra la publicación ordenada, con su guía', page.locator('[data-wall] [data-post-guia="iq"]').count() == 1 and 'Catación los jueves' in page.inner_text('[data-wall]'))
         check('[Claude] Sale publicada al momento («Confirmado»), sin botón de confirmar', page.locator('[data-wall] [data-post="confirmado"]').count() == 1 and page.locator('[data-wall] [data-post-ok]').count() == 0)
         page.evaluate("window.__reply = {texto: 'Ok.', lugares: [], otros: [], consejos: [], cultural: false, suficiente: true, opciones: [], aprendido: []}")
@@ -929,13 +945,13 @@ def main():
         p2.goto(url)
         p2.wait_for_selector('main > *')
         p2.wait_for_timeout(500)
-        p2.click('[data-beta-card] [data-go="beta"]')
+        taller(p2); p2.click('[data-beta-card] [data-go="beta"]')
         p2.wait_for_timeout(500)
         check('[Buzón] Otro agente, en otro teléfono, lo ve en el muro y la beta dice que es el buzón', 'Hay mercado de artesanos el domingo' in p2.inner_text('main') and p2.locator('[data-beta-where="buzon"]').count() == 1, p2.inner_text('main')[:300])
         # Cerebro (centro de control): Diego cambia el tono y Gemini lo recibe en la siguiente pregunta
         p2.click('[data-back]') if p2.locator('[data-back]').count() else None
         p2.click('[data-tab="inicio"]')
-        p2.click('[data-beta-card] [data-go="cerebro"]')
+        taller(p2); p2.click('[data-beta-card] [data-go="cerebro"]')
         check('[Cerebro] Se ve el tono de fábrica, las reglas de base, cómo arma la respuesta y el mensaje completo', p2.locator('[data-cere-estado="fabrica"]').count() == 1 and 'Cero inventos' in p2.inner_text('main') and 'VOZ (la escribe Diego' in (p2.locator('[data-cere-full]').text_content() or ''))
         p2.fill('[data-bform="cerebro"] textarea[name="voz"]', 'Hablá como prueba-de-voz-123.')
         p2.fill('[data-bform="cerebro"] textarea[name="prohibidas"]', 'palabrota')
@@ -1009,6 +1025,7 @@ def main():
         pa.fill('[data-bform="agente"] input[name="clave"]', 'palabra-secreta-1'); pa.click('[data-bform="agente"] button[type="submit"]')
         pa.wait_for_selector('#tabs [data-publish]')
         k = kv()
+        taller(pa)
         check(R + ' Agente adentro: «+ Publicar» en la barra, taller a la vista y el pie dice quién es', barra(pa) == ['Mapa', 'Descubrir', 'Publicar', 'Guía', 'Mío'] and pa.locator('[data-beta-card]').count() == 1 and pa.locator('[data-soy-agente]').inner_text().strip() == 'Agente: Ana', barra(pa))
         check(R + ' El servidor guarda solo la huella de la palabra, nunca la palabra', 'cfg:clave' in k and len(k['cfg:clave'].get('hash', '')) == 64 and 'palabra-secreta-1' not in json.dumps(k), k.get('cfg:clave'))
         # --- El agente publica, anota algo privado y marca «me gustó» ---
@@ -1039,10 +1056,11 @@ def main():
         # --- Pines (3.20): el agente los pone de tres formas; el borrador solo lo ven los agentes ---
         P_ = '[Pines]'
         pa.goto(url); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(500)
+        taller(pa)
         check(P_ + ' El agente ve la barra del mapa: «Poner pin», «Estoy aquí» y «Pegar enlace»', pa.locator('[data-pin-bar] [data-pin-modo]').count() == 1 and pa.locator('[data-pin-aqui]').count() == 1 and pa.locator('[data-pin-enlace]').count() == 1)
         pa.click('[data-pin-modo]')
         check(P_ + ' «Poner pin» pide tocar el mapa dibujado', pa.locator('[data-mv-wrap="inicio"].poniendo').count() == 1 and pa.locator('[data-pin-hint]').is_visible())
-        pa.locator('[data-mv-wrap="inicio"] svg').click(position={'x': 150, 'y': 200}); pa.wait_for_selector('[data-bform="pin"]')
+        bx = pa.locator('[data-mv-wrap="inicio"] svg').bounding_box(); pa.locator('[data-mv-wrap="inicio"] svg').click(position={'x': bx['width'] * 0.3, 'y': bx['height'] * 0.55}); pa.wait_for_selector('[data-bform="pin"]')
         pa.fill('[data-bform="pin"] input[name="nombre"]', 'Comedor de prueba'); pa.fill('[data-bform="pin"] textarea[name="nota"]', 'Pepián los jueves')
         pa.click('[data-bform="pin"] [data-pin-borrador]'); pa.wait_for_timeout(900)
         pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']
@@ -1064,7 +1082,7 @@ def main():
         crudo = ' '.join(b for _, _, _, b in vistos['visitante'])
         check(P_ + ' Visitante: no le llegan los borradores, ve el pin publicado y no ve la barra de agente', 'Comedor de prueba' not in crudo and 'Café donde estoy' not in crudo and 'Panadería del enlace' in crudo and pv.locator('.mv-pin.pub').count() == 1 and pv.locator('.mv-pin.borrador').count() == 0 and pv.locator('[data-pin-bar]').count() == 0, crudo[:200])
         # El agente publica un borrador desde «Mis pines».
-        pa.click('[data-tab="inicio"]'); pa.click('[data-beta-card] [data-go="beta"]'); pa.wait_for_selector('[data-pines]')
+        pa.click('[data-tab="inicio"]'); taller(pa); pa.click('[data-beta-card] [data-go="beta"]'); pa.wait_for_selector('[data-pines]')
         n_b = pa.locator('[data-pin-item="borrador"]').count()
         pa.locator('[data-pin-item="borrador"] [data-pin-pub]').first.click(); pa.wait_for_timeout(900)
         pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']
@@ -1166,9 +1184,9 @@ def main():
         ent = kv().get('col:entrada', [])
         check(R + ' Con permiso: las señales van a «Por revisar», sin la pregunta tal cual ni nombres', len([x for x in ent if x.get('tipo') == 'senal']) == 2 and '¿Hay museos de arte?' not in json.dumps(ent, ensure_ascii=False) and pv.locator('[data-permiso]').count() == 0, ent)
         # --- El agente revisa ---
-        pa.goto(url); pa.reload(); pa.wait_for_selector('[data-beta-card]'); pa.wait_for_timeout(600)
+        pa.goto(url); pa.reload(); pa.wait_for_selector('[data-ag-panel]'); taller(pa); pa.wait_for_timeout(600)
         check(R + ' Agente: el taller avisa «3 por revisar»', pa.locator('[data-ent-count]').count() == 1 and '3 por revisar' in pa.locator('[data-ent-count]').inner_text().lower(), pa.locator('[data-beta-card]').inner_text())
-        pa.click('[data-beta-card] [data-go="beta"]'); pa.wait_for_selector('[data-entrada]')
+        taller(pa); pa.click('[data-beta-card] [data-go="beta"]'); pa.wait_for_selector('[data-entrada]')
         pa.click('[data-ent="propuesta"] [data-ent-ok]'); pa.wait_for_timeout(800)
         pa.locator('[data-ent="senal"] [data-ent-ok]').first.click(); pa.wait_for_timeout(600)
         pa.locator('[data-ent="senal"] [data-ent-no]').first.click(); pa.wait_for_timeout(600)
@@ -1295,6 +1313,7 @@ def main():
         ctx.close()
         for scheme in ['light', 'dark']:
             c2, p2, e2 = new_page(browser, url, FIX['cuatro'], scheme, PREV)
+            taller(p2)
             vals = {'¿Dónde estoy?': contrast(p2, '#donde-btn'), 'pestaña activa': contrast(p2, '#tabs [aria-current="page"]'), 'beta': contrast(p2, '[data-beta-card] .btn.primary')}
             p2.click('[data-tab="guia"]'); p2.click('#chips [data-chip="cafe"]')
             p2.wait_for_timeout(150)
