@@ -799,6 +799,7 @@ def main():
                     'otros': [{'nombre': 'Lugar que conoce la IA', 'porque': 'Lo que se sabe de él.'}], 'buscar': 'café tranquilo', 'cultural': False, 'suficiente': True,
                     'opciones': ['Contame más'], 'aprendido': ['La gente quiere empezar con calma.']}
         ctx, page, errors = new_page(browser, url, None, 'light', None, '', ok_reply)
+        page.click('[data-tab="guia"]')  # 4.2: el aviso de la IA vive en la Guía (el Mapa no tiene pie)
         page.wait_for_selector('[data-ai="listo"]')
         check('[Claude] Avisa que responde una IA, que no pongan datos personales y que la pregunta no se guarda', 'Responde una IA' in page.inner_text('main') and 'no pongás datos personales' in page.inner_text('main') and 'no se guarda' in page.inner_text('main'))
         page.click('[data-tab="guia"]')
