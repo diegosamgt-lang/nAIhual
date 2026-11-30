@@ -860,7 +860,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .hoja-bloque.abajo-fila { flex-direction: row; flex-wrap: wrap; align-items: center; }
 .hoja .cerca { width: auto; max-height: none; background: none; box-shadow: none; border: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
 .hoja .cerca-head { padding-left: 0; }
-.hoja:not(.abierta) .hoja-mas { display: none; }
+.hoja:not(.abierta) { max-height: min(46%, 300px); }
 .hoja .modo-seg { background: var(--piedra); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .hoja .juego-panel { max-width: none; background: var(--piedra); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .hoja .ag-tools { width: auto; background: var(--piedra); border: 0; box-shadow: none; }
