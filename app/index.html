@@ -55,6 +55,7 @@
   --tap: 44px;
   --shadow-1: 0 1px 2px rgba(20,24,28,.06), 0 6px 18px rgba(20,24,28,.06);
   --shadow-2: 0 10px 30px rgba(20,24,28,.16);
+  --mz-calle: #ece4d4; --mz-0: #f5df9c; --mz-1: #f0c4ae; --mz-2: #c9d7ee; --mz-3: #cbe5d1; --mz-4: #f8efdd; --mz-parque: #a6d6ab; --mz-parque-borde: #3f8a4f; --mz-borde: rgba(110,80,50,.16);
   /* movimiento */
   --ease: cubic-bezier(.2,.7,.2,1); --dur-1: .18s; --dur-2: .35s; --dur-route: 1.4s;
 }
@@ -72,6 +73,7 @@
   --g-noj-on: #121518; --g-iq-on: #121518; --g-kej-on: #eceae4; --g-e-on: #121518;
   --g-noj-soft: #3a221d; --g-iq-soft: #2c2f33; --g-kej-soft: #0e1012; --g-e-soft: #362b13;
   --shadow-1: 0 1px 2px rgba(0,0,0,.5); --shadow-2: 0 10px 30px rgba(0,0,0,.5);
+  --mz-calle: #0e1319; --mz-0: #4a3e1f; --mz-1: #4a2b24; --mz-2: #24385c; --mz-3: #1f4631; --mz-4: #322f29; --mz-parque: #1e4a2c; --mz-parque-borde: #63b37b; --mz-borde: rgba(255,255,255,.07);
   color-scheme: dark;
 } }
 /* Mismo bloque para quien fuerce el modo oscuro con data-theme (así lo pide el visor de Claude). */
@@ -89,6 +91,7 @@
   --g-noj-on: #121518; --g-iq-on: #121518; --g-kej-on: #eceae4; --g-e-on: #121518;
   --g-noj-soft: #3a221d; --g-iq-soft: #2c2f33; --g-kej-soft: #0e1012; --g-e-soft: #362b13;
   --shadow-1: 0 1px 2px rgba(0,0,0,.5); --shadow-2: 0 10px 30px rgba(0,0,0,.5);
+  --mz-calle: #0e1319; --mz-0: #4a3e1f; --mz-1: #4a2b24; --mz-2: #24385c; --mz-3: #1f4631; --mz-4: #322f29; --mz-parque: #1e4a2c; --mz-parque-borde: #63b37b; --mz-borde: rgba(255,255,255,.07);
   color-scheme: dark;
 }
 
@@ -675,31 +678,74 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .conoce { display: flex; flex-direction: column; gap: 6px; }
 .esq-sel { flex-direction: row !important; gap: 8px; } .esq-sel label { flex: 1; }
 .lead { font-size: 17px; color: var(--ink-2); }
-.mv-y-cerca { position: relative; }
-.cerca { position: absolute; z-index: 3; top: 8px; right: 8px; bottom: 8px; width: min(42%, 200px); overflow-y: auto; background: color-mix(in srgb, var(--papel) 94%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
-.mv-y-cerca.con-lista .mv-zoom { right: auto; left: 10px; }
-.mv-y-cerca:not(.con-lista) .mv-zoom { top: 62px; }
+/* 4.2 · El Mapa como app: ocupa la pantalla y los controles flotan encima. */
+.marca { display: flex; align-items: center; gap: 8px; }
+.ver { font: 700 11px var(--f-data); letter-spacing: .04em; padding: 3px 8px; border-radius: var(--r-pill); background: var(--anil); color: var(--on-anil); }
+.topbar { padding-block: 6px; }
+body.en-mapa { overflow: hidden; overscroll-behavior: none; }
+main[data-view="inicio"] { padding: 0; gap: 0; }
+.mapa-app { position: relative; margin: 0 -16px; height: calc(100vh - var(--top-h, 60px) - env(safe-area-inset-top, 0px)); height: calc(100dvh - var(--top-h, 60px) - env(safe-area-inset-top, 0px)); overflow: hidden; background: var(--mz-calle); }
+.mapa-app .mv { position: absolute; inset: 0; margin: 0; border: 0; }
+.mapa-app::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: var(--velo, 150px); background: linear-gradient(var(--mz-calle) 55%, transparent); pointer-events: none; }
+.mapa-ui { z-index: 2; }
+.mapa-app .mv svg { width: 100%; height: 100%; max-height: none; }
+.mv.map { background: var(--mz-calle); }
+.mv.map .block { fill: var(--mz-4); stroke: var(--mz-borde); stroke-width: 1; }
+.mv.map .block.b0 { fill: var(--mz-0); } .mv.map .block.b1 { fill: var(--mz-1); } .mv.map .block.b2 { fill: var(--mz-2); } .mv.map .block.b3 { fill: var(--mz-3); }
+.mv.map .park { fill: var(--mz-parque); stroke: var(--mz-parque-borde); stroke-opacity: .6; }
+.mv.map .park-lbl { fill: var(--mz-parque-borde); font-weight: 700; }
+.mapa-ui { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 10px calc(96px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.mapa-ui button, .mapa-ui .chips, .mapa-ui .cerca, .mapa-ui .donde-txt, .mapa-ui .ag-tools, .mapa-ui .mv-aviso, .mapa-ui .donde-refs { pointer-events: auto; }
+.mapa-ui .home-top { gap: 8px; }
+.donde-fila { display: flex; gap: 8px; align-items: stretch; }
+.mapa-ui .donde-btn { flex: 1; min-height: 52px; font-size: 18px; border-radius: var(--r-pill); box-shadow: var(--shadow-2); }
+.mapa-ui .chips { margin: 0 -10px; padding: 2px 10px 6px; }
+.chip.glass { background: color-mix(in srgb, var(--papel) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-color: var(--line); box-shadow: var(--shadow-1); font-weight: 650; }
+.chip.glass[aria-pressed="true"] { background: var(--basalto); color: var(--cal); }
+.donde-fila .chip { min-height: 52px; padding: 0 16px; }
+.mapa-ui .donde-txt { align-self: flex-start; max-width: 100%; margin: 0; padding: 8px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--papel) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: var(--shadow-1); font-size: 15px; line-height: 1.35; }
+.mapa-ui .donde-txt.vacio { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; box-shadow: none; }
+.mapa-ui .donde-refs { padding: 8px 10px; border-radius: var(--r-md); background: color-mix(in srgb, var(--papel) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: var(--shadow-1); }
+.mapa-ui .donde-refs .note { margin: 0 0 4px; }
+.mv-aviso { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 6px 6px 14px; border-radius: var(--r-md); background: var(--anil); color: var(--on-anil); font-weight: 650; box-shadow: var(--shadow-2); }
+.mv-aviso span { flex: 1; } .mv-aviso .btn { background: var(--papel); color: var(--basalto); border: 0; }
+.mapa-medio { flex: 1; min-height: 0; display: flex; justify-content: flex-end; align-items: flex-start; }
+.mapa-abajo { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.mapa-app .mv-zoom { top: 50%; right: auto; left: 10px; transform: translateY(-50%); }
+.mapa-app .mv-zoom button { box-shadow: var(--shadow-1); }
+.cerca { width: min(44%, 190px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; background: color-mix(in srgb, var(--papel) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-2); padding: 4px; display: flex; flex-direction: column; gap: 0; }
 .cerca-head, .cerca-grupo { flex: none; }
-.cerca-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 2px 2px 6px; }
-.cerca-head b { font-size: 14px; }
-.cerca-cerrar { flex: none; width: 44px; height: 44px; margin: -4px -4px -4px 0; border: 0; background: none; font-size: 20px; color: var(--ink-3); cursor: pointer; }
-.cerca-grupo { margin: 6px 6px 2px; font: 600 11px var(--f-data, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-.cerca-item { all: unset; flex: none; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px; border-radius: 10px; }
-.cerca-item i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
-.cerca-item span { display: flex; flex-direction: column; min-width: 0; } .cerca-item b { font-size: 13.5px; line-height: 1.2; overflow-wrap: anywhere; } .cerca-item small { font-size: 12px; color: var(--ink-3); }
+.cerca-head { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding-left: 8px; }
+.cerca-head b { font-size: 13px; line-height: 1.2; }
+.cerca-cerrar { flex: none; width: 44px; height: 44px; border: 0; background: none; font-size: 20px; color: var(--ink-3); cursor: pointer; }
+.cerca-grupo { margin: 6px 8px 2px; font: 600 10.5px var(--f-data, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.cerca-item { all: unset; flex: none; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; border-radius: 10px; }
+.cerca-item i { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px var(--papel); }
+.cerca-item span { display: flex; flex-direction: column; min-width: 0; }
+.cerca-item b { font-size: 13px; font-weight: 650; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cerca-item small { font: 500 11px var(--f-data, monospace); color: var(--ink-3); }
 .cerca-item.sel { background: var(--anil-soft); } .cerca-item:focus-visible { outline: 3px solid var(--anil); outline-offset: -2px; }
-.cerca-abrir { position: absolute; z-index: 3; top: 8px; right: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--papel); font: 700 14px var(--f-body); cursor: pointer; }
+.cerca .note { margin: 4px 8px 8px; font-size: 13px; }
+.ag-boton::after { content: "▴"; font-size: 11px; color: var(--ink-3); } .ag-boton[aria-expanded="true"]::after { content: "▾"; }
+.ag-tools { width: min(100%, 420px); display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--papel) 95%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
+.ag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ag-grid .btn { min-height: 48px; padding: 0 10px; font-size: 14.5px; }
+.ag-beta { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ag-beta .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ag-pie { display: flex; gap: 12px; flex-wrap: wrap; }
 @media (min-width: 700px) {
-  .mv-y-cerca.con-lista { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; }
-  .mv-y-cerca.con-lista .cerca { position: static; width: auto; max-height: 72vh; box-shadow: none; }
-  .mv-y-cerca.con-lista .mv-zoom { right: 10px; left: auto; }
+  .mapa-app { margin: 0 0 16px; border-radius: var(--r-xl); height: calc(100dvh - var(--top-h, 60px) - 24px - env(safe-area-inset-top, 0px)); }
+  .mapa-ui .chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+  .mapa-ui { padding: 14px 14px 104px; }
+  .cerca { width: 260px; }
+  .mapa-ui .home-top { max-width: 640px; }
 }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <button type="button" class="wordmark" data-go="inicio" aria-label="nAIhual · Inicio">n<i>AI</i>hual</button>
+    <div class="marca"><button type="button" class="wordmark" data-go="inicio" aria-label="nAIhual · Inicio">n<i>AI</i>hual</button><span class="ver" id="ver"></span></div>
     <div class="top-actions">
       <button type="button" class="sos" id="sos" data-sos hidden></button>
       <div class="seg" role="group" aria-label="Idioma / Language">
@@ -735,7 +781,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 4.1 · 30-nov-2026';
+var VERSION = 'nAIhual 4.2 · 30-nov-2026';
 var INSTR_VERSION = 'reglas-fijas 3.9';
 var PILOT_MAX = 3;
 var CFG = window.NAIHUAL_CONFIG || {};
@@ -1216,6 +1262,7 @@ var Z3 = {
     dNoSe: function (a) { return 'No estoy seguro de dónde estás (el GPS marca ±' + a + ' m). Tocá de nuevo en unos segundos o elegí un punto.'; }, dFuera: 'Estás fuera del centro que cubre el mapa.', dSin: 'Todavía no hay esquinas medidas para ubicarte con el GPS. Elegí un punto que conozcás.',
     dAprox: ' (aproximado)', dGpsNo: 'No se pudo usar el GPS. Revisá que nAIhual tenga permiso de ubicación, o elegí un punto.', dEsquinaTit: 'Esquina', dFotoEsq: 'Foto de la esquina para comparar con lo que ves', dCompara: 'Compará la foto con lo que tenés enfrente.', dSinFoto: 'Esta esquina todavía no tiene foto.',
     cercaTit: 'Cerca de vos', cercaDesdeParque: 'Cerca del Parque', cercaMuy: 'Muy cerca', cercaCerca: 'Cerca', cercaAqui: 'aquí', cercaCuadras: function (n) { return 'a ' + n + (n === 1 ? ' cuadra' : ' cuadras'); }, cercaNada: 'Nada cerca con este filtro.',
+    agSolo: 'Agente', agHerr: 'Herramientas de agente', agCuenta: 'Mi cuenta de agente',
     mvLabel: 'Mapa de Antigua', mvAcercar: 'Acercar', mvAlejar: 'Alejar', descTitulo: 'Descubrir', descBody: 'Lo que la gente recomienda, con foto, y las playlists para caminar.', conoceTit: 'Conocé Antigua', cmCalle: 'Calle', cmAvenida: 'Avenida',
     cmTitulo: 'Modo campo', cmKicker: function (n) { return 'Agente · ' + n; }, cmMarcar: 'Marcar', cmEmpezar: 'Empezar caminata', cmTerminar: 'Terminar caminata', cmTerminarQ: '¿Terminar la caminata?', cmSeguir: 'Seguir caminando',
     cmDura: function (m, d) { return m + ' min · ' + d + ' m'; }, cmEmpezo: 'Caminata empezada: dejá la pantalla encendida.', cmResumen: 'Caminata guardada', cmResumenTxt: function (m, d, n) { return m + ' minutos, ' + d + ' metros y ' + n + (n === 1 ? ' marca.' : ' marcas.'); },
@@ -1263,6 +1310,7 @@ var Z3 = {
     dNoSe: function (a) { return 'Not sure where you are (GPS says ±' + a + ' m). Tap again in a few seconds or pick a spot.'; }, dFuera: 'You’re outside the centre this map covers.', dSin: 'No measured corners yet to place you by GPS. Pick a spot you know.',
     dAprox: ' (approximate)', dGpsNo: 'Couldn’t use GPS. Check that nAIhual may use your location, or pick a spot.', dEsquinaTit: 'Corner', dFotoEsq: 'Photo of the corner to compare with what you see', dCompara: 'Compare the photo with what’s in front of you.', dSinFoto: 'This corner has no photo yet.',
     cercaTit: 'Near you', cercaDesdeParque: 'Near the Park', cercaMuy: 'Very close', cercaCerca: 'Close', cercaAqui: 'here', cercaCuadras: function (n) { return n + (n === 1 ? ' block away' : ' blocks away'); }, cercaNada: 'Nothing close with this filter.',
+    agSolo: 'Agent', agHerr: 'Agent tools', agCuenta: 'My agent account',
     mvLabel: 'Map of Antigua', mvAcercar: 'Zoom in', mvAlejar: 'Zoom out', descTitulo: 'Discover', descBody: 'What people recommend, with photos, and playlists to walk.', conoceTit: 'Get to know Antigua', cmCalle: 'Calle', cmAvenida: 'Avenida',
     cmTitulo: 'Field mode', cmKicker: function (n) { return 'Agent · ' + n; }, cmMarcar: 'Mark', cmEmpezar: 'Start walk', cmTerminar: 'End walk', cmTerminarQ: 'End the walk?', cmSeguir: 'Keep walking',
     cmDura: function (m, d) { return m + ' min · ' + d + ' m'; }, cmEmpezo: 'Walk started: keep the screen on.', cmResumen: 'Walk saved', cmResumenTxt: function (m, d, n) { return m + ' minutes, ' + d + ' metres and ' + n + (n === 1 ? ' mark.' : ' marks.'); },
@@ -2426,8 +2474,8 @@ function betaFichaHTML(p) {
 }
 function betaCard() {
   var x = X(), n = BETA.items.length;
-  return '<div class="wpad" data-beta-card><span class="eyebrow">' + esc(x.betaKicker) + ' · ' + esc(x.betaCount(n)) + (ENTRADA.items.length ? ' · <b data-ent-count>' + esc(Z().entCount(ENTRADA.items.length)) + '</b>' : '') + '</span><p>' + esc(x.betaBody) + '</p>' +
-    '<div class="row"><button type="button" class="btn primary" data-go="campo" data-ir-campo>' + icon('nav', 'sm') + esc(Z().cmTitulo) + '</button><button type="button" class="btn" data-publish>' + icon('plus', 'sm') + esc(x.publish) + '</button><button type="button" class="btn" data-go="beta">' + esc(x.betaOpen) + '</button><button type="button" class="btn ghost" data-go="cerebro">' + icon('spark', 'sm') + esc(x.cereBtn) + '</button></div></div>';
+  return '<div class="ag-beta" data-beta-card><span class="eyebrow">' + esc(x.betaKicker) + ' · ' + esc(x.betaCount(n)) + (ENTRADA.items.length ? ' · <b data-ent-count>' + esc(Z().entCount(ENTRADA.items.length)) + '</b>' : '') + '</span>' +
+    '<div class="row"><button type="button" class="btn primary sm" data-go="beta">' + esc(x.betaOpen) + '</button><button type="button" class="btn ghost sm" data-go="cerebro">' + icon('spark', 'sm') + esc(x.cereBtn) + '</button></div></div>';
 }
 function byDate(a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); }
 function bqRows(q) {
@@ -2987,9 +3035,11 @@ function pinAqui() {
   }, function () { toast(false, z.pinGeoNo); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
 }
 function pinPoner(on) {
-  PIN.poniendo = on; MV.poniendo = on; var el = document.querySelector('[data-mv-wrap]'); if (el) el.classList.toggle('poniendo', on);
-  var b = document.querySelector('[data-pin-modo]'); if (b) { b.setAttribute('aria-pressed', String(on)); b.innerHTML = icon(on ? 'back' : 'plus', 'sm') + esc(on ? Z().pinCancelar : Z().pinPoner); }
-  var n = document.querySelector('[data-pin-hint]'); if (n) n.hidden = !on;
+  var antes = !!PIN.poniendo;
+  PIN.poniendo = on; MV.poniendo = on;
+  if (on && !antes) { MV.agPrevio = MV.agente; MV.agente = false; }
+  if (!on && antes) MV.agente = !!MV.agPrevio;
+  if (on !== antes && S.view === 'inicio') render({ keep: true });
 }
 // Barra del mapa para agentes, y la lista «Mis pines» del taller.
 function pinBarHTML() {
@@ -3393,7 +3443,7 @@ function dondeGPS() {
   var tm = setTimeout(fin, 8000);
 }
 // ===================== EL MAPA VIVO (dibujado) =====================
-var MV = { lista: true, cat: 'all', zoom: 1, cx: null, cy: null, sel: '', yo: null, refAbierto: false, buscando: false, msg: '', poniendo: false, cache: {} };
+var MV = { lista: true, agente: false, box: null, ins: null, cat: 'all', zoom: 1, cx: null, cy: null, sel: '', yo: null, refAbierto: false, buscando: false, msg: '', poniendo: false, cache: {} };
 var CAT_ORDEN = ['cultura', 'parque', 'cafe', 'comida', 'postres', 'noche', 'hospedaje'];
 var COMER = { cafe: 1, comida: 1, postres: 1 };
 function gridDe(lat, lng) { var k = (+lat).toFixed(6) + ',' + (+lng).toFixed(6); if (!(k in MV.cache)) MV.cache[k] = geoAGrid(+lat, +lng); return MV.cache[k]; }
@@ -3401,16 +3451,39 @@ function posLugar(p) { if (p.pos) return { av: p.pos.av, ca: p.pos.ca, aprox: !!
 function enMapa(av, ca) { return av >= 0.4 && av <= MAP.avs + 0.6 && ca >= 0.4 && ca <= MAP.cas + 0.6; }
 function mvFiltra(cat) { return MV.cat === 'all' || MV.cat === cat || (MV.cat === 'comer' && COMER[cat]); }
 function mvOrigen() { return MV.yo && isFinite(MV.yo.av) ? { av: MV.yo.av, ca: MV.yo.ca } : { av: 4.5, ca: 4.5 }; }
-// Parte del mapa que tapa la lista (solo en el teléfono, solo en el inicio).
-function mvLadoF(ctx) { var iw = window.innerWidth || 400; return ctx === 'inicio' && MV.lista && iw < 700 ? (Math.min(0.42 * (iw - 32), 200) + 24) / iw : 0; }
 function mvCtx(sv) { var w = sv && sv.closest('[data-mv-wrap]'); return w ? w.getAttribute('data-mv-wrap') : ''; }
+// Caja del mapa (px) y lo que tapan los controles: arriba, abajo (la barra) y a la derecha (la lista, en el teléfono).
+function mvCaja(ctx) {
+  var W = MAP.W + 2 * REF_M, H = MAP.H + 2 * REF_M;
+  if (ctx === 'inicio' && MV.box) return { w: MV.box.w, h: MV.box.h, t: MV.ins.t, b: MV.ins.b, r: MV.ins.r };
+  return { w: W, h: H, t: 0, b: 0, r: 0 };
+}
 function mvVista(ctx) {
-  var W = MAP.W + 2 * REF_M, H = MAP.H + 2 * REF_M, x0 = -REF_M, y0 = -REF_M, f = mvLadoF(ctx);
-  if (MV.zoom <= 1 && !f) return x0 + ' ' + y0 + ' ' + W + ' ' + H;
-  var o = mvOrigen(), w = W / MV.zoom, h = H / MV.zoom, cx = MV.cx === null ? mx(o.av) : MV.cx, cy = MV.cy === null ? my(o.ca) : MV.cy, vis = w * (1 - f);
-  var x = Math.max(x0, Math.min(x0 + W - vis, cx - vis / 2)), y = Math.max(y0, Math.min(y0 + H - h, cy - h / 2));
+  var W = MAP.W + 2 * REF_M, H = MAP.H + 2 * REF_M, x0 = -REF_M, y0 = -REF_M, c = mvCaja(ctx);
+  var fh = Math.max(120, c.h - c.t - c.b), k = Math.min(c.w / W, fh / H) * MV.zoom;   // px por unidad; con zoom 1 cabe todo el ancho
+  var w = c.w / k, h = c.h / k, vw = Math.max(60, c.w - c.r) / k, vh = fh / k, top = c.t / k;
+  var o = mvOrigen(), cx = MV.cx === null ? (MV.zoom <= 1 && !c.r ? x0 + W / 2 : mx(o.av)) : MV.cx, cy = MV.cy === null ? (MV.zoom <= 1 ? y0 + H / 2 : my(o.ca)) : MV.cy;
+  var x = vw >= W ? x0 + (W - vw) / 2 : Math.max(x0, Math.min(x0 + W - vw, cx - vw / 2));
+  var y = vh >= H ? y0 + (H - vh) / 2 - top : Math.max(y0 - top, Math.min(y0 + H - vh - top, cy - vh / 2 - top));
   return x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1);
 }
+// Centro de la parte libre de la vista actual (para arrastrar sin saltos).
+function mvCentroDe(ctx, vb) { var c = mvCaja(ctx), k = c.w / vb.width; return { x: vb.x + Math.max(60, c.w - c.r) / k / 2, y: vb.y + c.t / k + Math.max(120, c.h - c.t - c.b) / k / 2 }; }
+// Mide la pantalla y acomoda el mapa (al dibujar, al girar el teléfono o al cambiar el tamaño).
+function mvAjusta() {
+  var sv = document.querySelector('[data-mv-wrap="inicio"] svg'); if (!sv) return;
+  var r = sv.getBoundingClientRect(); if (!r.width || !r.height) return;
+  var top = document.querySelector('.mapa-ui .home-top'), lista = document.querySelector('.mapa-ui .cerca'), tabs = document.getElementById('tabs');
+  var ins = { t: 0, b: 0, r: 0 };
+  if (top) ins.t = Math.max(0, top.getBoundingClientRect().bottom - r.top + 6);
+  if (tabs && !tabs.hidden) ins.b = Math.max(0, r.bottom - tabs.getBoundingClientRect().top + 6);
+  if (lista && window.innerWidth < 700) ins.r = Math.max(0, r.right - lista.getBoundingClientRect().left + 4);
+  MV.box = { w: r.width, h: r.height }; MV.ins = ins;
+  var app = sv.closest('.mapa-app'); if (app && top) app.style.setProperty('--velo', Math.round(top.getBoundingClientRect().bottom - r.top + 10) + 'px');
+  sv.setAttribute('viewBox', mvVista('inicio'));
+}
+window.addEventListener('resize', function () { if (S.view === 'inicio') mvAjusta(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S.view === 'inicio') mvAjusta(); });
 function mvIcono(key, x, y, color, glyph, extra, cls) {
   return '<g class="mvi' + (cls ? ' ' + cls : '') + (MV.sel === key ? ' sel' : '') + '" data-mv="' + esc(key) + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" role="button" tabindex="0" aria-label="' + esc(extra || '') + '">' +
     '<circle class="toque" r="12"/><circle class="aro" r="8.5" style="stroke:' + color + '"/><circle class="punto" r="4.2" style="fill:' + color + '"/></g>';
@@ -3426,7 +3499,7 @@ function cercaLista() {
   return { desde: y ? '' : 'parque', muy: out.filter(function (x) { return x.d <= 1; }).slice(0, 12), cerca: out.filter(function (x) { return x.d >= 2 && x.d <= 3; }).slice(0, 12) };
 }
 function cercaHTML() {
-  if (!MV.lista) return '<button type="button" class="cerca-abrir" data-cerca-abrir aria-expanded="false">' + esc(MV.yo && isFinite(MV.yo.av) ? Z().cercaTit : Z().cercaDesdeParque) + ' ›</button>';
+  if (!MV.lista) return '<button type="button" class="chip glass cerca-abrir" data-cerca-abrir aria-expanded="false">' + esc(MV.yo && isFinite(MV.yo.av) ? Z().cercaTit : Z().cercaDesdeParque) + ' ›</button>';
   var z = Z(), c = cercaLista();
   var fila = function (x) { var cu = x.d; return '<button type="button" class="cerca-item' + (MV.sel === x.k ? ' sel' : '') + '" data-cerca="' + esc(x.k) + '"><i style="background:' + (CAT_COLOR[x.cat] || '#444') + '"></i><span><b>' + esc(x.n) + '</b><small>' + esc(cu === 0 ? z.cercaAqui : z.cercaCuadras(cu)) + '</small></span></button>'; };
   return '<aside class="cerca" data-cerca-lista aria-label="' + esc(z.cercaTit) + '"><div class="cerca-head"><b>' + esc(c.desde === 'parque' ? z.cercaDesdeParque : z.cercaTit) + '</b><button type="button" class="cerca-cerrar" data-cerca-cerrar aria-label="' + esc(T().close) + '">×</button></div>' +
@@ -3451,7 +3524,7 @@ function mvSVG(ctx) {
   var z = Z(), s = '', i, j;
   for (i = 1; i < MAP.avs; i++) for (j = 1; j < MAP.cas; j++) {
     var x1 = mx(i + 1) + 3, x2 = mx(i) - 3, y1 = my(j) + 3, y2 = my(j + 1) - 3;
-    s += '<rect class="' + (i === 4 && j === 4 ? 'park' : 'block') + '" x="' + x1 + '" y="' + y1 + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" rx="3"/>';
+    s += '<rect class="' + (i === 4 && j === 4 ? 'park' : 'block b' + ((i * 2 + j * 3) % 5)) + '" x="' + x1 + '" y="' + y1 + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" rx="3"/>';
   }
   for (i = 1; i <= MAP.avs; i++) s += '<text class="lbl" x="' + mx(i) + '" y="12" text-anchor="middle">' + ord(i, L()) + ' Av</text>';
   for (j = 1; j <= MAP.cas; j++) s += '<text class="lbl" x="3" y="' + (my(j) + 3) + '">' + ord(j, L()) + (L() === 'en' ? ' St' : ' C') + '</text>';
@@ -3515,7 +3588,7 @@ function mvTocar(e) {
 }
 // Arrastrar para moverse cuando el mapa está acercado.
 var MVDRAG = null;
-document.addEventListener('pointerdown', function (e) { var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || MV.zoom <= 1 || MV.poniendo) return; var vb = sv.viewBox.baseVal, ctx = mvCtx(sv); MVDRAG = { sv: sv, ctx: ctx, x: e.clientX, y: e.clientY, cx: vb.x + vb.width * (1 - mvLadoF(ctx)) / 2, cy: vb.y + vb.height / 2, k: vb.width / sv.getBoundingClientRect().width, movio: false }; });
+document.addEventListener('pointerdown', function (e) { var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || (MV.zoom <= 1 && mvCtx(sv) !== 'inicio') || MV.poniendo) return; var vb = sv.viewBox.baseVal, ctx = mvCtx(sv), cc = mvCentroDe(ctx, vb); MVDRAG = { sv: sv, ctx: ctx, x: e.clientX, y: e.clientY, cx: cc.x, cy: cc.y, k: vb.width / sv.getBoundingClientRect().width, movio: false }; });
 document.addEventListener('pointermove', function (e) { if (!MVDRAG || !MVDRAG.sv) return; var dx = e.clientX - MVDRAG.x, dy = e.clientY - MVDRAG.y; if (Math.abs(dx) + Math.abs(dy) > 4) MVDRAG.movio = true; if (!MVDRAG.movio) return; MV.cx = MVDRAG.cx - dx * MVDRAG.k; MV.cy = MVDRAG.cy - dy * MVDRAG.k; MVDRAG.sv.setAttribute('viewBox', mvVista(MVDRAG.ctx)); });
 document.addEventListener('pointerup', function () { MVDRAG = MVDRAG && MVDRAG.movio ? { sinClic: Date.now() } : null; });
 
@@ -3524,14 +3597,37 @@ document.addEventListener('pointerup', function () { MVDRAG = MVDRAG && MVDRAG.m
 function inicioHTML() {
   var t = T(), z = Z(), y = MV.yo, lang = L();
   var filtros = [['all', t.feedAll]].concat(CAT_ORDEN.filter(function (c) { return CATS[c]; }).map(function (c) { return [c, CATS[c].many[lang]]; }));
-  var refs = MV.refAbierto ? '<div class="donde-refs" data-donde-refs><p class="note">' + esc(z.dElegi) + '</p><div class="chips">' + refsDisponibles().map(function (id) { return '<button type="button" class="chip" data-donde-ref="' + id + '" aria-pressed="' + (!!y && y.ref === id) + '">' + esc(P[id].name) + '</button>'; }).join('') + '</div></div>' : '';
-  return '<section class="home-top donde-top"><p class="hello-line"><span><span data-saludo>' + esc(saludo()) + '</span> · Antigua</span>' + (DATA_ON && !LIBRE ? '<button type="button" class="hello-ag" data-go="agente" data-ag-top>' + icon('user', 'sm') + esc(BETA_ON ? AG.alias : Z().agSoy) + '</button>' : '') + '</p>' +
-    '<div class="donde"><button type="button" class="btn primary donde-btn" id="donde-btn" data-donde' + (MV.buscando ? ' aria-busy="true"' : '') + '>' + icon('pin') + esc(MV.buscando ? z.dBuscando : z.dondeBtn) + '</button>' +
-    '<div class="quick"><button type="button" class="chip" data-hambre aria-pressed="' + (MV.cat === 'comer') + '">' + icon('coffee', 'sm') + esc(z.hambre) + '</button><button type="button" class="chip" data-caminar>' + icon('nav', 'sm') + esc(z.caminar) + '</button><button type="button" class="chip" data-donde-otro>' + esc(z.dOtro) + '</button></div></div>' +
-    '<p class="donde-txt' + (y && y.aprox ? ' aprox' : '') + '" data-donde-txt="' + (y ? esc(y.tipo || 'ref') : '') + '" role="status">' + esc(MV.msg || (y ? y.txt : z.dInvita)) + (y && y.gps && y.acc ? ' <span class="donde-acc">±' + y.acc + ' m</span>' : '') + '</p>' + refs + '</section>' +
-    '<div class="chips mv-filtros" role="group" aria-label="' + esc(t.filtersLabel) + '">' + filtros.map(function (f) { return '<button type="button" class="chip" data-mvfiltro="' + f[0] + '" aria-pressed="' + (MV.cat === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>' +
-    '<section class="mv-sec" aria-label="' + esc(z.mvLabel) + '"><div class="mv-y-cerca' + (MV.lista ? ' con-lista' : '') + '">' + mvSVG('inicio') + cercaHTML() + '</div><div data-mv-card-slot>' + mvCard() + '</div></section>' +
-    pinBarHTML() + (BETA_ON ? '<section class="sec" data-taller>' + betaCard() + '</section>' : '') + footHTML();
+  var refs = MV.refAbierto ? '<div class="donde-refs" data-donde-refs><p class="note">' + esc(z.dElegi) + '</p><div class="chips">' + refsDisponibles().map(function (id) { return '<button type="button" class="chip glass" data-donde-ref="' + id + '" aria-pressed="' + (!!y && y.ref === id) + '">' + esc(P[id].name) + '</button>'; }).join('') + '</div></div>' : '';
+  var txt = MV.msg || (y ? y.txt : '');
+  var aviso = MV.poniendo && BETA_ON ? '<p class="mv-aviso" data-pin-hint role="status"><span>' + esc(z.pinToca) + '</span><button type="button" class="btn sm" data-pin-modo aria-pressed="true">' + esc(z.pinCancelar) + '</button></p>' : '';
+  return '<section class="mapa-app" aria-label="' + esc(z.mvLabel) + '">' + mvSVG('inicio') +
+    '<div class="mapa-ui"><div class="home-top donde-top">' +
+      '<div class="donde-fila"><button type="button" class="btn anil donde-btn" id="donde-btn" data-donde' + (MV.buscando ? ' aria-busy="true"' : '') + '>' + icon('pin') + esc(MV.buscando ? z.dBuscando : z.dondeBtn) + '</button>' +
+      '<button type="button" class="chip glass" data-donde-otro aria-expanded="' + !!MV.refAbierto + '">' + esc(z.dOtro) + '</button></div>' +
+      '<div class="chips mv-filtros" role="group" aria-label="' + esc(t.filtersLabel) + '">' +
+        '<button type="button" class="chip glass" data-hambre aria-pressed="' + (MV.cat === 'comer') + '">' + icon('coffee', 'sm') + esc(z.hambre) + '</button>' +
+        '<button type="button" class="chip glass" data-caminar>' + icon('nav', 'sm') + esc(z.caminar) + '</button>' +
+        filtros.map(function (f) { return '<button type="button" class="chip glass" data-mvfiltro="' + f[0] + '" aria-pressed="' + (MV.cat === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>' +
+      '<p class="donde-txt' + (txt ? '' : ' vacio') + (y && y.aprox ? ' aprox' : '') + '" data-donde-txt="' + (y ? esc(y.tipo || 'ref') : '') + '" role="status">' + esc(txt || z.dInvita) + (y && y.gps && y.acc ? ' <span class="donde-acc">±' + y.acc + ' m</span>' : '') + '</p>' + refs + aviso + '</div>' +
+      '<div class="mapa-medio">' + cercaHTML() + '</div>' +
+      '<div class="mapa-abajo">' + agHTML() + '</div>' +
+    '</div></section>' +
+    '<div data-mv-card-slot>' + mvCard() + '</div>';
+}
+// Agentes: un solo botón sobre el mapa que abre sus herramientas (sin botones repetidos).
+function agHTML() {
+  var z = Z();
+  if (!BETA_ON) return DATA_ON && !LIBRE ? '<button type="button" class="chip glass" data-go="agente" data-soy-agente>' + icon('user', 'sm') + esc(z.agSoy) + '</button>' : '';
+  var nb = pinesList().filter(function (x) { return x.estado !== 'publicado'; }).length;
+  var panel = MV.agente ? '<div class="ag-tools" data-ag-tools role="group" aria-label="' + esc(z.agHerr) + '">' +
+    '<div class="ag-grid" data-pin-bar><button type="button" class="btn anil" data-go="campo" data-ir-campo>' + icon('nav', 'sm') + esc(z.cmTitulo) + '</button>' +
+    '<button type="button" class="btn" data-pin-modo aria-pressed="false">' + icon('plus', 'sm') + esc(z.pinPoner) + '</button>' +
+    '<button type="button" class="btn" data-pin-aqui>' + icon('pin', 'sm') + esc(z.pinEstoy) + '</button>' +
+    '<button type="button" class="btn" data-pin-enlace>' + esc(z.pinEnlace) + '</button></div>' +
+    (nb ? '<button type="button" class="linkish" data-go="beta" data-pin-borradores>' + esc(z.pinBorradores(nb)) + '</button>' : '') +
+    betaCard() +
+    '<div class="ag-pie"><button type="button" class="linkish" data-go="agente">' + icon('user', 'sm') + esc(z.agCuenta) + '</button>' + (PREVIEW ? '<button type="button" class="linkish" data-go="taller">' + esc(T().internal) + '</button>' : '') + '</div></div>' : '';
+  return panel + '<button type="button" class="chip glass ag-boton" data-ag-panel data-soy-agente aria-expanded="' + !!MV.agente + '">' + icon('user', 'sm') + esc(AG.alias ? z.agComo(AG.alias) : z.agSolo) + '</button>';
 }
 // Descubrir (segundo paso): las fotos grandes, lo que hay y las playlists.
 function descubrirHTML() {
@@ -3806,6 +3902,7 @@ function render(opts) {
   ['es', 'en'].forEach(function (l) { document.getElementById('lang-' + l).setAttribute('aria-pressed', String(S.lang === l)); });
   if (SOLO_AGENTE[v] && !BETA_ON) v = S.view = 'inicio';
   var sos = document.getElementById('sos'); sos.hidden = !PREVIEW; sos.innerHTML = icon('alert', 'sm') + esc(t.sos);
+  var ver = document.getElementById('ver'); ver.textContent = VERSION.replace(/^nAIhual ([0-9.]+).*$/, '$1'); ver.setAttribute('aria-label', (S.lang === 'en' ? 'Version ' : 'Versión ') + ver.textContent);
   var onGuia = v === 'guia';
   document.getElementById('dock').hidden = !onGuia;
   main.className = (onGuia ? 'chat' : '') + (opts.keep || opts.scroll ? '' : ' enter'); main.setAttribute('data-view', v);
@@ -3825,6 +3922,9 @@ function render(opts) {
   }).join('');
   var hadFocus = document.activeElement && document.activeElement.id === 'fq', caret = hadFocus ? document.activeElement.selectionStart : 0;
   main.innerHTML = (VIEWS[v] || inicioHTML)(opts.scroll);
+  document.body.classList.toggle('en-mapa', v === 'inicio');
+  var tb = document.querySelector('.topbar'); if (tb) document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px');
+  if (v === 'inicio') { mvAjusta(); requestAnimationFrame(mvAjusta); }
   if (v === 'campo') { mountCampo(); if (CAMPO.caminata) pantallaEncendida(true); } else gpsApagar();
   if (onGuia && opts.scroll) { var msgs = main.querySelectorAll('.msg'); var target = msgs[Math.max(0, msgs.length - 2)]; if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   fuiBar();
@@ -3927,6 +4027,7 @@ var ACTIONS = [
   ['data-mvfiltro', function (v) { MV.cat = v === 'all' || CATS[v] ? v : 'all'; MV.sel = ''; tick(); render({ keep: true }); }],
   ['data-mv-zoom', function (v) { mvZoom(+v); }],
   ['data-cerca', function (v) { mvEncender(v); }],
+  ['data-ag-panel', function () { MV.agente = !MV.agente; render({ keep: true }); }],
   ['data-cerca-cerrar', function () { MV.lista = false; render({ keep: true }); }],
   ['data-cerca-abrir', function () { MV.lista = true; render({ keep: true }); }],
   ['data-mv-cerrar', function () { if (MV.sel) mvEncender(MV.sel); }],
