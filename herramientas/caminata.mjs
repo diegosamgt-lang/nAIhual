@@ -34,7 +34,7 @@ export function ordenar(docs) {
     const pts = [];
     ts.forEach((t) => t.pts.forEach((p) => { if (isFinite(p[0]) && isFinite(p[1])) pts.push([+p[0], +p[1], p[2] == null ? 10 : +p[2]]); }));
     const resumen = docs.find((d) => d && d.tipo === 'caminata' && d.caminata === id) || {};
-    return { clave: 'C' + (i + 1), id, pts, desde: (ts[0] && ts[0].desde) || resumen.inicio || '', metros: resumen.metros || null };
+    return { clave: 'C' + (i + 1), id, pts, desde: (ts[0] && ts[0].desde) || resumen.inicio || '', metros: resumen.metros || null, origen: ts.some((t) => t.origen === 'dibujo') ? 'dibujo' : 'caminata' };
   });
   const marcas = docs.filter((d) => d && d.tipo === 'marca' && isFinite(d.lat) && isFinite(d.lng))
     .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')) || String(a._id || '').localeCompare(String(b._id || '')))
@@ -77,7 +77,7 @@ export function pagina(docs, datos) {
   esquinas.forEach((e) => { svg += `<rect class="esq" x="${(+X(e.lng) - 3).toFixed(1)}" y="${(+Y(e.lat) - 3).toFixed(1)}" width="6" height="6"><title>${esc(e.calle + 'a Calle y ' + e.avenida + 'a Avenida (aprobada)')}</title></rect>`; });
   caminatas.forEach((c) => { if (c.pts.length > 1) { svg += linea(c.pts, 'ruta'); const p = c.pts[0]; svg += `<text class="et ruta-et" x="${X(p[1])}" y="${Y(p[0])}" dy="-8">${c.clave}</text>`; } });
   marcas.forEach((m) => { svg += `<g class="marca"><circle cx="${X(m.lng)}" cy="${Y(m.lat)}" r="9"/><text class="et" x="${X(m.lng)}" y="${Y(m.lat)}" dy="3.5" text-anchor="middle">${m.clave.slice(1)}</text></g>`; });
-  const filasC = caminatas.map((c) => `<tr><td><b>${c.clave}</b></td><td>${esc(String(c.desde).slice(0, 16).replace('T', ' '))}</td><td>${c.pts.length}</td><td>${c.metros ? Math.round(c.metros) + ' m' : ''}</td></tr>`).join('');
+  const filasC = caminatas.map((c) => `<tr><td><b>${c.clave}</b>${c.origen === 'dibujo' ? ' (dibujada)' : ''}</td><td>${esc(String(c.desde).slice(0, 16).replace('T', ' '))}</td><td>${c.pts.length}</td><td>${c.metros ? Math.round(c.metros) + ' m' : ''}</td></tr>`).join('');
   const filasM = marcas.map((m) => {
     const f = https(m.foto);
     const que = m.clase === 'esquina' && m.calle && m.avenida ? `${m.calle}a Calle y ${m.avenida}a Avenida` : '';
@@ -129,7 +129,7 @@ export function aprobar(docs, datos, pedido) {
   (pedido.caminatas || []).forEach(({ clave, nombre }) => {
     const c = caminatas.find((x) => x.clave === clave || x.id === clave); if (!c) { hecho.dudas.push(clave + ': no existe'); return; }
     const pts = limpiar(c.pts); if (pts.length < 2) { hecho.dudas.push(clave + ': muy pocos puntos buenos'); return; }
-    const nueva = { id: c.id, nombre: String(nombre || ''), pts, fecha: String(c.desde || '').slice(0, 10), fuente: 'caminata', de: 'agente' };
+    const nueva = { id: c.id, nombre: String(nombre || ''), pts, fecha: String(c.desde || '').slice(0, 10), fuente: c.origen === 'dibujo' ? 'dibujo' : 'caminata', de: 'agente' };
     const k = calles.findIndex((x) => x.id === c.id); if (k >= 0) calles[k] = nueva; else calles.push(nueva);
     hecho.calles.push(c.clave);
   });

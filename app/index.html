@@ -823,7 +823,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .hz-estado { font: 600 11px var(--f-body); color: var(--hz-texto); max-width: 110px; text-align: right; line-height: 1.2; }
 .hz-btn { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--papel); color: var(--basalto); font: 700 13px var(--f-display); cursor: pointer; box-shadow: var(--shadow-1); }
 .hz-btn[aria-pressed="true"] { background: var(--anil); color: var(--on-anil); }
-.mapa-zona { order: 2; flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; background: var(--mz-calle); }
+.mapa-zona { order: 2; flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; background: var(--mz-calle); }
 .mv-giro { position: absolute; transition: transform .25s linear; will-change: transform; }
 .mv-giro.suave { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
 @media (prefers-reduced-motion: reduce) { .mv-giro, .mv-giro.suave, .hz-ref, .horizonte.suave .hz-ref { transition: none; } }
@@ -834,6 +834,18 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mv-toque circle { fill: var(--anil); } .mv-toque .aro { fill: none; stroke: var(--anil); stroke-width: 2.5; }
 .mv-toque.fuera circle { fill: #b3261e; } .mv-toque.fuera .aro { stroke: #b3261e; fill: none; }
 @media (prefers-reduced-motion: no-preference) { .mv-toque .aro { transform-box: fill-box; transform-origin: center; animation: aro 1.4s var(--ease) infinite; } }
+.mv-dibujo { fill: none; stroke: var(--mz-tramo); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.mv-dibujo-eje { fill: none; stroke: var(--anil); stroke-width: 1.6; stroke-dasharray: 5 5; stroke-linecap: round; opacity: .7; pointer-events: none; }
+.mv-dibujo.vivo { stroke: var(--anil); stroke-width: 7; opacity: .75; }
+.mv-niebla-l { stroke: var(--line-2); stroke-width: 2.5; opacity: .6; }
+.mv-niebla-s0 { stop-color: var(--mz-calle); stop-opacity: 0; } .mv-niebla-s1 { stop-color: var(--mz-calle); stop-opacity: .3; } .mv-niebla-s2 { stop-color: var(--mz-calle); stop-opacity: .8; }
+.mv-niebla, .mv-niebla-trama, .mv-niebla-txt { pointer-events: none; }
+.mv-niebla-txt { fill: var(--ink-3); font-size: 9px; font-style: italic; letter-spacing: .06em; opacity: .75; }
+.mv-lapiz { position: absolute; z-index: 2; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--papel); color: var(--basalto); font: 700 13px/1 var(--f-display); box-shadow: 0 4px 14px rgba(0,0,0,.14); cursor: pointer; }
+.mv-lapiz .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.mv-dibujo-bar { position: absolute; z-index: 3; left: 10px; right: 64px; top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border-radius: 14px; background: var(--papel); color: var(--basalto); border: 2px solid var(--anil); box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 13px; line-height: 1.3; }
+.mv-dibujo-bar span { flex: 1 1 180px; }
+.mapa-app.dibujando .mapa-zona { cursor: crosshair; }
 .mv-trazo { fill: none; stroke: var(--heart); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
 .mv-trazo-p { fill: var(--heart); }
 .hoja { order: 3; position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 14px 12px; background: var(--papel); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.14); max-height: 78%; overflow-y: auto; overscroll-behavior: contain; }
@@ -918,7 +930,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.0 · 30-nov-2026';
+var VERSION = 'nAIhual 5.1 · 30-nov-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -1407,7 +1419,7 @@ var Z3 = {
     cercaTit: 'Cerca de vos', cercaDesdeParque: 'Cerca del Parque', cercaMuy: 'Muy cerca', cercaCerca: 'Cerca', cercaAqui: 'aquí', cercaCuadras: function (n) { return 'a ' + n + (n === 1 ? ' cuadra' : ' cuadras'); }, cercaNada: 'Nada cerca con este filtro.', cercaNadaTodo: 'Todavía no hay lugares cerca.',
     dTramo: function (n) { return n ? 'Estás sobre ' + n : 'Estás en una calle que ya caminó un agente'; }, jgContador2: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras y calles'; },
     pfAbrir: function (n) { return 'Perfil: ' + n + '. Cambiar de perfil'; }, pfTit: 'Perfiles de prueba', pfNota: 'Cada perfil guarda lo suyo solo en este teléfono (guardados, juego, tu camino). No son cuentas.', pfRenombrar: 'Nombre de este perfil', pfGuardar: 'Guardar nombre', pfUsar: 'Usar',
-    hjTocaste: 'Tocaste esta esquina', hjEstas: 'Estás aquí', hjToca: 'Tocá una esquina del mapa para ubicarte', hjFuera: 'Ese punto está fuera del mapa', hjRuta: 'Ruta en vivo', hjParar: 'Parar ruta', hjGps: '¿Dónde estoy? (GPS)', hjMas: 'Ver más', hjMenos: 'Ver menos', hjConocidos: 'Lugares conocidos', hjCamino: 'Tu camino de toques', hjBorrarCamino: 'Borrar mi camino',
+    hjTocaste: 'Tocaste esta esquina', hjEstas: 'Estás aquí', hjToca: 'Tocá una esquina del mapa para ubicarte', hjFuera: 'Ese punto está fuera del mapa', hjRuta: 'Ruta en vivo', hjParar: 'Parar ruta', hjGps: '¿Dónde estoy? (GPS)', hjMas: 'Ver más', hjMenos: 'Ver menos', hjConocidos: 'Lugares conocidos', hjCamino: 'Tu camino de toques', hjBorrarCamino: 'Borrar mi camino', dbBtn: 'Dibujar calle', dbListo: 'Listo', dbDeshacer: 'Deshacer la última', dbAyuda: 'Trazá con un dedo la calle como la conocés. Con dos dedos acercás.', dbCorta: 'Muy corta: trazala un poco más larga', dbGuardada: 'Calle guardada en tu mapa', dbEnviada: 'Calle guardada y enviada para revisar', dbBorrar: function (n) { return 'Borrar mis calles (' + n + ')'; }, dbBorrarSeguro: '¿Borrar todas las calles que dibujaste en este teléfono?', dDibujada: 'Sobre una calle que dibujaste', niebla: 'por caminar',
     brFijar: 'Fijar', brBloq: 'Bloquear', brDesbloq: 'Soltar', brApaga: 'Brújula apagada · tocá Fijar', brApunta: 'Apuntá el teléfono al Volcán de Agua y tocá Fijar otra vez', brFijado: 'Listo: el mapa gira con vos', brNo: 'Este teléfono no deja usar la brújula', brBloqueado: 'Mapa quieto', brMover: 'Mové un poco el teléfono y tocá Fijar',
     modoAbierto: 'Abierto', modoJuego: 'Juego', modoLabel: 'Versión del mapa', jgContador: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras'; }, jgIni: 'Jugar caminando', jgFin: 'Parar', jgGrabando: 'Grabando tu juego', jgAviso: 'Tu juego se guarda solo en este teléfono. Dejá la pantalla encendida mientras caminás.', jgPorDescubrir: 'Por descubrir', jgGpsNo: 'No se pudo usar el GPS para el juego. Revisá el permiso de ubicación.',
     mkTit: 'Mové el mapa hasta que el pin quede donde estás', mkAqui: 'Estoy aquí', mkCancelar: 'Cancelar', mkFuera: 'El pin está fuera del mapa', mkAyuda: 'Las calles van de oriente a poniente; las avenidas, de norte a sur.',
@@ -1462,7 +1474,7 @@ var Z3 = {
     cercaTit: 'Near you', cercaDesdeParque: 'Near the Park', cercaMuy: 'Very close', cercaCerca: 'Close', cercaAqui: 'here', cercaCuadras: function (n) { return n + (n === 1 ? ' block away' : ' blocks away'); }, cercaNada: 'Nothing close with this filter.', cercaNadaTodo: 'No places close yet.',
     dTramo: function (n) { return n ? 'You’re on ' + n : 'You’re on a street an agent already walked'; }, jgContador2: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks and streets'; },
     pfAbrir: function (n) { return 'Profile: ' + n + '. Switch profile'; }, pfTit: 'Test profiles', pfNota: 'Each profile keeps its own things on this phone only (saved, game, your path). They are not accounts.', pfRenombrar: 'Name of this profile', pfGuardar: 'Save name', pfUsar: 'Use',
-    hjTocaste: 'You tapped this corner', hjEstas: 'You are here', hjToca: 'Tap a corner on the map to find yourself', hjFuera: 'That spot is outside the map', hjRuta: 'Live route', hjParar: 'Stop route', hjGps: 'Where am I? (GPS)', hjMas: 'More', hjMenos: 'Less', hjConocidos: 'Places you know', hjCamino: 'Your path of taps', hjBorrarCamino: 'Clear my path',
+    hjTocaste: 'You tapped this corner', hjEstas: 'You are here', hjToca: 'Tap a corner on the map to find yourself', hjFuera: 'That spot is outside the map', hjRuta: 'Live route', hjParar: 'Stop route', hjGps: 'Where am I? (GPS)', hjMas: 'More', hjMenos: 'Less', hjConocidos: 'Places you know', hjCamino: 'Your path of taps', hjBorrarCamino: 'Clear my path', dbBtn: 'Draw street', dbListo: 'Done', dbDeshacer: 'Undo last', dbAyuda: 'Trace the street with one finger, the way you know it. Two fingers to zoom.', dbCorta: 'Too short: trace it a bit longer', dbGuardada: 'Street saved on your map', dbEnviada: 'Street saved and sent for review', dbBorrar: function (n) { return 'Clear my streets (' + n + ')'; }, dbBorrarSeguro: 'Clear every street you drew on this phone?', dDibujada: 'On a street you drew', niebla: 'not walked yet',
     brFijar: 'Set', brBloq: 'Lock', brDesbloq: 'Release', brApaga: 'Compass off · tap Set', brApunta: 'Point your phone at Volcán de Agua and tap Set again', brFijado: 'Done: the map turns with you', brNo: 'This phone does not allow the compass', brBloqueado: 'Map still', brMover: 'Move the phone a little and tap Set',
     modoAbierto: 'Open', modoJuego: 'Game', modoLabel: 'Map version', jgContador: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks'; }, jgIni: 'Play while walking', jgFin: 'Stop', jgGrabando: 'Recording your game', jgAviso: 'Your game is saved only on this phone. Keep the screen on while you walk.', jgPorDescubrir: 'To discover', jgGpsNo: 'Couldn’t use GPS for the game. Check the location permission.',
     mkTit: 'Move the map until the pin is where you are', mkAqui: 'I’m here', mkCancelar: 'Cancel', mkFuera: 'The pin is outside the map', mkAyuda: 'Calles run east–west; avenidas run north–south.',
@@ -1812,9 +1824,9 @@ function refPoint(r) {
   if (r.mapa && isFinite(r.mapa.avenida) && isFinite(r.mapa.calle)) return { x: mx(+r.mapa.avenida), y: my(+r.mapa.calle), aprox: !!r.mapa.aprox };
   return null;
 }
-function refsSVG(puntos) {
+function refsSVG(puntos, abierto) {
   var cx = mx(4.5), cy = my(4.5), x0 = -REF_M + 16, x1 = MAP.W + REF_M - 16, y0 = -REF_M + 14, y1 = MAP.H + REF_M - 16, edge = [], out = '';
-  out += '<rect class="edge" x="' + (MAP.ox - 4) + '" y="' + (MAP.oy - 4) + '" width="' + (MAP.W - MAP.ox + 8) + '" height="' + (MAP.H - MAP.oy + 8) + '" rx="6"/>';
+  if (!abierto) out += '<rect class="edge" x="' + (MAP.ox - 4) + '" y="' + (MAP.oy - 4) + '" width="' + (MAP.W - MAP.ox + 8) + '" height="' + (MAP.H - MAP.oy + 8) + '" rx="6"/>';
   REFS.forEach(function (r) {
     if (!isFinite(r.rumbo)) return;
     var a = r.rumbo * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);
@@ -3562,7 +3574,7 @@ function nAv(n, ca) { return ord(n, 'es') + ' Avenida' + (ca < 5 - 0.05 ? ' Nort
 // De un punto en la cuadrícula a palabras: esquina, sobre una calle o sobre una avenida.
 function dondeTexto(av, ca, mAv, mCa) {
   var z = Z();
-  if (av < 0.6 || av > MAP.avs + 0.4 || ca < 0.6 || ca > MAP.cas + 0.4) { var tr = tramoCerca(av, ca, 30); return tr ? { tipo: 'tramo', txt: z.dTramo(tr.nombre) } : { tipo: 'fuera', txt: z.dFuera }; }
+  if (av < 0.6 || av > MAP.avs + 0.4 || ca < 0.6 || ca > MAP.cas + 0.4) { var tr = tramoCerca(av, ca, 30); return tr ? { tipo: 'tramo', txt: z.dTramo(tr.nombre) } : dibujoCerca(av, ca, 30) ? { tipo: 'tramo', txt: z.dDibujada } : { tipo: 'fuera', txt: z.dFuera }; }
   var ra = Math.round(av), rc = Math.round(ca), da = Math.abs(av - ra) * (mAv || 100), dc = Math.abs(ca - rc) * (mCa || 100);
   if (da < 15 && dc < 15) return { tipo: 'esquina', txt: z.dEsquina(nCalle(rc, av), nAv(ra, ca)), calle: rc, avenida: ra };
   if (dc <= da) { var a = Math.floor(av); return { tipo: 'calle', txt: z.dSobre(nCalle(rc, av), ord(a, 'es'), ord(a + 1, 'es') + ' Avenida'), calle: rc }; }
@@ -3641,6 +3653,66 @@ var JUEGO = { pts: [], cuadras: {}, desc: {}, tramos: {}, jugando: false, watch:
 try { var jg0 = JSON.parse(localStorage.getItem(JUEGO_LS) || 'null'); if (jg0 && Array.isArray(jg0.pts)) { JUEGO.pts = jg0.pts; JUEGO.cuadras = jg0.cuadras || {}; JUEGO.desc = jg0.desc || {}; JUEGO.tramos = jg0.tramos || {}; } } catch (e) {}
 try { MV.modo = localStorage.getItem(MODO_LS) === 'juego' ? 'juego' : 'abierto'; } catch (e) { MV.modo = 'abierto'; }
 try { var tz0 = JSON.parse(localStorage.getItem(TRAZO_LS) || '[]'); if (Array.isArray(tz0)) TRAZO = tz0.filter(function (p) { return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]); }).slice(-500); } catch (e) {}
+// ---------- Dibujar calle (5.1): trazás con el dedo cómo es la calle; queda en tu mapa (este teléfono, por perfil).
+// Si sos agente, también va al buzón privado como tramo «dibujo» para revisarlo con «leé la caminata». Nada se publica solo (A65).
+var DIBUJO_LS = pk('naihual.dibujo'), DIBUJO = [], DIB = null, NIEBLA_M = 160;
+try { var db0 = JSON.parse(localStorage.getItem(DIBUJO_LS) || '[]'); if (Array.isArray(db0)) DIBUJO = db0.filter(function (c) { return c && c.id && Array.isArray(c.pts) && c.pts.length >= 2 && c.pts.every(function (p) { return Array.isArray(p) && isFinite(p[0]) && isFinite(p[1]); }); }).slice(-200); } catch (e) {}
+function dibujoGuardar() { try { localStorage.setItem(DIBUJO_LS, JSON.stringify(DIBUJO)); } catch (e) {} MV.cache = MV.cache || {}; }
+function dibujoPts(pts) { return pts.map(function (q) { return mx(q[0]).toFixed(1) + ',' + my(q[1]).toFixed(1); }).join(' '); }
+function dibujoSVG() { return DIBUJO.map(function (c) { return '<polyline class="mv-dibujo" data-dibujo="' + esc(c.id) + '" points="' + dibujoPts(c.pts) + '"/><polyline class="mv-dibujo-eje" points="' + dibujoPts(c.pts) + '"/>'; }).join(''); }
+function dibujoCerca(av, ca, m) {
+  var bd = Infinity; DIBUJO.forEach(function (c) { for (var i = 1; i < c.pts.length; i++) bd = Math.min(bd, distSeg(av, ca, c.pts[i - 1], c.pts[i]) * 100); });
+  return bd <= (m || 30);
+}
+function dibujoLargo(pts) { var L = 0; for (var i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+function svgAGrid(q) { return [+(MAP.avs + 0.5 - (q.x - MAP.ox) / MAP.cw).toFixed(3), +((q.y - MAP.oy) / MAP.ch + 0.5).toFixed(3)]; }
+// Lo que no se ha caminado: una trama suave que se pierde hacia afuera, sin caja (no es calle, es «por caminar»).
+function nieblaFondo() {
+  var c = { x: mx(4.5), y: my(4.5) }, R0 = Math.hypot(MAP.W - MAP.ox, MAP.H - MAP.oy) / 2, r = R0 * 2.2;
+  return '<defs><pattern id="mv-niebla-p" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path class="mv-niebla-l" d="M0 0 V12"/></pattern>' +
+    '<radialGradient id="mv-niebla-g" gradientUnits="userSpaceOnUse" cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="' + r.toFixed(1) + '"><stop offset="' + (R0 * 0.78 / r).toFixed(3) + '" class="mv-niebla-s0"/><stop offset="' + (R0 * 1.12 / r).toFixed(3) + '" class="mv-niebla-s1"/><stop offset="1" class="mv-niebla-s2"/></radialGradient></defs>' +
+    '<rect class="mv-niebla-trama" x="-2000" y="-2000" width="4400" height="4400" fill="url(#mv-niebla-p)"/>';
+}
+function nieblaSVG() {
+  var z = Z(), x0 = MAP.ox - 8, x1 = MAP.W + 8, y0 = MAP.oy - 8, y1 = MAP.H + 8, t = function (x, y, a) { return '<text class="mv-niebla-txt" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + a + '">' + esc(z.niebla) + '</text>'; };
+  return '<rect class="mv-niebla" x="-2000" y="-2000" width="4400" height="4400" fill="url(#mv-niebla-g)"/>' +
+    t(x0 - 6, y0 - 18, 'end') + t(x1 + 6, y0 - 18, 'start') + t(x0 - 6, y1 + 26, 'end') + t(x1 + 6, y1 + 26, 'start');
+}
+function dibujoVivo() {
+  var sv = DIB && DIB.sv; if (!sv) return; var el = sv.querySelector('#mv-dibujo-vivo');
+  if (!el) { el = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); el.setAttribute('id', 'mv-dibujo-vivo'); el.setAttribute('class', 'mv-dibujo vivo'); sv.appendChild(el); }
+  el.setAttribute('points', dibujoPts(DIB.pts));
+}
+function dibujoQuitarVivo() { var el = document.getElementById('mv-dibujo-vivo'); if (el) el.parentNode.removeChild(el); }
+// Puntos de más: se deja uno cada 0.08 cuadras (≈ 8 m) y siempre el último.
+function dibujoSimplifica(pts) { var out = [pts[0]]; for (var i = 1; i < pts.length; i++) { var u = out[out.length - 1]; if (Math.hypot(pts[i][0] - u[0], pts[i][1] - u[1]) >= 0.08 || i === pts.length - 1) out.push(pts[i]); } return out; }
+function dibujoTermina() {
+  var d = DIB; DIB = null; dibujoQuitarVivo(); if (!d) return;
+  var pts = dibujoSimplifica(d.pts);
+  if (pts.length < 2 || dibujoLargo(pts) < 0.25) { toast(false, Z().dbCorta); return; }
+  var c = { id: 'dib-' + Date.now().toString(36), pts: pts, fecha: new Date().toISOString() };
+  DIBUJO.push(c); if (DIBUJO.length > 200) DIBUJO.shift(); dibujoGuardar(); MV.tg = null;
+  var fue = dibujoEnviar(c); tick(); render({ keep: true }); toast(true, fue ? Z().dbEnviada : Z().dbGuardada);
+}
+function dibujoEnviar(c) {
+  if (!BETA_ON) return false;
+  var geo = c.pts.map(function (p) { return gridAGeo(p[0], p[1]); }); if (geo.some(function (g) { return !g; })) return false;
+  colaPoner({ k: nuevaK(), doc: { tipo: 'tramo', caminata: c.id, n: 0, origen: 'dibujo', pts: geo.map(function (g) { return [+g.lat.toFixed(6), +g.lng.toFixed(6), 25]; }), desde: c.fecha, hasta: c.fecha, de: AG.alias || '' } });
+  colaSubir(); return true;
+}
+document.addEventListener('pointerdown', function (e) {
+  if (!MV.dibujando) return; var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || mvCtx(sv) !== 'inicio') return;
+  if (Object.keys(MVPZ.p).length >= 2) { DIB = null; dibujoQuitarVivo(); return; }
+  var q = mvPuntoSVG(sv, e); if (!q) return; DIB = { sv: sv, id: e.pointerId, pts: [svgAGrid(q)] };
+});
+document.addEventListener('pointermove', function (e) {
+  if (!DIB || e.pointerId !== DIB.id) return;
+  if (MVPZ.ini) { DIB = null; dibujoQuitarVivo(); return; }
+  var q = mvPuntoSVG(DIB.sv, e); if (!q) return; var g = svgAGrid(q), u = DIB.pts[DIB.pts.length - 1];
+  if (Math.hypot(g[0] - u[0], g[1] - u[1]) >= 0.03) { DIB.pts.push(g); dibujoVivo(); }
+});
+document.addEventListener('pointerup', function (e) { if (DIB && e.pointerId === DIB.id) dibujoTermina(); });
+document.addEventListener('pointercancel', function (e) { if (DIB && e.pointerId === DIB.id) { DIB = null; dibujoQuitarVivo(); } });
 function trazoGuardar() { try { localStorage.setItem(TRAZO_LS, JSON.stringify(TRAZO)); } catch (e) {} }
 // En el juego se esconden como «?» solo los descubrimientos (cultura y paisajes); comida y hospedaje nunca se esconden (B17).
 var SOMBRA = { cultura: 1, parque: 1 };
@@ -3704,7 +3776,7 @@ function grupoNombre(k) { var g = GRUPO_K[k]; return g ? (g[L()] || g.es) : (CAT
 function gridDe(lat, lng) { var k = (+lat).toFixed(6) + ',' + (+lng).toFixed(6); if (!(k in MV.cache)) MV.cache[k] = geoAGrid(+lat, +lng); return MV.cache[k]; }
 function posLugar(p) { if (p.pos) return { av: p.pos.av, ca: p.pos.ca, aprox: !!p.pos.aprox }; if (p.geo) { var g = gridDe(p.geo.lat, p.geo.lng); if (g) return { av: g.av, ca: g.ca, aprox: true }; } return null; }
 function enCuadricula(av, ca) { return av >= 0.4 && av <= MAP.avs + 0.6 && ca >= 0.4 && ca <= MAP.cas + 0.6; }
-function enMapa(av, ca) { return enCuadricula(av, ca) || !!tramoCerca(av, ca, 40); }
+function enMapa(av, ca) { return enCuadricula(av, ca) || !!tramoCerca(av, ca, 40) || !!dibujoCerca(av, ca, 30); }
 // Las calles aprobadas, en la cuadrícula (se calculan una vez).
 function tramosGrid() {
   if (MV.tg) return MV.tg;
@@ -3722,7 +3794,7 @@ function tramoCerca(av, ca, m) {
 // Límites del dibujo: la cuadrícula con su borde y las calles aprobadas.
 function mvLim() {
   var x0 = -REF_M, y0 = -REF_M, x1 = MAP.W + REF_M, y1 = MAP.H + REF_M;
-  tramosGrid().forEach(function (t) { t.g.forEach(function (q) { var x = mx(q[0]), y = my(q[1]); x0 = Math.min(x0, x - 30); x1 = Math.max(x1, x + 30); y0 = Math.min(y0, y - 30); y1 = Math.max(y1, y + 30); }); });
+  tramosGrid().concat(DIBUJO.map(function (c) { return { g: c.pts }; })).forEach(function (t) { t.g.forEach(function (q) { var x = mx(q[0]), y = my(q[1]); x0 = Math.min(x0, x - 30); x1 = Math.max(x1, x + 30); y0 = Math.min(y0, y - 30); y1 = Math.max(y1, y + 30); }); });
   return { x0: x0, y0: y0, W: x1 - x0, H: y1 - y0 };
 }
 function mvFiltra(cat) { if (MV.cat === 'all') return true; var g = GRUPO_K[MV.cat]; return g ? g.cats.indexOf(cat) >= 0 : MV.cat === cat; }
@@ -3739,6 +3811,7 @@ function mvVista(ctx) {
   var lim = mvLim(), W = lim.W, H = lim.H, x0 = lim.x0, y0 = lim.y0, c = mvCaja(ctx);
   var k = Math.min(c.fw / W, c.fh / H) * MV.zoom, w = c.w / k, h = c.h / k, vw = c.fw / k, vh = c.fh / k;   // px por unidad: con zoom 1 cabe el mapa entero en lo visible
   var o = mvOrigen(), cx = MV.cx === null ? (MV.zoom <= 1 ? x0 + W / 2 : mx(o.av)) : MV.cx, cy = MV.cy === null ? (MV.zoom <= 1 ? y0 + H / 2 : my(o.ca)) : MV.cy;
+  var N = ctx === 'inicio' ? NIEBLA_M : 0; x0 -= N; y0 -= N; W += 2 * N; H += 2 * N;
   cx = vw >= W ? x0 + W / 2 : Math.max(x0 + vw / 2, Math.min(x0 + W - vw / 2, cx));
   cy = vh >= H ? y0 + H / 2 : Math.max(y0 + vh / 2, Math.min(y0 + H - vh / 2, cy));
   return (cx - w / 2).toFixed(1) + ' ' + (cy - h / 2).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1);
@@ -3797,7 +3870,7 @@ function mvYo() {
 }
 // ctx: 'inicio' o 'campo'. En campo se ven las marcas y el recorrido; en el inicio, los lugares y los pines publicados.
 function mvSVG(ctx, sinZoom) {
-  var z = Z(), s = '', i, j;
+  var z = Z(), s = ctx === 'inicio' ? nieblaFondo() : '', i, j;
   for (i = 1; i < MAP.avs; i++) for (j = 1; j < MAP.cas; j++) {
     var x1 = mx(i + 1) + 3, x2 = mx(i) - 3, y1 = my(j) + 3, y2 = my(j + 1) - 3;
     s += '<rect class="' + (i === 4 && j === 4 ? 'park' : 'block b' + ((i * 2 + j * 3) % 5)) + (ctx === 'inicio' && enJuego() && !JUEGO.cuadras[i + '-' + j] ? ' gris' : '') + '" x="' + x1 + '" y="' + y1 + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" rx="3"/>';
@@ -3806,7 +3879,8 @@ function mvSVG(ctx, sinZoom) {
   for (j = 1; j <= MAP.cas; j++) s += '<text class="lbl" x="3" y="' + (my(j) + 3) + '">' + ord(j, L()) + (L() === 'en' ? ' St' : ' C') + '</text>';
   s += '<text class="lbl park-lbl" x="' + ((mx(4) + mx(5)) / 2) + '" y="' + ((my(4) + my(5)) / 2 + 3) + '" text-anchor="middle">Parque</text>';
   tramosGrid().forEach(function (t) { s += '<polyline class="mv-tramo' + (ctx === 'inicio' && enJuego() && !JUEGO.tramos[t.id] ? ' gris' : '') + '" data-tramo="' + esc(t.id) + '" points="' + t.g.map(function (q) { return mx(q[0]).toFixed(1) + ',' + my(q[1]).toFixed(1); }).join(' ') + '"/>'; });
-  s += refsSVG(true);
+  if (ctx === 'inicio') s += dibujoSVG() + nieblaSVG();
+  s += refsSVG(true, ctx === 'inicio');
   if (ctx === 'campo') {
     var lineas = campoTodos().filter(function (x) { return x.doc.tipo === 'tramo' && Array.isArray(x.doc.pts); }).map(function (x) { return x.doc.pts; });
     if (CAMPO.caminata) lineas.push(CAMPO.caminata.pts);
@@ -3865,6 +3939,7 @@ function mvPuntoSVG(sv, e) {
 }
 function mvTocar(e) {
   var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv) return false;
+  if (MV.dibujando) return true;
   var g = e.target.closest('[data-mv]');
   if (MV.poniendo) {
     var q = mvPuntoSVG(sv, e); if (!q) return true;
@@ -3992,7 +4067,7 @@ function perfilRenombrar(nombre) {
 }
 // Arrastrar para moverse cuando el mapa está acercado.
 var MVDRAG = null;
-document.addEventListener('pointerdown', function (e) { var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || (MV.zoom <= 1 && mvCtx(sv) !== 'inicio') || MV.poniendo) return; var vb = sv.viewBox.baseVal, ctx = mvCtx(sv), cc = mvCentroDe(ctx, vb); MVDRAG = { sv: sv, ctx: ctx, x: e.clientX, y: e.clientY, cx: cc.x, cy: cc.y, k: vb.width / (sv.clientWidth || sv.getBoundingClientRect().width), movio: false }; });
+document.addEventListener('pointerdown', function (e) { var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || (MV.zoom <= 1 && mvCtx(sv) !== 'inicio') || MV.poniendo || MV.dibujando) return; var vb = sv.viewBox.baseVal, ctx = mvCtx(sv), cc = mvCentroDe(ctx, vb); MVDRAG = { sv: sv, ctx: ctx, x: e.clientX, y: e.clientY, cx: cc.x, cy: cc.y, k: vb.width / (sv.clientWidth || sv.getBoundingClientRect().width), movio: false }; });
 document.addEventListener('pointermove', function (e) { if (!MVDRAG || !MVDRAG.sv) return; var dx = e.clientX - MVDRAG.x, dy = e.clientY - MVDRAG.y; if (Math.abs(dx) + Math.abs(dy) > 4) MVDRAG.movio = true; if (!MVDRAG.movio) return; if (MVDRAG.ctx === 'inicio') { var dd = mvDesgira(dx, dy); dx = dd.x; dy = dd.y; } MV.cx = MVDRAG.cx - dx * MVDRAG.k; MV.cy = MVDRAG.cy - dy * MVDRAG.k; MVDRAG.sv.setAttribute('viewBox', mvVista(MVDRAG.ctx)); if (MV.marcando) marcaActualiza(); });
 document.addEventListener('pointerup', function () { MVDRAG = MVDRAG && MVDRAG.movio ? { sinClic: Date.now() } : null; });
 
@@ -4021,12 +4096,14 @@ function inicioHTML() {
     '<div class="hoja-mas">' + cercaHTML() +
       '<div class="hoja-bloque"><p class="cerca-grupo">' + esc(z.hjConocidos) + '</p><div class="chips" data-donde-refs>' + refsDisponibles().map(function (id) { return '<button type="button" class="chip" data-donde-ref="' + id + '">' + esc(P[id].name) + '</button>'; }).join('') + '</div></div>' +
       '<div class="hoja-bloque abajo-fila"><div class="modo-seg" role="group" aria-label="' + esc(z.modoLabel) + '"><button type="button" data-modo="abierto" aria-pressed="' + !enJuego() + '">' + esc(z.modoAbierto) + '</button><button type="button" data-modo="juego" aria-pressed="' + enJuego() + '">' + esc(z.modoJuego) + '</button></div>' +
-        (TRAZO.length ? '<button type="button" class="btn sm ghost" data-trazo-borrar>' + esc(z.hjBorrarCamino) + '</button>' : '') + '</div>' +
+        (TRAZO.length ? '<button type="button" class="btn sm ghost" data-trazo-borrar>' + esc(z.hjBorrarCamino) + '</button>' : '') + (DIBUJO.length ? '<button type="button" class="btn sm ghost" data-dibujo-borrar>' + esc(z.dbBorrar(DIBUJO.length)) + '</button>' : '') + '</div>' +
       juegoHTML() + '<div class="hoja-bloque">' + agHTML() + '</div>' +
     '</div></div>';
   // La hoja va primero en el código (con el teclado se llega antes a sus botones); en pantalla queda abajo.
-  return '<section class="mapa-app" aria-label="' + esc(z.mvLabel) + '">' + hoja +
-    '<div class="mapa-zona"><div class="mv-giro" style="transform: rotate(' + (-BR.up).toFixed(2) + 'deg)">' + mvSVG('inicio', true) + '</div>' + zoomHTML() + '</div>' +
+  var lapiz = MV.dibujando ? '<div class="mv-dibujo-bar" data-dibujo-bar role="status"><span>' + esc(z.dbAyuda) + '</span><div class="row">' + (DIBUJO.length ? '<button type="button" class="btn sm" data-dibujo-deshacer>' + esc(z.dbDeshacer) + '</button>' : '') + '<button type="button" class="btn sm primary" data-dibujar aria-pressed="true">' + esc(z.dbListo) + '</button></div></div>'
+    : '<button type="button" class="mv-lapiz" data-dibujar aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>' + esc(z.dbBtn) + '</button>';
+  return '<section class="mapa-app' + (MV.dibujando ? ' dibujando' : '') + '" aria-label="' + esc(z.mvLabel) + '">' + hoja +
+    '<div class="mapa-zona"><div class="mv-giro" style="transform: rotate(' + (-BR.up).toFixed(2) + 'deg)">' + mvSVG('inicio', true) + '</div>' + zoomHTML() + lapiz + '</div>' +
     horizonteHTML() + '</section>' +
     '<div data-mv-card-slot>' + mvCard() + '</div>';
 }
@@ -4457,6 +4534,9 @@ var ACTIONS = [
   ['data-ag-panel', function () { MV.agente = !MV.agente; render({ keep: true }); }],
   ['data-hoja-toggle', function () { MV.lista = !MV.lista; render({ keep: true }); }],
   ['data-trazo-borrar', function () { TRAZO = []; trazoGuardar(); render({ keep: true }); }],
+  ['data-dibujar', function () { MV.dibujando = !MV.dibujando; MV.toque = null; MV.sel = ''; DIB = null; MV.lista = false; tick(); render({ keep: true }); }],
+  ['data-dibujo-deshacer', function () { DIBUJO.pop(); dibujoGuardar(); render({ keep: true }); }],
+  ['data-dibujo-borrar', function () { if (window.confirm(Z().dbBorrarSeguro)) { DIBUJO = []; dibujoGuardar(); render({ keep: true }); } }],
   ['data-br-fijar', function () { brFijar(); }],
   ['data-br-bloquear', function () { brBloquear(); }],
   ['data-perfil-abrir', function () { openDialog(perfilesHTML()); }],
