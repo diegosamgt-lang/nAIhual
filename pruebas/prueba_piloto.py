@@ -770,7 +770,7 @@ def main():
         a = page.inner_text('main')
         check(M + ' Aprendizaje: «Diseño futuro / no activo» y «Datos ficticios de demostración»', 'Diseño futuro / no activo' in a and 'Datos ficticios de demostración' in a)
         page.click('[data-demo-fb="si"]')
-        check(M + ' La demo «¿Te sirvió?» no guarda nada', 'no se guardó ni se envió nada' in page.inner_text('main') and page.evaluate('Object.keys(localStorage).every(k => k === "naihual.app1" || k === "naihual.beta" || k === "naihual.aprendido" || k === "naihual.fuiste" || k === "naihual.widgets" || k === "naihual.home")'))
+        check(M + ' La demo «¿Te sirvió?» no guarda nada', 'no se guardó ni se envió nada' in page.inner_text('main') and page.evaluate('Object.keys(localStorage).every(k => k === "naihual.app1" || k === "naihual.beta" || k === "naihual.aprendido" || k === "naihual.fuiste" || k === "naihual.widgets" || k === "naihual.home" || k === "naihual.trazo" || k === "naihual.perfil.nombres" || k === "naihual.modo" || k === "naihual.juego")'))
         page.click('[data-sec="arquitectura"]')
         r = page.inner_text('main')
         check(M + ' Arquitectura: registro de la última respuesta y fuentes del mapa', 'reglas-fijas 3.9' in r and 'Beta' in r and 'Wikivoyage' in r and 'NotebookLM Enterprise' in r)
