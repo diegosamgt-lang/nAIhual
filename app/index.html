@@ -921,10 +921,10 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 var VERSION = 'nAIhual 5.0 · 30-nov-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
-var PERFIL = 'p0';
-try { var pf0 = localStorage.getItem('naihual.perfil'); if (USUARIOS.some(function (p) { return p.id === pf0; })) PERFIL = pf0; var pn0 = JSON.parse(localStorage.getItem('naihual.perfil.nombres') || '{}'); USUARIOS.forEach(function (p) { if (pn0 && typeof pn0[p.id] === 'string' && pn0[p.id].trim()) p.nombre = pn0[p.id].trim().slice(0, 24); }); } catch (e) {}
-function pk(k) { return PERFIL === 'p0' ? k : k + '@' + PERFIL; }
-function perfilActual() { return USUARIOS.filter(function (p) { return p.id === PERFIL; })[0] || USUARIOS[0]; }
+var USUARIO = 'p0';
+try { var pf0 = localStorage.getItem('naihual.perfil'); if (USUARIOS.some(function (p) { return p.id === pf0; })) USUARIO = pf0; var pn0 = JSON.parse(localStorage.getItem('naihual.perfil.nombres') || '{}'); USUARIOS.forEach(function (p) { if (pn0 && typeof pn0[p.id] === 'string' && pn0[p.id].trim()) p.nombre = pn0[p.id].trim().slice(0, 24); }); } catch (e) {}
+function pk(k) { return USUARIO === 'p0' ? k : k + '@' + USUARIO; }
+function perfilActual() { return USUARIOS.filter(function (p) { return p.id === USUARIO; })[0] || USUARIOS[0]; }
 var INSTR_VERSION = 'reglas-fijas 3.9';
 var PILOT_MAX = 3;
 var CFG = window.NAIHUAL_CONFIG || {};
@@ -3980,14 +3980,14 @@ function horizonteHTML() {
 function perfilesHTML() {
   var z = Z(), pa = perfilActual();
   return '<div class="perfiles" data-perfiles><h2>' + esc(z.pfTit) + '</h2><p class="note">' + esc(z.pfNota) + '</p><div class="perfiles-lista">' +
-    USUARIOS.map(function (p) { return '<button type="button" class="perfil-fila" data-perfil-usar="' + p.id + '" aria-pressed="' + (p.id === PERFIL) + '"><span class="perfil-bola">' + esc(p.nombre.charAt(0).toUpperCase()) + '</span><b>' + esc(p.nombre) + '</b></button>'; }).join('') + '</div>' +
+    USUARIOS.map(function (p) { return '<button type="button" class="perfil-fila" data-perfil-usar="' + p.id + '" aria-pressed="' + (p.id === USUARIO) + '"><span class="perfil-bola">' + esc(p.nombre.charAt(0).toUpperCase()) + '</span><b>' + esc(p.nombre) + '</b></button>'; }).join('') + '</div>' +
     '<form class="bform" data-bform="perfil"><label>' + esc(z.pfRenombrar) + '<input name="nombre" maxlength="24" value="' + esc(pa.nombre) + '"></label><div class="row"><button type="submit" class="btn primary">' + esc(z.pfGuardar) + '</button><button type="button" class="btn ghost" data-dlg-cerrar>' + esc(T().close) + '</button></div></form></div>';
 }
-function perfilUsar(id) { if (id === PERFIL) { closeDialog(); return; } try { localStorage.setItem('naihual.perfil', id); } catch (e) {} location.reload(); }
+function perfilUsar(id) { if (id === USUARIO) { closeDialog(); return; } try { localStorage.setItem('naihual.perfil', id); } catch (e) {} location.reload(); }
 function perfilRenombrar(nombre) {
   nombre = String(nombre || '').trim().slice(0, 24); if (!nombre) return;
   var m = {}; try { m = JSON.parse(localStorage.getItem('naihual.perfil.nombres') || '{}') || {}; } catch (e) {}
-  m[PERFIL] = nombre; try { localStorage.setItem('naihual.perfil.nombres', JSON.stringify(m)); } catch (e) {}
+  m[USUARIO] = nombre; try { localStorage.setItem('naihual.perfil.nombres', JSON.stringify(m)); } catch (e) {}
   perfilActual().nombre = nombre; closeDialog(); render({ keep: true });
 }
 // Arrastrar para moverse cuando el mapa está acercado.
