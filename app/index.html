@@ -3457,8 +3457,6 @@ function mvSVG(ctx) {
   for (j = 1; j <= MAP.cas; j++) s += '<text class="lbl" x="3" y="' + (my(j) + 3) + '">' + ord(j, L()) + (L() === 'en' ? ' St' : ' C') + '</text>';
   s += '<text class="lbl park-lbl" x="' + ((mx(4) + mx(5)) / 2) + '" y="' + ((my(4) + my(5)) / 2 + 3) + '" text-anchor="middle">Parque</text>';
   s += refsSVG(true);
-  // Esquinas ya medidas: un punto chiquito (se toca para ver su foto).
-  esquinasTodas().forEach(function (e) { if (enMapa(e.avenida, e.calle)) s += '<g class="mv-esq" data-mv="e:' + e.calle + '-' + e.avenida + '" role="button" tabindex="0" aria-label="' + esc(z.dEsquina(nCalle(e.calle, e.avenida), nAv(e.avenida, e.calle))) + '"><circle class="toque" cx="' + mx(e.avenida) + '" cy="' + my(e.calle) + '" r="11"/><circle cx="' + mx(e.avenida) + '" cy="' + my(e.calle) + '" r="4"/></g>'; });
   if (ctx === 'campo') {
     var lineas = campoTodos().filter(function (x) { return x.doc.tipo === 'tramo' && Array.isArray(x.doc.pts); }).map(function (x) { return x.doc.pts; });
     if (CAMPO.caminata) lineas.push(CAMPO.caminata.pts);
@@ -3476,6 +3474,8 @@ function mvSVG(ctx) {
     pinesList().forEach(function (it) { if (!(it.estado === 'publicado' || BETA_ON) || !mvFiltra(it.categoria)) return; var g = gridDe(it.lat, it.lng); if (!g || !enMapa(g.av, g.ca)) return;
       s += mvIcono('pin:' + it._id, mx(g.av), my(g.ca), CAT_COLOR[it.categoria] || '#444', CAT_GLYPH[it.categoria], it.nombre, 'mv-pin ' + (it.estado === 'publicado' ? 'pub' : 'borrador')); });
   }
+  // Esquinas ya medidas: un punto chiquito encima de todo (se toca para ver su foto); su área de toque es chica para no tapar los lugares de al lado.
+  esquinasTodas().forEach(function (e) { if (enMapa(e.avenida, e.calle)) s += '<g class="mv-esq" data-mv="e:' + e.calle + '-' + e.avenida + '" role="button" tabindex="0" aria-label="' + esc(z.dEsquina(nCalle(e.calle, e.avenida), nAv(e.avenida, e.calle))) + '"><circle class="toque" cx="' + mx(e.avenida) + '" cy="' + my(e.calle) + '" r="8"/><circle cx="' + mx(e.avenida) + '" cy="' + my(e.calle) + '" r="4"/></g>'; });
   s += mvYo();
   return '<div class="mv map' + (MV.poniendo ? ' poniendo' : '') + '" data-mv-wrap="' + ctx + '"><svg viewBox="' + mvVista(ctx) + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(z.mvLabel) + '" data-mv-svg>' + s + '</svg>' +
     '<div class="mv-zoom"><button type="button" data-mv-zoom="1" aria-label="' + esc(z.mvAcercar) + '">+</button><button type="button" data-mv-zoom="-1" aria-label="' + esc(z.mvAlejar) + '">−</button></div></div>';
