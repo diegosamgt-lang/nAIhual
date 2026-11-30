@@ -1184,7 +1184,7 @@ def main():
         ent = kv().get('col:entrada', [])
         check(R + ' Con permiso: las señales van a «Por revisar», sin la pregunta tal cual ni nombres', len([x for x in ent if x.get('tipo') == 'senal']) == 2 and '¿Hay museos de arte?' not in json.dumps(ent, ensure_ascii=False) and pv.locator('[data-permiso]').count() == 0, ent)
         # --- El agente revisa ---
-        pa.goto(url); pa.reload(); pa.wait_for_selector('[data-beta-card]'); pa.wait_for_timeout(600)
+        pa.goto(url); pa.reload(); pa.wait_for_selector('[data-ag-panel]'); taller(pa); pa.wait_for_timeout(600)
         check(R + ' Agente: el taller avisa «3 por revisar»', pa.locator('[data-ent-count]').count() == 1 and '3 por revisar' in pa.locator('[data-ent-count]').inner_text().lower(), pa.locator('[data-beta-card]').inner_text())
         taller(pa); pa.click('[data-beta-card] [data-go="beta"]'); pa.wait_for_selector('[data-entrada]')
         pa.click('[data-ent="propuesta"] [data-ent-ok]'); pa.wait_for_timeout(800)
