@@ -652,7 +652,7 @@ def main():
         page.fill('#q', 'cultura maya')
         page.press('#q', 'Enter')
         page.click('[data-tab="inicio"]')
-        page.click('footer [data-go="taller"]')
+        taller(page); page.click('[data-ag-tools] [data-go="taller"]')
         t = page.inner_text('main')
         check(M + ' Vista interna: aviso y revisión de las %d fichas' % TOTAL, 'no la ve el visitante' in t and ('Publicadas hoy: %d de %d' % (PUBLICADOS, TOTAL)) in t and page.locator('[data-review]').count() == TOTAL)
         check(M + ' Revisión: Coffea sin la frase sin fuente', 'Afirmación retirada hasta tener fuente' in t and 'Entre las 100 mejores coffee shops del mundo.' not in page.inner_text('body').replace('«Entre las 100 mejores coffee shops del mundo».', ''))
