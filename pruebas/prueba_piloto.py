@@ -185,8 +185,8 @@ def pedir_cafe(page):
     return page.locator('.msg').last
 
 
-def contrast(page, sel):
-    return page.evaluate('''(sel) => {
+def contrast(page, sel, propiedad='color'):
+    return page.evaluate('''([sel, propiedad]) => {
       const el = document.querySelector(sel); const cs = getComputedStyle(el);
       const rgb = s => s.match(/[\\d.]+/g).slice(0, 3).map(Number);
       const lum = c => { const v = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
@@ -195,9 +195,9 @@ def contrast(page, sel):
         fondo = getComputedStyle(padre).backgroundColor;
         padre = padre.parentElement;
       }
-      const a = lum(rgb(cs.color)), b = lum(rgb(fondo));
+      const a = lum(rgb(cs[propiedad])), b = lum(rgb(fondo));
       return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-    }''', sel)
+    }''', [sel, propiedad])
 
 
 
@@ -1558,6 +1558,12 @@ def main():
             vals['aviso'] = contrast(p2, '#m-warn')
             vals['chip café'] = contrast(p2, '#chips .chip.pilot')
             check('Contraste ≥ 4.5 en botones y etiquetas (%s)' % scheme, all(v >= 4.5 for v in vals.values()), {k: round(v, 2) for k, v in vals.items()})
+            c2.close()
+
+        for scheme in ['light', 'dark']:
+            c2, p2, e2 = new_page(browser, url, scheme=scheme)
+            valor = contrast(p2, '[data-mv-wrap="inicio"] .geo-nombre', 'fill')
+            check('5.4 Contraste ≥ 4.5 en los nombres del mapa (%s)' % scheme, valor >= 4.5, round(valor, 2))
             c2.close()
 
         # =============== H. Recorridos de turista (toques desde Inicio) y enlaces ===============

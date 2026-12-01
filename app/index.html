@@ -424,7 +424,7 @@ body.has-fui main.chat { padding-bottom: 360px; }
 .map .ref text, .map .ruin text { font-family: var(--f-body); font-size: 8.5px; font-weight: 700; fill: var(--basalto); paint-order: stroke; stroke: var(--piedra); stroke-width: 3px; stroke-linejoin: round; }
 .map .ruin rect { fill: var(--techo); }
 .map .ruin path { fill: none; stroke: var(--papel); stroke-width: 1.3; }
-.map .ruin .toque { fill: transparent; } .map .ruin .punto { fill: var(--techo); stroke: #fff; stroke-width: 1.2; } .map .ruin.open .punto { stroke: var(--ink); stroke-width: 2; }
+.map .ruin .toque { fill: transparent; } .map .ruin .punto { fill: var(--techo); stroke: #fff; stroke-width: 1.2; } .map .ruin.open .punto { stroke: var(--basalto); stroke-width: 2; }
 .map .edge { fill: none; stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 4; }
 .map .note { position: absolute; left: 8px; bottom: 8px; font-family: var(--f-data); font-size: 9.5px; letter-spacing: .05em; text-transform: uppercase; padding: 3px 7px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--papel) 88%, transparent); color: var(--ink-3); }
 @media (prefers-reduced-motion: no-preference) { .map .route.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw var(--dur-route) var(--ease) forwards .15s; } }
@@ -649,7 +649,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .donde { display: flex; flex-direction: column; gap: 8px; }
 .donde-btn { min-height: 60px; font-size: 19px; justify-content: center; }
 .donde .quick { display: flex; gap: 8px; flex-wrap: wrap; }
-.donde-txt { margin: 0; font-weight: 700; font-size: 16px; color: var(--ink); }
+.donde-txt { margin: 0; font-weight: 700; font-size: 16px; color: var(--basalto); }
 .donde-txt.aprox { color: var(--ink-2); }
 .donde-acc { font: 600 12px var(--f-data, monospace); color: var(--ink-3); }
 .donde-refs { display: flex; flex-direction: column; gap: 6px; }
@@ -661,15 +661,15 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .mv.poniendo { outline: 3px solid var(--anil); outline-offset: -3px; } .mv.poniendo svg { cursor: crosshair; }
 .mvi { cursor: pointer; } .mvi .toque { fill: transparent; } .mvi .punto { stroke: #fff; stroke-width: 1.2; } .mvi .aro { fill: none; stroke-width: 2; opacity: 0; }
 .mvi .punto, .mvi .aro { transform-box: fill-box; transform-origin: center; }
-.mvi.sel .punto { transform: scale(1.5); stroke: var(--ink); stroke-width: 1; } .mvi.sel .aro { opacity: 1; } .mvi:focus-visible .aro { opacity: 1; stroke: var(--anil) !important; }
+.mvi.sel .punto { transform: scale(1.5); stroke: var(--basalto); stroke-width: 1; } .mvi.sel .aro { opacity: 1; } .mvi:focus-visible .aro { opacity: 1; stroke: var(--anil) !important; }
 @media (prefers-reduced-motion: no-preference) { .mvi .punto, .mvi .aro { transition: transform var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease); } .mvi.sel .aro { animation: aro 1.6s var(--ease) infinite; } @keyframes aro { 0% { transform: scale(.75); opacity: .95; } 100% { transform: scale(1.6); opacity: 0; } } }
-.mv-pin.borrador .punto { opacity: .55; stroke-dasharray: 2 1.5; } .mv-pin.pub .punto { stroke: var(--ink); }
-.mv-esq circle { fill: var(--ink); opacity: .55; cursor: pointer; }
+.mv-pin.borrador .punto { opacity: .55; stroke-dasharray: 2 1.5; } .mv-pin.pub .punto { stroke: var(--basalto); }
+.mv-esq circle { fill: var(--basalto); opacity: .55; cursor: pointer; }
 .mv-track { fill: none; stroke: #f2c200; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 .mv-yo { pointer-events: none; } .mv-yo .punto { fill: var(--anil); stroke: #fff; stroke-width: 3; } .mv-yo .halo { fill: var(--anil); opacity: .16; }
 .mv-esq .toque { fill: transparent; opacity: 1; }
 .mv-zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.mv-zoom button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--papel); color: var(--ink); font: 700 22px/1 var(--f-body); cursor: pointer; }
+.mv-zoom button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--papel); color: var(--basalto); font: 700 22px/1 var(--f-body); cursor: pointer; }
 .mv-card { position: fixed; z-index: 40; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); max-width: 560px; margin: 0 auto; max-height: 52vh; overflow-y: auto; background: var(--papel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: 14px 44px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
 .mv-card h3 { margin: 0; font-size: 19px; } .mv-card p { margin: 0; } .mv-card .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .mv-card .mpop { min-width: 0; } .mv-card .heart { position: static; inset: auto; margin-left: auto; } .mv-foto { width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--r-md); }
@@ -846,7 +846,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mv-dibujo-eje { fill: none; stroke: var(--anil); stroke-width: 1.6; stroke-dasharray: 5 5; stroke-linecap: round; opacity: .7; pointer-events: none; }
 .mv-dibujo.vivo { stroke: var(--anil); stroke-width: 7; opacity: .75; }
 .geo-fuente { font-size: 13px; }
-.geo-nombre { fill: var(--ink); font: 700 22px var(--f-body); stroke: var(--mz-calle); stroke-width: 7; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.geo-nombre { fill: var(--basalto); font: 700 22px var(--f-body); stroke: var(--mz-calle); stroke-width: 7; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
 [data-mv="p:tanque"] .geo-nombre { text-anchor: end; transform: translate(-16px, -20px); }
 [data-mv="p:santaclara"] .geo-nombre { text-anchor: start; transform: translate(15px, -15px); }
 .mvi .q { fill: #fff; font: 800 20px var(--f-display); pointer-events: none; }
@@ -861,7 +861,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 :root[data-theme="dark"] .map .mv-juego { stroke: #ffba49; }
 .mapa-zona .mv.map { background: transparent; }
 .mapa-zona { background: var(--mz-calle); }
-.mapa-escala { position: absolute; left: 10px; bottom: 66px; border-bottom: 2px solid var(--ink-3); color: var(--ink); font: 600 11px var(--f-data); text-align: left; pointer-events: none; }
+.mapa-escala { position: absolute; left: 10px; bottom: 66px; border-bottom: 2px solid var(--ink-3); color: var(--basalto); font: 600 11px var(--f-data); text-align: left; pointer-events: none; }
 .mapa-app:has([data-juego-vivo]) .mapa-escala, .mapa-app:has(.hoja-tit:not([hidden])) .mapa-escala { bottom: 117px; }
 @media (max-width: 380px) { .mapa-app:has(.mapa-cobertura) .mapa-escala { bottom: 104px; } }
 .mapa-cobertura { position: absolute; left: 50%; bottom: 67px; transform: translateX(-50%); padding: 5px 10px; border-radius: 20px; background: var(--papel); color: var(--ink-2); font-size: 12px; white-space: nowrap; pointer-events: none; }
@@ -957,7 +957,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.3 · 30-nov-2026';
+var VERSION = 'nAIhual 5.4 · 30-nov-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -1452,7 +1452,7 @@ var Z3 = {
     mkTit: 'Mové el mapa hasta que el pin quede donde estás', mkAqui: 'Estoy aquí', mkCancelar: 'Cancelar', mkFuera: 'El pin está fuera del mapa', mkAyuda: 'Las calles van de oriente a poniente; las avenidas, de norte a sur.',
     cmAviso: 'Para grabar tu ruta, dejá la pantalla encendida y la app abierta: el iPhone no graba con la pantalla bloqueada. Gasta batería, así que llevá cargador. Abrí la app en Safari o desde el ícono de tu pantalla de inicio.',
     agSolo: 'Agente', agHerr: 'Herramientas de agente', agCuenta: 'Mi cuenta de agente',
-    mapaTocaste: 'Punto marcado', mapaPuntoSinCalle: 'En este punto todavía falta verificar la calle.', mapaGpsImpreciso: 'Tu ubicación es aproximada', mapaSinCalles: 'Antigua · calles por caminar', mapaCercaCentro: 'Cerca del centro', mapaSinLugares: 'Todavía faltan lugares con ubicación comprobada aquí.', mapaDistancia: function (m) { return 'a ' + m + ' m en línea recta'; },
+    mapaTocaste: 'Punto marcado', mapaPuntoSinCalle: 'En este punto todavía falta verificar la calle.', mapaGpsImpreciso: 'Tu ubicación es aproximada', mapaSinCalles: 'Referencias · calles pendientes', mapaCercaCentro: 'Cerca del centro', mapaSinLugares: 'Todavía faltan lugares con ubicación comprobada aquí.', mapaDistancia: function (m) { return 'a ' + m + ' m en línea recta'; },
     mapaCaminar: 'Caminar', mapaTerminar: 'Terminar', mapaPrimerPunto: 'Buscando el primer punto. Dejá la app abierta.', mapaGpsEspera: 'GPS débil · esperando señal', mapaCaminando: function (m) { return 'Caminando · ' + m + ' m'; }, mapaDescubiertos: function (n) { return 'Lugares descubiertos · ' + n; }, mapaSinPuntos: 'Todavía no se grabó un punto con GPS.',
     mapaUltima: 'Última caminata', mapaResumen: function (m) { return 'Recorrido personal · ' + m + ' m guardados en tu teléfono.'; }, mapaRevisionAyuda: 'Podés dejar el trazo en el buzón privado para revisar y decidir qué calle sumar.', mapaEnviarRevision: 'Guardar para revisión', mapaRevisionGuardada: 'Caminata en cola para revisar en privado', mapaDibujoPrivado: 'Dibujo guardado para revisar en privado',
     mvLabel: 'Mapa de Antigua', mvAcercar: 'Acercar', mvAlejar: 'Alejar', descTitulo: 'Descubrir', descBody: 'Lo que la gente recomienda, con foto, y las playlists para caminar.', conoceTit: 'Conocé Antigua', cmCalle: 'Calle', cmAvenida: 'Avenida',
@@ -1510,7 +1510,7 @@ var Z3 = {
     mkTit: 'Move the map until the pin is where you are', mkAqui: 'I’m here', mkCancelar: 'Cancel', mkFuera: 'The pin is outside the map', mkAyuda: 'Calles run east–west; avenidas run north–south.',
     cmAviso: 'To record your route, keep the screen on and the app open: iPhone does not record with the screen locked. It uses battery, so bring a charger. Open the app in Safari or from its home-screen icon.',
     agSolo: 'Agent', agHerr: 'Agent tools', agCuenta: 'My agent account',
-    mapaTocaste: 'Marked point', mapaPuntoSinCalle: 'The street at this point still needs checking.', mapaGpsImpreciso: 'Your location is approximate', mapaSinCalles: 'Antigua · streets to walk', mapaCercaCentro: 'Near the center', mapaSinLugares: 'We still need checked locations around here.', mapaDistancia: function (m) { return m + ' m away in a straight line'; },
+    mapaTocaste: 'Marked point', mapaPuntoSinCalle: 'The street at this point still needs checking.', mapaGpsImpreciso: 'Your location is approximate', mapaSinCalles: 'Landmarks · streets pending', mapaCercaCentro: 'Near the center', mapaSinLugares: 'We still need checked locations around here.', mapaDistancia: function (m) { return m + ' m away in a straight line'; },
     mapaCaminar: 'Walk', mapaTerminar: 'Finish', mapaPrimerPunto: 'Waiting for the first point. Keep the app open.', mapaGpsEspera: 'Weak GPS · waiting for signal', mapaCaminando: function (m) { return 'Walking · ' + m + ' m'; }, mapaDescubiertos: function (n) { return 'Places discovered · ' + n; }, mapaSinPuntos: 'No GPS point was recorded yet.',
     mapaUltima: 'Last walk', mapaResumen: function (m) { return 'Personal walk · ' + m + ' m saved on your phone.'; }, mapaRevisionAyuda: 'You can save the trace to the private inbox for review and decide which street to add.', mapaEnviarRevision: 'Save for review', mapaRevisionGuardada: 'Walk queued for private review', mapaDibujoPrivado: 'Drawing saved for private review',
     mvLabel: 'Map of Antigua', mvAcercar: 'Zoom in', mvAlejar: 'Zoom out', descTitulo: 'Discover', descBody: 'What people recommend, with photos, and playlists to walk.', conoceTit: 'Get to know Antigua', cmCalle: 'Calle', cmAvenida: 'Avenida',
