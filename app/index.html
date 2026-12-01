@@ -846,14 +846,16 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mv-dibujo-eje { fill: none; stroke: var(--anil); stroke-width: 1.6; stroke-dasharray: 5 5; stroke-linecap: round; opacity: .7; pointer-events: none; }
 .mv-dibujo.vivo { stroke: var(--anil); stroke-width: 7; opacity: .75; }
 .geo-fuente { font-size: 13px; }
-.geo-nombre { fill: var(--basalto); font: 700 22px var(--f-body); stroke: var(--mz-calle); stroke-width: 7; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.geo-nombre { fill: var(--basalto); font: 700 var(--mv-nombre-tam, 22px) var(--f-body); stroke: var(--mz-calle); stroke-width: 7; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+[data-mv="p:catedral"] .geo-nombre { transform: translateY(-54px); }
 [data-mv="p:tanque"] .geo-nombre { text-anchor: end; transform: translate(-16px, -20px); }
 [data-mv="p:santaclara"] .geo-nombre { text-anchor: start; transform: translate(15px, -15px); }
 .mvi .q { fill: #fff; font: 800 20px var(--f-display); pointer-events: none; }
 .mv .mvi .punto { stroke-width: 2.5; }
 .mv .mv-yo .punto { stroke-width: 4; }
 .mv .mv-esq .punto { opacity: .75; }
-.map .mv-tramo { fill: none; stroke: var(--line-2); stroke-width: 7; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.map .mv-calles-referencia { fill: none; stroke: var(--ink-3); stroke-width: 2.2; opacity: .65; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.map .mv-tramo { fill: none; stroke: var(--gc-paisaje); stroke-width: 7; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .map .mv-tramo.gris { opacity: .38; }
 .map .mv-dibujo { stroke: var(--anil); stroke-width: 3; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
 .map .mv-dibujo.anterior { opacity: .55; }
@@ -863,8 +865,12 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mapa-zona { background: var(--mz-calle); }
 .mapa-escala { position: absolute; left: 10px; bottom: 66px; border-bottom: 2px solid var(--ink-3); color: var(--basalto); font: 600 11px var(--f-data); text-align: left; pointer-events: none; }
 .mapa-app:has([data-juego-vivo]) .mapa-escala, .mapa-app:has(.hoja-tit:not([hidden])) .mapa-escala { bottom: 117px; }
-@media (max-width: 380px) { .mapa-app:has(.mapa-cobertura) .mapa-escala { bottom: 104px; } }
+@media (max-width: 380px) { .mapa-app:has(.mapa-cobertura) .mapa-escala { bottom: 105px; } .mapa-app:has([data-juego-vivo], .hoja-tit:not([hidden])) .mapa-escala { bottom: 157px; } }
 .mapa-cobertura { position: absolute; left: 50%; bottom: 67px; transform: translateX(-50%); padding: 5px 10px; border-radius: 20px; background: var(--papel); color: var(--ink-2); font-size: 12px; white-space: nowrap; pointer-events: none; }
+.mapa-fuente { min-height: 44px; display: inline-flex; align-items: center; font-size: 11px; color: var(--ink-2); text-underline-offset: 2px; }
+.mapa-cobertura.mapa-fuente { bottom: 53px; pointer-events: auto; background: transparent; }
+.mapa-fuente span { padding: 4px 8px; border-radius: 12px; background: var(--papel); }
+.mapa-app:has([data-juego-vivo], .hoja-tit:not([hidden])) .mapa-cobertura.mapa-fuente { bottom: 104px; }
 .campo-acciones { position: sticky; bottom: calc(var(--tabs-h, 64px) + 8px); z-index: 2; padding: 8px; border-radius: 14px; background: var(--papel); }
 .mv-lapiz { position: absolute; z-index: 2; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--papel); color: var(--basalto); font: 700 13px/1 var(--f-display); box-shadow: 0 4px 14px rgba(0,0,0,.14); cursor: pointer; }
 .mv-lapiz .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
@@ -948,6 +954,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script src="data/lugares.js"></script>
 <script src="data/esquinas.js"></script>
 <script src="data/calles.js"></script>
+<script src="data/calles-referencia.js"></script>
 <script src="data/fuentes.js"></script>
 <script src="data/libretas.js"></script>
 <script src="data/cerebro.js"></script>
@@ -957,7 +964,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.4 · 30-nov-2026';
+var VERSION = 'nAIhual 5.5 · 30-nov-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -1452,7 +1459,7 @@ var Z3 = {
     mkTit: 'Mové el mapa hasta que el pin quede donde estás', mkAqui: 'Estoy aquí', mkCancelar: 'Cancelar', mkFuera: 'El pin está fuera del mapa', mkAyuda: 'Las calles van de oriente a poniente; las avenidas, de norte a sur.',
     cmAviso: 'Para grabar tu ruta, dejá la pantalla encendida y la app abierta: el iPhone no graba con la pantalla bloqueada. Gasta batería, así que llevá cargador. Abrí la app en Safari o desde el ícono de tu pantalla de inicio.',
     agSolo: 'Agente', agHerr: 'Herramientas de agente', agCuenta: 'Mi cuenta de agente',
-    mapaTocaste: 'Punto marcado', mapaPuntoSinCalle: 'En este punto todavía falta verificar la calle.', mapaGpsImpreciso: 'Tu ubicación es aproximada', mapaSinCalles: 'Referencias · calles pendientes', mapaCercaCentro: 'Cerca del centro', mapaSinLugares: 'Todavía faltan lugares con ubicación comprobada aquí.', mapaDistancia: function (m) { return 'a ' + m + ' m en línea recta'; },
+    mapaTocaste: 'Punto marcado', mapaPuntoSinCalle: 'En este punto todavía falta verificar la calle.', mapaGpsImpreciso: 'Tu ubicación es aproximada', mapaSinCalles: 'Referencias · calles pendientes', mapaFuenteCalles: 'Calles por verificar · Microsoft (ODbL)', mapaCercaCentro: 'Cerca del centro', mapaSinLugares: 'Todavía faltan lugares con ubicación comprobada aquí.', mapaDistancia: function (m) { return 'a ' + m + ' m en línea recta'; },
     mapaCaminar: 'Caminar', mapaTerminar: 'Terminar', mapaPrimerPunto: 'Buscando el primer punto. Dejá la app abierta.', mapaGpsEspera: 'GPS débil · esperando señal', mapaCaminando: function (m) { return 'Caminando · ' + m + ' m'; }, mapaDescubiertos: function (n) { return 'Lugares descubiertos · ' + n; }, mapaSinPuntos: 'Todavía no se grabó un punto con GPS.',
     mapaUltima: 'Última caminata', mapaResumen: function (m) { return 'Recorrido personal · ' + m + ' m guardados en tu teléfono.'; }, mapaRevisionAyuda: 'Podés dejar el trazo en el buzón privado para revisar y decidir qué calle sumar.', mapaEnviarRevision: 'Guardar para revisión', mapaRevisionGuardada: 'Caminata en cola para revisar en privado', mapaDibujoPrivado: 'Dibujo guardado para revisar en privado',
     mvLabel: 'Mapa de Antigua', mvAcercar: 'Acercar', mvAlejar: 'Alejar', descTitulo: 'Descubrir', descBody: 'Lo que la gente recomienda, con foto, y las playlists para caminar.', conoceTit: 'Conocé Antigua', cmCalle: 'Calle', cmAvenida: 'Avenida',
@@ -1510,7 +1517,7 @@ var Z3 = {
     mkTit: 'Move the map until the pin is where you are', mkAqui: 'I’m here', mkCancelar: 'Cancel', mkFuera: 'The pin is outside the map', mkAyuda: 'Calles run east–west; avenidas run north–south.',
     cmAviso: 'To record your route, keep the screen on and the app open: iPhone does not record with the screen locked. It uses battery, so bring a charger. Open the app in Safari or from its home-screen icon.',
     agSolo: 'Agent', agHerr: 'Agent tools', agCuenta: 'My agent account',
-    mapaTocaste: 'Marked point', mapaPuntoSinCalle: 'The street at this point still needs checking.', mapaGpsImpreciso: 'Your location is approximate', mapaSinCalles: 'Landmarks · streets pending', mapaCercaCentro: 'Near the center', mapaSinLugares: 'We still need checked locations around here.', mapaDistancia: function (m) { return m + ' m away in a straight line'; },
+    mapaTocaste: 'Marked point', mapaPuntoSinCalle: 'The street at this point still needs checking.', mapaGpsImpreciso: 'Your location is approximate', mapaSinCalles: 'Landmarks · streets pending', mapaFuenteCalles: 'Unverified streets · Microsoft (ODbL)', mapaCercaCentro: 'Near the center', mapaSinLugares: 'We still need checked locations around here.', mapaDistancia: function (m) { return m + ' m away in a straight line'; },
     mapaCaminar: 'Walk', mapaTerminar: 'Finish', mapaPrimerPunto: 'Waiting for the first point. Keep the app open.', mapaGpsEspera: 'Weak GPS · waiting for signal', mapaCaminando: function (m) { return 'Walking · ' + m + ' m'; }, mapaDescubiertos: function (n) { return 'Places discovered · ' + n; }, mapaSinPuntos: 'No GPS point was recorded yet.',
     mapaUltima: 'Last walk', mapaResumen: function (m) { return 'Personal walk · ' + m + ' m saved on your phone.'; }, mapaRevisionAyuda: 'You can save the trace to the private inbox for review and decide which street to add.', mapaEnviarRevision: 'Save for review', mapaRevisionGuardada: 'Walk queued for private review', mapaDibujoPrivado: 'Drawing saved for private review',
     mvLabel: 'Map of Antigua', mvAcercar: 'Zoom in', mvAlejar: 'Zoom out', descTitulo: 'Discover', descBody: 'What people recommend, with photos, and playlists to walk.', conoceTit: 'Get to know Antigua', cmCalle: 'Calle', cmAvenida: 'Avenida',
@@ -3444,7 +3451,7 @@ function campoHTML() {
     (c && CAMPO.sinLock ? '<p class="note warn-note">' + esc(z.cmSinLock) + '</p>' : '') +
     '<p class="gpschip" data-gps role="status">' + esc(z.cmGpsEspera) + '</p>' +
     (c ? '' : '<p class="note campo-aviso" data-campo-aviso>' + esc(z.cmAviso) + '</p>') +
-    '<div class="campomap-wrap">' + mvSVG('campo') + '<button type="button" class="btn sm campo-centrar" data-campo-centrar>' + icon('pin', 'sm') + esc(z.cmCentrar) + '</button></div><div data-mv-card-slot>' + mvCard() + '</div>' +
+    '<div class="campomap-wrap">' + mvSVG('campo') + '<button type="button" class="btn sm campo-centrar" data-campo-centrar>' + icon('pin', 'sm') + esc(z.cmCentrar) + '</button></div>' + (CALLES_REFERENCIA ? callesFuenteHTML('') : '') + '<div data-mv-card-slot>' + mvCard() + '</div>' +
     '<div class="campo-acciones">' +
       '<button type="button" class="btn primary campo-marcar" data-marca-nueva>' + icon('plus') + esc(z.cmMarcar) + '</button>' +
       (c ? '<button type="button" class="btn" data-caminata-fin>' + esc(z.cmTerminar) + '</button>'
@@ -3594,6 +3601,7 @@ function dondeGPS() {
   var tm = setTimeout(fin, 8000);
 }
 // ===================== EL MAPA VIVO (dibujado) =====================
+var MAPA_ZOOM_MIN = 0.48;
 var MV = { lista: false, toque: null, rot: 0, zoomIni: true, agente: false, gpsW: null, box: null, cat: 'all', zoom: 1, cx: null, cy: null, sel: '', yo: null, buscando: false, msg: '', poniendo: false };
 var CAT_ORDEN = ['cultura', 'parque', 'cafe', 'comida', 'postres', 'noche', 'hospedaje'];
 // Juego (FIJA 30-nov, A65): todo gris y cada quien destapa lo que camina. Se guarda solo en este teléfono.
@@ -3801,6 +3809,17 @@ function tramosMapa() {
   }).filter(function (t) { return t.puntos.length >= 2; });
 }
 var CALLES_MAPA = tramosMapa();
+// La fuente aérea solo dibuja contexto. La ubicación, el juego y las calles aprobadas se basan en sus propios datos.
+var CALLES_REFERENCIA = (Array.isArray(window.NAIHUAL_CALLES_REFERENCIA) ? window.NAIHUAL_CALLES_REFERENCIA : []).map(function (linea) {
+  var puntos = linea.map(function (p) { return puntoMapa(p[0], p[1]); }).filter(Boolean);
+  return puntos.length > 1 ? 'M' + puntos.map(mapaXY).join(' L') : '';
+}).join(' ').trim();
+function callesReferenciaSVG() {
+  return CALLES_REFERENCIA ? '<path class="mv-calles-referencia" aria-hidden="true" d="' + CALLES_REFERENCIA + '"/>' : '';
+}
+function callesFuenteHTML(clase) {
+  return '<a class="mapa-fuente' + (clase ? ' ' + clase : '') + '" href="https://github.com/microsoft/RoadDetections" target="_blank" rel="noopener"><span>' + esc(Z().mapaFuenteCalles) + '</span></a>';
+}
 function callesSVG(juego) {
   return CALLES_MAPA.map(function (t) {
     var oculto = juego && !JUEGO.tramos[t.id];
@@ -3837,6 +3856,7 @@ function escalaPinta(k) {
   var el = document.querySelector('[data-mapa-escala]'); if (!el) return;
   var metros = [25, 50, 100, 200, 500].find(function (m) { return m * k >= 45; }) || 500;
   el.textContent = metros + ' m'; el.style.width = Math.round(k * metros) + 'px';
+  el.parentElement.style.setProperty('--mv-nombre-tam', Math.max(22, 10 / k).toFixed(1) + 'px');
 }
 function mvVista(ctx) {
   var c = ctx === 'inicio' && MV.box || { w: 600, h: 460, fw: 600, fh: 460 };
@@ -3851,7 +3871,7 @@ function mvAjusta() {
   var tbs = document.getElementById('tabs'), tb = document.querySelector('.topbar');
   if (tbs && tbs.offsetHeight) document.documentElement.style.setProperty('--tabs-h', tbs.offsetHeight + 'px');
   if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px');
-  if (MV.zoomIni) { MV.zoomIni = false; if (MV.zoom <= 1 && (window.innerWidth || 400) < 700) MV.zoom = 1.42; }
+  if (MV.zoomIni) { MV.zoomIni = false; if (MV.zoom <= 1 && (window.innerWidth || 400) < 700) MV.zoom = 1.04; }
   var zona = document.querySelector('.mapa-zona'), giro = zona && zona.querySelector('.mv-giro'), sv = giro && giro.querySelector('svg'); if (!sv) return;
   var zw = zona.clientWidth, zh = zona.clientHeight; if (!zw || !zh) return;
   var controles = document.querySelector('.hoja-acc');
@@ -3919,7 +3939,7 @@ function puntoYoPinta(sv, q) {
 var nombresMapa = { parque: 'Parque Central', catedral: 'Catedral', arco: 'Arco', merced: 'La Merced', capuchinas: 'Capuchinas', santaclara: 'Santa Clara', sanfrancisco: 'San Francisco', tanque: 'Tanque La Unión' };
 // Un mismo plano geográfico en Inicio y Campo. Las marcas privadas solo viven en Campo.
 function mvSVG(ctx, sinZoom) {
-  var z = Z(), inicio = ctx === 'inicio', s = callesSVG(inicio && enJuego());
+  var z = Z(), inicio = ctx === 'inicio', s = callesReferenciaSVG() + callesSVG(inicio && enJuego());
   if (inicio) s += dibujoSVG() + '<path class="mv-juego" id="mv-juego" d="' + juegoTrayectoria() + '"/>';
   PIDS.filter(function (id) { return visible(P[id]) && !P[id].aviso; }).sort(function (a, b) {
     return CAT_ORDEN.indexOf(P[b].cat) - CAT_ORDEN.indexOf(P[a].cat);
@@ -3966,7 +3986,7 @@ function trazoSVG() {
   }).join('');
 }
 function mvZoom(d) {
-  MV.zoom = Math.max(1, Math.min(5, MV.zoom * (d > 0 ? 1.55 : 1 / 1.55)));
+  MV.zoom = Math.max(MAPA_ZOOM_MIN, Math.min(5, MV.zoom * (d > 0 ? 1.55 : 1 / 1.55)));
   var sv = document.querySelector('[data-mv-svg]'); if (sv) sv.setAttribute('viewBox', mvVista(mvCtx(sv)));
 }
 // Tarjeta de lo que se tocó en el mapa.
@@ -4017,7 +4037,7 @@ var GESTO = { dedos: new Map(), svg: null, arrastre: null, pinza: null, tap: nul
 function mvZoomEn(sv, ctx, z, px, py, ancla) {
   if (!ancla) return;
   var q = mvPuntoSVG(sv, { clientX: px, clientY: py }); if (!q) return;
-  var centro = mvCentroDe(sv.viewBox.baseVal), zoom = Math.max(1, Math.min(5, z)), factor = MV.zoom / zoom;
+  var centro = mvCentroDe(sv.viewBox.baseVal), zoom = Math.max(MAPA_ZOOM_MIN, Math.min(5, z)), factor = MV.zoom / zoom;
   MV.zoom = zoom;
   MV.cx = ancla.x - (q.x - centro.x) * factor;
   MV.cy = ancla.y - (q.y - centro.y) * factor;
@@ -4224,7 +4244,7 @@ function inicioHTML() {
     : '<button type="button" class="mv-lapiz" data-dibujar aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>' + esc(z.dbBtn) + '</button>';
   return '<section class="mapa-app' + (MV.dibujando ? ' dibujando' : '') + '" aria-label="' + esc(z.mvLabel) + '">' + hoja +
     '<div class="mapa-zona"><div class="mv-giro" style="transform: rotate(' + (-BR.up).toFixed(2) + 'deg)">' + mvSVG('inicio', true) + '</div>' + zoomHTML() + lapiz + '<span class="mapa-escala" data-mapa-escala aria-hidden="true"></span>' +
-      (!CALLES_MAPA.length && !JUEGO.jugando && !DIBUJO.length && !JUEGO.pts.length ? '<span class="mapa-cobertura">' + esc(z.mapaSinCalles) + '</span>' : '') + '</div>' +
+      (CALLES_REFERENCIA ? callesFuenteHTML('mapa-cobertura') : !CALLES_MAPA.length && !JUEGO.jugando && !DIBUJO.length && !JUEGO.pts.length ? '<span class="mapa-cobertura">' + esc(z.mapaSinCalles) + '</span>' : '') + '</div>' +
     horizonteHTML() + '</section>' +
     '<div data-mv-card-slot>' + mvCard() + '</div>';
 }
