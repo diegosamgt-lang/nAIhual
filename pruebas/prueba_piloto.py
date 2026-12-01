@@ -190,7 +190,12 @@ def contrast(page, sel):
       const el = document.querySelector(sel); const cs = getComputedStyle(el);
       const rgb = s => s.match(/[\\d.]+/g).slice(0, 3).map(Number);
       const lum = c => { const v = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-      const a = lum(rgb(cs.color)), b = lum(rgb(cs.backgroundColor));
+      let fondo = cs.backgroundColor, padre = el.parentElement;
+      while (padre && ['transparent', 'rgba(0, 0, 0, 0)'].includes(fondo)) {
+        fondo = getComputedStyle(padre).backgroundColor;
+        padre = padre.parentElement;
+      }
+      const a = lum(rgb(cs.color)), b = lum(rgb(fondo));
       return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     }''', sel)
 
