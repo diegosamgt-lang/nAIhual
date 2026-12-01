@@ -259,13 +259,13 @@ def main():
         check(M + ' Carga el catálogo (%d), la configuración y las fuentes (%d)' % (TOTAL, N_FUENTES), page.evaluate("n => window.NAIHUAL_LUGARES.filter(r => r.estado !== 'retirado' && r.estado !== 'pausado').length === n[0] && window.NAIHUAL_CONFIG.modo === 'vista_previa' && window.NAIHUAL_FUENTES.length === n[1]", [TOTAL, N_FUENTES]))
         check(M + ' Catálogo: ningún id repetido y ninguna frase con reseñas', len({r['id'] for r in CATALOGO}) == TOTAL and not [r['id'] for r in CATALOGO if any(x in ' '.join((r.get('frase') or {}).values()).lower() for x in ['reseña', 'comentarios de maps', 'calificaci', 'agregador'])])
         # --- Inicio 4.0: ubicarse primero (FIJA 29-nov, B17) ---
-        check(M + ' Inicio 4.0: abre con «¿Dónde estoy?», «Tengo hambre», «Quiero caminar» y el mapa dibujado; sin feed, sin widgets, sin OpenStreetMap', page.locator('[data-donde]').count() == 1 and page.locator('[data-hambre]').count() == 1 and page.locator('[data-caminar]').count() == 1 and page.locator('[data-mv-wrap="inicio"] svg .block').count() > 20 and page.locator('[data-feed]').count() == 0 and page.locator('.widget').count() == 0 and page.locator('.leaflet-container, #realmap').count() == 0 and 'openstreetmap' not in page.content().lower())
-        n_ico = page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"]').count()
-        check(M + ' Mapa 4.1: los lugares son puntos de colores, sin dibujo ni nombre (el nombre sale al tocar)', n_ico >= 20 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"] text').count() == 0 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"] path').count() == 0 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"] .punto').count() == n_ico, n_ico)
-        check(M + ' Mapa 4.1: las ruinas también son puntos (los arquitos quedan solo en los mapas de las playlists)', page.locator('[data-mv-wrap="inicio"] .ruin .punto').count() >= 1 and page.locator('[data-mv-wrap="inicio"] .ruin rect').count() == 0)
+        check(M + ' 5.3 Inicio abre el mapa propio y ofrece «Mi ubicación», «Cerca» y «Caminar»', all(page.locator(sel).is_visible() for sel in ('[data-donde]', '[data-hoja-toggle]', '[data-juego-ini]')) and page.locator('iframe, script[src*="openstreetmap"]').count() == 0)
+        fc = page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"]')
+        check(M + ' 5.3 Solo se dibujan los ocho puntos con ubicación documentada', fc.count() == 8 and page.locator('.geo-nombre').count() >= 3)
+        check(M + ' 5.3 Inicio sin cuadrícula, marco ni nombres de calles supuestos', page.locator('[data-mv-wrap="inicio"] rect.block, [data-mv-wrap="inicio"] .edge, [data-mv-wrap="inicio"] .mv-tramo').count() == 0 and page.locator('.mapa-cobertura').is_visible())
         # --- 4.4: Juego y Abierto (el juego se guarda solo en el teléfono) ---
         cj = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, has_touch=True)
-        cj.grant_permissions(['geolocation']); cj.set_geolocation({'latitude': 14.55730, 'longitude': -90.73370, 'accuracy': 6})
+        cj.grant_permissions(['geolocation']); cj.set_geolocation({'latitude': 14.55679, 'longitude': -90.73402, 'accuracy': 6})
         pj = cj.new_page(); envios = []; pj.on('request', lambda r: envios.append(r.url) if r.method != 'GET' else None)
         pj.goto(url); pj.wait_for_selector('.mapa-app'); pj.wait_for_timeout(400)
         check(M + ' 4.4 El mapa abre en «Abierto», con el botón «Abierto | Juego»', pj.locator('[data-modo="abierto"][aria-pressed="true"]').count() == 1 and pj.locator('[data-modo="juego"]').count() == 1 and pj.locator('.block.gris').count() == 0)
@@ -273,12 +273,12 @@ def main():
         sombras = pj.evaluate("[...document.querySelectorAll('.mvi.sombra')].map(e => e.getAttribute('data-mv').slice(2))")
         visibles = pj.evaluate("[...document.querySelectorAll('.mvi:not(.sombra)[data-mv^=\"p:\"]')].map(e => e.getAttribute('data-mv').slice(2))")
         cat_de = lambda i: pj.evaluate("id => window.NAIHUAL_LUGARES.find(r => r.id === id).categoria", i)
-        check(M + ' 4.4 En «Juego» todo está gris; cultura y paisajes salen como «?» y comida y hospedaje nunca se esconden', pj.locator('.block.gris, .park.gris').count() == 42 and len(sombras) >= 3 and all(cat_de(i) in ('cultura', 'parque') for i in sombras) and any(cat_de(i) in ('cafe', 'comida', 'postres', 'hospedaje') for i in visibles) and 'Destapaste 0 de 42 cuadras' in pj.inner_text('[data-juego-cuenta]'), [len(sombras), len(visibles)])
+        check(M + ' 5.3 Juego muestra los lugares por descubrir sin numerar cuadras', len(sombras) == 8 and not visibles and 'Lugares descubiertos · 0' in pj.inner_text('[data-juego-cuenta]'))
         pj.click('[data-juego-ini]'); pj.wait_for_timeout(500)
         for i in range(8):
-            cj.set_geolocation({'latitude': 14.55730 + i * 0.00005, 'longitude': -90.73370, 'accuracy': 6}); pj.wait_for_timeout(1000)
+            cj.set_geolocation({'latitude': 14.55679 + i * 0.00005, 'longitude': -90.73402, 'accuracy': 6}); pj.wait_for_timeout(1000)
         cuenta = pj.inner_text('[data-juego-cuenta]')
-        check(M + ' 4.4 Al caminar se destapan cuadras (a color) y se dibuja tu recorrido en amarillo', 'Destapaste 0 ' not in cuenta and pj.locator('.block.gris, .park.gris').count() < 42 and len((pj.locator('#mv-juego').get_attribute('points') or '').split()) >= 3, cuenta)
+        check(M + ' 5.3 Al caminar se descubre el Parque y se ve el trazo al instante', 'Lugares descubiertos · 1' in cuenta and pj.locator('#mv-juego').get_attribute('d').count(' L') >= 2)
         pj.click('[data-juego-fin]')
         guardado = pj.evaluate("JSON.parse(localStorage.getItem('naihual.juego') || 'null')")
         pj.reload(); pj.wait_for_selector('.mapa-app'); pj.wait_for_timeout(300)
@@ -317,12 +317,12 @@ def main():
         pc = cc.new_page()
         pc.route('**/data/calles.js', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=calles_js))
         pc.goto(url); pc.wait_for_selector('.mapa-app'); pc.wait_for_timeout(300)
-        check(M + ' 4.5 Una calle aprobada al norte se dibuja fuera de las cuadras del centro', pc.locator('.mv-tramo').count() == 1 and pc.locator('.mv-tramo').evaluate('e => e.getBBox().y < 18'))
+        check(M + ' 5.3 Una calle aprobada se dibuja con sus propios puntos', pc.locator('.mv-tramo').count() == 1 and pc.locator('.mv-tramo').evaluate('e => e.getBBox().y < -800'))
         pc.click('[data-donde]'); pc.wait_for_function("() => !document.querySelector('[data-donde][aria-busy]')", timeout=12000)
         dtc = pc.inner_text('[data-donde-txt]')
         check(M + ' 4.5 Parado en esa calle, «¿Dónde estoy?» la nombra (ya no dice «fuera del mapa»)', 'Estás sobre 9a Calle de prueba' in dtc and pc.locator('.donde-txt.fuera').count() == 0, dtc)
         abrir_cerca(pc); pc.click('[data-modo="juego"]')
-        check(M + ' 4.5 En el juego, la calle aprobada sale gris y cuenta en el total', pc.locator('.mv-tramo.gris').count() == 1 and 'de 43 cuadras y calles' in pc.inner_text('[data-juego-cuenta]'), pc.inner_text('[data-juego-cuenta]'))
+        check(M + ' 5.3 En Juego la calle aprobada se distingue antes de recorrerla', pc.locator('.mv-tramo.gris').count() == 1)
         pc.click('[data-juego-ini]'); pc.wait_for_timeout(400)
         for i in range(4):
             cc.set_geolocation({'latitude': 14.5662 + i * 0.00005, 'longitude': -90.7340, 'accuracy': 6}); pc.wait_for_timeout(1000)
@@ -339,7 +339,7 @@ def main():
         lista = page.locator('[data-cerca-lista]')
         check(M + ' Lista al lado del mapa: «Cerca del Parque» (sin ubicarte) con «Muy cerca» y «Cerca»', lista.count() == 1 and 'Cerca del Parque' in lista.inner_text() and 'MUY CERCA' in lista.inner_text().upper() and lista.locator('[data-cerca]').count() >= 5, lista.inner_text()[:200] if lista.count() else '')
         d_lista = page.evaluate("[...document.querySelectorAll('[data-cerca] small')].map(e => e.textContent)")
-        check(M + ' Lista: cada lugar dice a cuántas cuadras está (hasta 3)', d_lista and all(x == 'aquí' or x in ('a 1 cuadra', 'a 2 cuadras', 'a 3 cuadras') for x in d_lista), d_lista)
+        check(M + ' 5.3 Cerca muestra distancias en línea recta', d_lista and all(x == 'aquí' or x.endswith('m en línea recta') for x in d_lista), d_lista)
         k2 = page.locator('[data-cerca]').nth(1).get_attribute('data-cerca'); n2 = page.locator('[data-cerca]').nth(1).locator('b').inner_text()
         page.locator('[data-cerca]').nth(1).click()
         check(M + ' Tocar un nombre de la lista enciende su punto en el mapa y abre su tarjeta', page.locator('[data-mv="%s"]' % k2).get_attribute('class').split().count('sel') == 1 and page.locator('[data-mv].sel').count() == 1 and n2 in page.locator('[data-mv-card]').inner_text(), [k2, n2])
@@ -359,10 +359,10 @@ def main():
         check(M + ' Tocar un punto lo enciende y abre su tarjeta: nombre, «Vamos» (Google Maps) e «Info»', 'sel' in page.locator('[data-mv="p:catedral"]').get_attribute('class').split() and 'Catedral de San José' in page.locator('[data-mv-card]').inner_text() and page.locator('[data-mv-card] a[href*="google.com/maps"]').count() == 1 and page.locator('[data-mv-card] [data-open="p:catedral"]').count() == 1)
         page.click('[data-mv-cerrar]')
         # --- 5.0: tocar una esquina del mapa para ubicarse; «Estoy aquí» la guarda y suma a tu camino ---
-        punto = page.evaluate("""() => { const z = document.querySelector('.mapa-zona').getBoundingClientRect(), h = document.querySelector('[data-hoja]').getBoundingClientRect(); for (let y = z.top + 30; y < h.top - 20; y += 14) for (let x = z.left + 30; x < z.right - 70; x += 14) { const e = document.elementFromPoint(x, y); if (!e || !e.closest('[data-mv-svg]') || e.closest('[data-mv]')) continue; const sv = e.closest('svg'), q = new DOMPoint(x, y).matrixTransform(sv.getScreenCTM().inverse()); if (q.x < 48 || q.x > 310 || q.y < 40 || q.y > 280) continue; let ok = true; document.querySelectorAll('[data-mv-wrap="inicio"] [data-mv]').forEach(d => { const r = d.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 34) ok = false; }); if (ok) return [x, y]; } return null; }""")
+        punto = page.evaluate("""() => { const z = document.querySelector('.mapa-zona').getBoundingClientRect(), h = document.querySelector('[data-hoja]').getBoundingClientRect(); for (let y = z.top + 110; y < h.top - 30; y += 14) for (let x = z.left + 32; x < z.right - 70; x += 14) { const e = document.elementFromPoint(x, y); if (!e || !e.closest('[data-mv-svg]') || e.closest('[data-mv]')) continue; let ok = true; document.querySelectorAll('[data-mv-wrap="inicio"] [data-mv] .punto').forEach(d => { const r = d.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 35) ok = false; }); if (ok) return [x, y]; } return null; }""")
         page.mouse.click(punto[0], punto[1]); page.wait_for_timeout(200)
         m1 = page.inner_text('[data-donde-txt]')
-        check(M + ' 5.0 Tocar una esquina del mapa dice cuál es, y «Estoy aquí» se puede tocar', ('Calle' in m1 or 'Avenida' in m1) and 'Tocaste' in page.inner_text('.hoja-tit') and page.locator('[data-marca-aqui]:not([disabled])').count() == 1 and page.locator('.mv-toque').count() == 1, m1)
+        check(M + ' 5.3 Un punto manual se puede marcar donde faltan calles sin afirmar un nombre', 'falta verificar la calle' in m1 and 'Punto marcado' in page.inner_text('.hoja-tit') and page.locator('[data-marca-aqui]').is_visible(), m1)
         page.click('[data-marca-aqui]'); page.wait_for_timeout(200)
         traz = page.evaluate("JSON.parse(localStorage.getItem('naihual.trazo') || '[]').length")
         check(M + ' 5.0 «Estoy aquí» deja tu punto ahí y lo suma a tu camino (guardado solo en el teléfono)', page.inner_text('[data-donde-txt]') == m1 and page.locator('#mv-yo').count() == 1 and traz == 1 and page.locator('.mv-trazo-p').count() == 1, [page.inner_text('[data-donde-txt]'), traz])
@@ -371,7 +371,7 @@ def main():
         check(M + ' 5.0 «Bloquear» deja el mapa quieto y se puede soltar (con transición suave)', page.locator('[data-br-bloquear][aria-pressed="true"]').count() == 1 and page.locator('.mv-giro.suave').count() == 1)
         page.click('[data-br-bloquear]')
         # --- 5.1: el mapa sin caja cerrada y «Dibujar calle» con el dedo ---
-        check(M + ' 5.1 El mapa ya no tiene borde cerrado: lo de afuera se pierde como «por caminar»', page.locator('[data-mv-wrap="inicio"] rect.edge').count() == 0 and page.locator('[data-mv-wrap="inicio"] .mv-niebla').count() == 1 and page.locator('[data-mv-wrap="inicio"] .mv-niebla-txt').count() == 4)
+        check(M + ' 5.3 El fondo no dibuja calles sin datos', page.locator('.mapa-app .mv-niebla, .mapa-app .mv-tramo').count() == 0 and page.locator('.mapa-cobertura').is_visible())
         page.click('[data-dibujar]'); page.wait_for_timeout(150)
         zb = page.locator('.mapa-zona').bounding_box(); hb = page.locator('[data-hoja]').bounding_box()
         y0 = min(zb['y'] + zb['height'] * 0.55, hb['y'] - 40); x0 = zb['x'] + 30
@@ -396,7 +396,7 @@ def main():
         check(M + ' 5.0 El perfil se puede renombrar en el teléfono', page.locator('#perfil-btn').get_attribute('title') == 'Diego prueba')
         abrir_cerca(page); page.click('[data-donde-ref="catedral"]')
         dt = page.inner_text('[data-donde-txt]')
-        check(M + ' «Marcar dónde estoy» con el atajo de la Catedral: te ubica en palabras de los rótulos (5a Calle Oriente) y pone tu punto', 'Catedral de San José' in dt and '5a Calle Oriente' in dt and page.locator('#mv-yo').count() == 1, dt)
+        check(M + ' 5.3 El atajo a la Catedral usa la ubicación documentada y la llama aproximada', 'Catedral de San José' in dt and 'aproximado' in dt and page.locator('#mv-yo').is_visible(), dt)
         abrir_cerca(page)
         lt = page.inner_text('[data-cerca-lista]')
         check(M + ' Ya ubicado, la lista cuenta desde tu punto: «Cerca de vos» y la Catedral «aquí»', 'Cerca de vos' in lt and page.locator('[data-cerca="p:catedral"] small').inner_text() == 'aquí', lt[:160])
@@ -418,7 +418,7 @@ def main():
         check(M + ' 4.3 Los filtros son las 5 categorías de Diego, cada una con su color', etiquetas == ['Todo', 'Hostales/hoteles', 'Restaurantes/cafés', 'Bares/música', 'Cultura/museos/artesanos/artistas', 'Paisajes/foto/postales'] and page.locator('[data-mvfiltro] .chip-dot').count() == 5, etiquetas)
         abrir_cerca(page); page.click('[data-mvfiltro="paisajes"]')
         cats = page.evaluate("[...document.querySelectorAll('[data-mv^=\"p:\"]')].map(e => e.getAttribute('data-mv').slice(2))")
-        check(M + ' 4.3 «Paisajes/foto/postales» trae los parques; la lista lo dice en su título', len(cats) >= 1 and all(page.evaluate("id => window.NAIHUAL_LUGARES.find(r => r.id === id).categoria", c) == 'parque' for c in cats) and 'Paisajes/foto/postales' in page.inner_text('.cerca-head b'), cats)
+        check(M + ' 5.3 El filtro de paisajes excluye monumentos y no usa pines sin fuente autorizada', cats == ['tanque'] and 'Paisajes/foto/postales' in page.inner_text('.cerca-head b'), cats)
         page.click('[data-mvfiltro="all"]')
         page.click('[data-cerca="p:arco"]') if page.locator('[data-cerca="p:arco"]').count() else page.locator('[data-cerca]').first.click()
         k_card = page.locator('[data-mv-card]').get_attribute('data-mv-card'); n_card = page.locator('[data-mv-card] h3').inner_text()
@@ -426,7 +426,7 @@ def main():
         check(M + ' 4.3 La tarjeta de un lugar trae «Estoy aquí»: tu punto queda en ese lugar', n_card in page.inner_text('[data-donde-txt]') and page.locator('[data-mv-card]').count() == 0, [k_card, page.inner_text('[data-donde-txt]')])
         abrir_cerca(page); page.click('[data-hambre]')
         cats = page.evaluate("[...document.querySelectorAll('[data-mv^=\"p:\"]')].map(e => e.getAttribute('data-mv').slice(2))")
-        check(M + ' «Tengo hambre»: el mapa deja solo dónde comer (café, comida, pan y postres)', len(cats) >= 10 and all(page.evaluate("id => window.NAIHUAL_LUGARES.find(r => r.id === id).categoria", c) in ('cafe', 'comida', 'postres') for c in cats), cats)
+        check(M + ' 5.3 «Tengo hambre» aplica el filtro con un aviso si todavía faltan coordenadas documentadas', not cats and 'Restaurantes/cafés' in page.inner_text('.cerca-head b'), cats)
         page.click('[data-hambre]')
         page.click('[data-caminar]')
         check(M + ' «Quiero caminar» abre las playlists con su mapa dibujado', page.locator('[data-route-detail]').count() == 1 and page.locator('.mapframe svg').count() == 1)
@@ -439,19 +439,19 @@ def main():
         check(M + ' 5.2 Mi ubicación está a la vista y Cerca abre cerrado',
               pm.locator('[data-donde]').inner_text() == 'Mi ubicación' and not pm.locator('[data-cerca-lista]').is_visible())
         pm.locator('[data-donde]').tap()
-        pm.wait_for_selector('.donde-txt.fuera')
+        pm.wait_for_selector('#mv-yo[transform]')
         def punto_visible():
             return pm.locator('#mv-yo').evaluate("""e => {
               const r = e.getBoundingClientRect(), a = e.closest('.mapa-zona').getBoundingClientRect();
               return Math.abs(r.left + r.width / 2 - (a.left + a.width / 2)) < 1
                 && r.top > a.top && r.bottom < document.querySelector('.hoja').getBoundingClientRect().top;
             }""")
-        check(M + ' 5.2 A 14 cuadras se ve tu punto en el centro y el aviso rojo se lee',
-              '14 cuadras' in pm.locator('[data-donde-txt]').inner_text() and punto_visible()
-              and contrast(pm, '.donde-txt.fuera') >= 4.5)
+        check(M + ' 5.3 Tu punto se centra fuera de las calles conocidas y sin contar cuadras',
+              'falta verificar la calle' in pm.locator('[data-donde-txt]').inner_text() and punto_visible()
+              and pm.locator('[data-donde-txt] .donde-acc').inner_text() == '±6 m')
         abrir_cerca(pm)
-        check(M + ' 5.2 Cerca explica que faltan calles sin mostrar resultados del Parque',
-              'faltan calles verificadas' in pm.locator('[data-cerca-lista]').inner_text() and pm.locator('[data-cerca]').count() == 0)
+        check(M + ' 5.3 Cerca conserva tu ubicación fuera del centro',
+              'faltan lugares con ubicación comprobada' in pm.locator('[data-cerca-lista]').inner_text() and pm.locator('[data-cerca]').count() == 0)
         pm.locator('[data-cerca-cerrar]').tap()
         cdp = cm.new_cdp_session(pm)
         def tocar(tipo, puntos):
@@ -481,7 +481,7 @@ def main():
               max(abs(a - b) for a, b in zip(despues, traslado)) < 0.25 and not punto_visible(), traslado)
         # Dale tiempo a Chromium para terminar de despachar el gesto táctil del CDP.
         pm.wait_for_timeout(350)
-        pm.locator('[data-donde]').tap(); pm.wait_for_selector('.donde-txt.fuera')
+        pm.locator('[data-donde]').tap(); pm.wait_for_function("() => !document.querySelector('[data-donde][aria-busy]')")
         check(M + ' 5.2 Después de explorar, volvés a tu punto con un toque', punto_visible())
         pm.evaluate("() => { Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: () => Promise.resolve('granted')}); }")
         pm.click('[data-br-fijar]')
@@ -615,7 +615,7 @@ def main():
         page.wait_for_timeout(200)
         m = page.locator('.msg').last
         cards = m.locator('.cards.pilot [data-place]')
-        check(M + ' Resultados como en el teléfono: mapa con íconos y tarjetas simples', page.locator('.msg').last.locator('[data-results-map] .rpin').count() >= 1 and page.locator('.msg').last.locator('.lcard').count() == 3)
+        check(M + ' Guía: los cafés siguen en tarjetas aunque falte verificar sus pines', page.locator('.msg').last.locator('[data-results-map]').count() == 0 and page.locator('.msg').last.locator('.lcard').count() == 3)
         check(M + ' «Quiero un café» en 1 toque: abre la Guía con 3 cafés', page.locator('.guide-head').count() == 1 and cards.count() == 3)
         check(M + ' Cafés sin «Por verificar»: cada uno con su «Referencia web»', m.locator('details.seal[data-seal="ref"]').count() == 3 and 'Por verificar' not in m.inner_text())
         hrefs = [cards.nth(i).locator('a.btn').get_attribute('href') for i in range(3)]
@@ -659,15 +659,10 @@ def main():
 
         # Rutas
         page.click('[data-tab="descubrir"]'); page.click('[data-desc-playlists]')
-        check(M + ' Rutas: mapa esquemático con la ruta dibujada y 6 paradas numeradas', page.locator('.mapframe svg path.route:not(.faint)').count() == 1 and page.locator('.mapframe .stop').count() == 6)
-        check(M + ' Rutas: referencias del paisaje (%d), las de afuera al borde (%d)' % (N_REFS, N_AFUERA), page.locator('.mapframe [data-ref]').count() == N_REFS and page.locator('.mapframe [data-afuera]').count() == N_AFUERA and all(x in page.inner_html('.mapframe') for x in ['Jocotenango', 'Volcán de Agua', 'Volcán de Fuego', 'Santa Ana', 'San Cristóbal El Bajo', 'Cerro de la Cruz', 'La Recolección']))
-        page.click('.mapframe [data-ref="jocotenango"]')
-        check(M + ' Mapa: el nombre aparece al tocar el ícono (y no antes)', page.locator('.mapframe [data-ref="jocotenango"].open').count() == 1 and page.evaluate("getComputedStyle(document.querySelector('.mapframe [data-ref=\"santaana\"] text')).opacity") == '0')
-        check(M + ' Rutas: los nombres del borde no se tapan entre sí', page.evaluate('''() => { const b = [...document.querySelectorAll('.mapframe [data-afuera] text')].map(t => t.getBoundingClientRect());
-            return b.every((r, i) => b.every((q, j) => i === j || r.right <= q.left || q.right <= r.left || r.bottom <= q.top || q.bottom <= r.top)); }'''))
-        check(M + ' Rutas: nombres de calles y aviso «Esquema · no a escala»', page.locator('.mapframe text.lbl').count() >= 10 and 'ESQUEMA · NO A ESCALA' in page.inner_text('[data-map-note]').upper())
+        check(M + ' 5.3 La playlist conserva las seis paradas y muestra solo las ubicadas', page.locator('.stops li').count() == 6 and page.locator('.mapframe .stop').count() >= 1)
+        check(M + ' 5.3 La playlist conserva indicaciones externas y evita líneas de rutas supuestas', page.locator('.mapframe svg path.route, .mapframe rect.block').count() == 0 and page.locator('[data-route-detail] a[href*="google.com/maps/dir"]').count() == 1)
         page.click('[data-selroute="conventos"]')
-        check(M + ' Rutas: elegir otra ruta la dibuja (4 paradas)', page.locator('.mapframe .stop').count() == 4 and page.locator('.stops li').count() == 4)
+        check(M + ' Rutas: elegir otra conserva sus cuatro paradas y muestra las ubicadas', page.locator('.mapframe .stop').count() <= 4 and page.locator('.stops li').count() == 4)
         check(M + ' Rutas: un lugar temporalmente cerrado (Once Once) no entra a la ruta', 'Once Once' not in page.inner_text('main'))
         h = page.locator('[data-route-detail] a.btn.anil').get_attribute('href')
         check(M + ' «Abrir ruta a pie» arma un enlace de Google Maps con origen, destino y paradas', h.startswith('https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=') and '&destination=' in h and '&waypoints=' in h, h[:90])
@@ -705,7 +700,7 @@ def main():
         # Guardados
         page.locator('.pin-wrap:has([data-pin="r:norte"]) .heart').click()
         page.click('[data-tab="guardados"]')
-        check(M + ' Guardados: arma un plan con mapa y enlace a pie', page.locator('.minimap .stop').count() == 4 and page.locator('main a.btn.anil[href*="/maps/dir/"]').count() == 1)
+        check(M + ' Guardados: arma un plan con las paradas ubicadas y conserva el enlace a pie', page.locator('.minimap .stop').count() <= 4 and page.locator('main a.btn.anil[href*="/maps/dir/"]').count() == 1)
         check(M + ' La pestaña Guardados cuenta lo guardado', '1' in page.locator('[data-tab="guardados"]').inner_text())
         check(M + ' 390 px sin desplazamiento horizontal (Guardados)', no_hscroll(page))
 
@@ -1322,7 +1317,11 @@ def main():
         pa.route('https://ia.example.test/**', corte)
         ca.set_geolocation({'latitude': 14.55760, 'longitude': -90.73400, 'accuracy': 5})
         pa.click('[data-marca-nueva]'); pa.wait_for_selector('[data-bform="marca"]'); pa.wait_for_function("() => !document.querySelector('[data-marca-guardar]').disabled", timeout=8000)
-        pa.click('[data-bform="marca"] label.chip:has(input[value="esquina"])'); pa.fill('[data-bform="marca"] input[name="rotulo"]', '4a Calle Poniente')
+        pa.click('[data-bform="marca"] label.chip:has(input[value="esquina"])')
+        check(C_ + ' 5.3 Una esquina sin medir todavía no recibe números supuestos', not pa.input_value('[data-bform="marca"] select[name="calle"]') and not pa.input_value('[data-bform="marca"] select[name="avenida"]'))
+        pa.select_option('[data-bform="marca"] select[name="calle"]', '4')
+        pa.select_option('[data-bform="marca"] select[name="avenida"]', '5')
+        pa.fill('[data-bform="marca"] input[name="rotulo"]', '4a Calle Poniente')
         pa.click('[data-marca-guardar]'); pa.wait_for_timeout(1200)
         en_tel = pa.locator('[data-marca-estado="cola"]').count(); n_antes = len([x for x in campo() if x.get('tipo') == 'marca'])
         pa.unroute('https://ia.example.test/**', corte); pa.evaluate("window.dispatchEvent(new Event('online'))"); pa.wait_for_timeout(2500)
@@ -1362,6 +1361,23 @@ def main():
         pa.click('[data-caminata-fin]'); pa.click('[data-caminata-fin-si]'); pa.wait_for_timeout(2500)
         tr = [x for x in campo() if x.get('tipo') == 'tramo']; cm = [x for x in campo() if x.get('tipo') == 'caminata']
         check(C_ + ' Terminar la caminata: el recorrido sube con sus puntos y queda el resumen (metros y marcas)', tr and len(tr[0].get('pts', [])) >= 4 and cm and cm[0].get('marcas') == 2 and cm[0].get('metros', 0) > 40 and pa.evaluate("localStorage.getItem('naihual.caminata')") is None, [len(tr), cm])
+        # Una caminata personal solo entra al buzón si el agente pide revisarla.
+        pa.click('#dlg [data-close]')
+        pa.click('[data-tab="inicio"]')
+        ca.set_geolocation({'latitude': 14.55649, 'longitude': -90.74670, 'accuracy': 6})
+        n_campo = len(campo())
+        pa.click('[data-juego-ini]')
+        pa.get_by_text('Caminando · 0 m', exact=True).wait_for()
+        pa.wait_for_timeout(1500)
+        ca.set_geolocation({'latitude': 14.55656, 'longitude': -90.74670, 'accuracy': 6})
+        pa.wait_for_function("() => document.querySelector('#mv-juego').getAttribute('d').includes(' L')")
+        pa.click('[data-juego-fin]')
+        check(C_ + ' 5.3 Caminar fuera del centro muestra el recorrido sin mandarlo al buzón',
+              len(campo()) == n_campo and pa.locator('[data-juego-revisar]').is_visible() and pa.locator('.mv-tramo').count() == 0)
+        pa.click('[data-juego-revisar]')
+        pa.wait_for_timeout(1800)
+        check(C_ + ' 5.3 Guardar para revisión agrega un borrador privado sin dibujar una calle pública',
+              len(campo()) == n_campo + 1 and pa.locator('.mv-tramo').count() == 0)
         # El visitante nunca recibe nada del campo
         vistos['visitante'].clear(); pv.goto(url); pv.reload(); pv.wait_for_selector('main > *'); pv.wait_for_timeout(700)
         crudo = ' '.join(b for _, _, _, b in vistos['visitante'])
@@ -1478,7 +1494,7 @@ def main():
         ctx.close()
         ctx, page, errors = new_page(browser, url, None, 'light', dict(PREV, mapas=[{'titulo': 'Cafés', 'url': 'https://www.google.com/maps/d/edit?mid=abc123_X'}, {'titulo': 'Malo', 'url': 'https://evil.example/x'}]), '#rutas')
         fr = page.locator('[data-mymaps] iframe')
-        check('Mapas de My Maps: se meten en Rutas, solo enlaces de Google My Maps', fr.count() == 1 and fr.get_attribute('src') == 'https://www.google.com/maps/d/embed?mid=abc123_X')
+        check('5.3 Rutas mantiene Google como enlace y no incrusta sus mapas', fr.count() == 0 and page.locator('[data-route-detail] a[href*="google.com/maps/dir"]').count() == 1)
         ctx.close()
         for apagada in [{'beta': False}, {'beta_fundador': False}]:
             ctx, page, errors = new_page(browser, url, None, 'light', dict(PREV, **apagada))
@@ -1525,8 +1541,8 @@ def main():
             c2, p2, e2 = new_page(browser, url, FIX['cuatro'], scheme, PREV)
             taller(p2)
             vals = {'¿Dónde estoy?': contrast(p2, '#donde-btn'), 'pestaña activa': contrast(p2, '#tabs [aria-current="page"]'), 'beta': contrast(p2, '[data-beta-card] .btn.primary')}
-            p2.evaluate("document.querySelector('.hoja').insertAdjacentHTML('beforeend', '<p class=\"donde-txt fuera\" id=\"m-fuera\">Estás fuera del mapa</p>')")
-            vals['fuera del mapa'] = contrast(p2, '#m-fuera')
+            p2.evaluate('''document.querySelector('.hoja').insertAdjacentHTML('beforeend', '<div class="hoja-tit"><p class="donde-txt" id="m-pos">Punto marcado</p></div>')''')
+            vals['estado de ubicación'] = contrast(p2, '#m-pos')
             p2.click('[data-tab="guia"]'); p2.click('#chips [data-chip="cafe"]')
             p2.wait_for_timeout(150)
             vals['sello verificado'] = contrast(p2, 'details.seal.ok summary')
@@ -1541,7 +1557,7 @@ def main():
 
         # =============== H. Recorridos de turista (toques desde Inicio) y enlaces ===============
         ctx, page, errors = new_page(browser, url)
-        check('Recorrido 1 · llegar sin saber nada: el Inicio dice qué hacer primero (¿Dónde estoy?) y muestra el mapa con lo que hay (0 toques)', page.locator('[data-donde]').count() == 1 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"]').count() >= 10 and page.locator('#tabs [data-tab]').count() == 4)
+        check('Recorrido 1 · llegar: Mi ubicación está a mano y el plano muestra referencias con fuente', page.locator('[data-donde]').count() == 1 and page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"]').count() == 8 and page.locator('#tabs [data-tab]').count() == 4)
         page.click('[data-tab="guia"]'); page.click('#chips [data-chip="cafe"]')
         check('Recorrido 2 · café en 2 toques (Guía → «Quiero un café»)', page.locator('.cards.pilot [data-place]').count() >= 1)
         page.click('[data-tab="descubrir"]')
