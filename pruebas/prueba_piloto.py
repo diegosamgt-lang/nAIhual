@@ -268,6 +268,11 @@ def main():
         fc = page.locator('[data-mv-wrap="inicio"] [data-mv^="p:"]')
         check(M + ' 5.3 Solo se dibujan los ocho puntos con ubicación documentada', fc.count() == 8 and page.locator('.geo-nombre').count() >= 3)
         check(M + ' 5.3 Inicio sin cuadrícula, marco ni nombres de calles supuestos', page.locator('[data-mv-wrap="inicio"] rect.block, [data-mv-wrap="inicio"] .edge, [data-mv-wrap="inicio"] .mv-tramo').count() == 0 and page.locator('.mapa-cobertura').is_visible())
+        vial = page.locator('[data-mv-wrap="inicio"] .mv-calles-referencia')
+        fuente = page.locator('.mapa-cobertura.mapa-fuente')
+        check(M + ' 5.5 Al abrir se ven calles por verificar y su fuente', vial.is_visible()
+              and vial.get_attribute('d').count('M') > 1000
+              and fuente.is_visible() and 'Microsoft (ODbL)' in fuente.inner_text())
         # --- 4.4: Juego y Abierto (el juego se guarda solo en el teléfono) ---
         cj = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, has_touch=True)
         cj.grant_permissions(['geolocation']); cj.set_geolocation({'latitude': 14.55679, 'longitude': -90.73402, 'accuracy': 6})
