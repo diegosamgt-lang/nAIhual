@@ -810,23 +810,32 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 @media (min-width: 700px) { nav.tabs { width: auto; } }
 .mapa-app { height: calc(100vh - var(--top-h, 60px) - var(--tabs-h, 64px) - env(safe-area-inset-top, 0px)); height: calc(100dvh - var(--top-h, 60px) - var(--tabs-h, 64px) - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; }
 .mapa-app::before { display: none; }
-.horizonte { order: 1; flex: none; height: 96px; position: relative; overflow: hidden; background: var(--hz-fondo); }
+.horizonte { order: 1; flex: none; height: 60px; position: relative; overflow: hidden; background: var(--hz-fondo); }
 .horizonte::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--trama); }
-.hz-ref { position: absolute; bottom: 6px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; transition: left .25s linear, opacity .4s; pointer-events: none; }
+.hz-paisaje { position: absolute; left: 43px; top: 3px; bottom: 6px; display: flex; align-items: end; gap: 6px; }
+.hz-ref { display: flex; flex-direction: column; align-items: center; min-width: 37px; }
 .hz-ref svg { display: block; fill: var(--hz-volcan); }
 .hz-ref.tipo-cerro svg { fill: var(--hz-volcan-2); }
-.hz-ref span { font: 700 11px var(--f-body); color: var(--hz-texto); white-space: nowrap; position: absolute; bottom: 4px; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
-.hz-ref.lejos { opacity: .45; }
-.horizonte.suave .hz-ref { transition: left .9s cubic-bezier(.2,.7,.2,1), opacity .4s; }
-.hz-norte { position: absolute; left: 10px; top: 8px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--papel); color: var(--basalto); font: 800 12px var(--f-display); transition: transform .25s linear; }
-.hz-btns { position: absolute; right: 8px; top: 6px; display: flex; align-items: center; gap: 6px; }
-.hz-estado { font: 600 11px var(--f-body); color: var(--hz-texto); max-width: 110px; text-align: right; line-height: 1.2; }
+.hz-ref span { margin: -1px 0 3px; font: 700 11px var(--f-body); color: var(--hz-texto); white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.hz-norte { position: absolute; left: 9px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--papel); color: var(--basalto); font: 800 12px var(--f-display); }
+.hz-btns { position: absolute; right: 8px; top: 5px; display: flex; align-items: center; gap: 5px; }
+.hz-estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hz-btn { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--papel); color: var(--basalto); font: 700 13px var(--f-display); cursor: pointer; box-shadow: var(--shadow-1); }
+.hz-btn[data-br-fijar] { width: 52px; padding: 0; }
+.hz-btn[data-br-bloquear] { width: 84px; padding: 0; }
 .hz-btn[aria-pressed="true"] { background: var(--anil); color: var(--on-anil); }
 .mapa-zona { order: 2; flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; background: var(--mz-calle); }
 .mv-giro { position: absolute; transition: transform .25s linear; will-change: transform; }
 .mv-giro.suave { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
-@media (prefers-reduced-motion: reduce) { .mv-giro, .mv-giro.suave, .hz-ref, .horizonte.suave .hz-ref { transition: none; } }
+.mv-giro.tocando { transition: none; }
+@media (prefers-reduced-motion: reduce) { .mv-giro, .mv-giro.suave { transition: none; } }
+@media (max-width: 359px) {
+  .hz-paisaje { left: 39px; gap: 0; }
+  .hz-btn[data-br-bloquear] { width: 75px; }
+  .topbar { padding-inline: 8px; gap: 4px; }
+  .top-actions { gap: 4px; }
+  .wordmark { font-size: 18px; }
+}
 .mv-giro .mv { position: absolute; inset: 0; margin: 0; border: 0; }
 .mv-giro svg { width: 100%; height: 100%; max-height: none; display: block; }
 .mapa-zona .mv-zoom { position: absolute; z-index: 2; right: 10px; left: auto; top: 10px; bottom: auto; transform: none; }
@@ -848,35 +857,37 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mapa-app.dibujando .mapa-zona { cursor: crosshair; }
 .mv-trazo { fill: none; stroke: var(--heart); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
 .mv-trazo-p { fill: var(--heart); }
-.hoja { order: 3; position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; padding: 0 14px 12px; background: var(--papel); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.14); max-height: 78%; overflow-y: auto; overscroll-behavior: contain; }
-.hoja::before { content: ""; display: block; flex: none; height: 5px; margin: 0 -14px; background: var(--trama); border-radius: 22px 22px 0 0; }
-.hoja-asa { flex: none; align-self: center; width: 96px; min-height: 44px; margin: -8px 0 -12px; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.hoja-asa span { width: 44px; height: 5px; border-radius: 3px; background: var(--line-2); }
-.hoja-top { display: flex; flex-direction: column; gap: 10px; }
-.hoja-tit { display: flex; flex-direction: column; gap: 2px; }
-.hoja-sup { font: 600 12.5px var(--f-body); color: var(--ink-3); }
-.hoja .donde-txt { margin: 0; font: 700 18px/1.3 var(--f-display); color: var(--basalto); }
-.hoja .donde-txt.fuera { align-self: flex-start; padding: 8px 12px; border-radius: 12px; background: #b3261e; color: #fff; }
-.hoja .donde-txt.aprox { color: var(--ink-2); }
-.hoja-acc { display: flex; gap: 8px; }
-.hoja-acc .btn { min-height: 50px; border-radius: 14px; font: 700 15px var(--f-display); }
-.hj-aqui { flex: 1; } .hj-aqui:disabled { opacity: .45; }
+.hoja { position: absolute; z-index: 4; inset: auto 0 0; display: flex; flex-direction: column; pointer-events: none; }
+.hoja-top { display: grid; gap: 6px; margin: 0 8px 6px; }
+.hoja-top:not(:has(> :not([hidden]))) { display: none; }
+.hoja-acc { display: grid; margin: 0 8px 8px; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, 1.25fr); gap: 5px; }
+.hoja-acc .btn, .hoja-tit .btn { pointer-events: auto; touch-action: manipulation; min-height: 44px; padding: 5px 7px; border-radius: 12px; font: 700 13px/1.2 var(--f-display); box-shadow: var(--shadow-1); }
+.hoja-acc .btn:not(.anil):not(.activa):not([aria-expanded="true"]) { background: var(--papel); color: var(--basalto); }
+.hoja-acc .btn[aria-expanded="true"] { background: var(--basalto); color: var(--cal); }
 .hj-ruta.activa { background: var(--heart); color: #fff; border-color: transparent; }
-.hj-gps { width: 50px; padding: 0; flex: none; }
-.hj-gps .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
-.hoja .chips { margin: 0 -14px; padding: 2px 14px; }
+.hj-gps .ico { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+.hoja-tit { pointer-events: auto; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--papel); box-shadow: var(--shadow-1); }
+.hoja-tit[hidden], .hoja-mas[hidden] { display: none; }
+.hoja-sup { font: 600 12px var(--f-body); color: var(--ink-3); }
+.hoja .donde-txt { margin: 0; font: 700 14px/1.35 var(--f-display); color: var(--basalto); }
+.hoja .donde-txt.aprox:not(.fuera) { color: var(--ink-2); }
+.hoja .donde-txt.fuera { background: #b3261e; color: #fff; }
+.hoja-tit:has(.donde-txt.fuera) { background: #b3261e; }
+.hoja-tit:has(.donde-txt.fuera) .hoja-sup { color: #fff; }
+.hoja-mas { pointer-events: auto; max-height: min(52dvh, 460px); overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; margin: 0 8px 6px; padding: 8px 12px 12px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--papel); box-shadow: var(--shadow-1); }
+.hoja-cabecera { position: sticky; top: -8px; z-index: 1; background: var(--papel); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hoja-cabecera .btn { flex: none; }
+.hoja .chips { margin: 0 -12px; padding: 2px 12px; }
 .hoja .chip { background: var(--piedra); border-color: transparent; font-weight: 650; }
 .hoja .chip[aria-pressed="true"] { background: var(--basalto); color: var(--cal); }
-.hoja-mas { display: flex; flex-direction: column; gap: 12px; }
 .hoja-bloque { display: flex; flex-direction: column; gap: 6px; }
 .hoja-bloque.abajo-fila { flex-direction: row; flex-wrap: wrap; align-items: center; }
 .hoja .cerca { width: auto; max-height: none; background: none; box-shadow: none; border: 0; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
 .hoja .cerca-head { padding-left: 0; }
-.hoja:not(.abierta) { max-height: min(46%, 300px); }
-.hoja .modo-seg { background: var(--piedra); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.hoja .juego-panel { max-width: none; background: var(--piedra); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.hoja .ag-tools { width: auto; background: var(--piedra); border: 0; box-shadow: none; }
-.hoja .mv-aviso { box-shadow: none; }
+.hoja .modo-seg, .hoja .juego-panel, .hoja .ag-tools { background: var(--piedra); border: 0; box-shadow: none; }
+.hoja .juego-panel { max-width: none; }
+.hoja .ag-tools { width: auto; }
+.hoja .mv-aviso { pointer-events: auto; background: var(--papel); border-radius: 12px; }
 .perfiles { display: flex; flex-direction: column; gap: 12px; }
 .perfiles h2 { margin: 0; font-size: 22px; }
 .perfiles-lista { display: flex; flex-direction: column; gap: 6px; }
@@ -885,7 +896,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .perfil-bola { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--anil); color: var(--on-anil); font: 700 15px var(--f-display); }
 @media (min-width: 700px) {
   .mapa-app { height: calc(100dvh - var(--top-h, 60px) - var(--tabs-h, 64px) - 24px - env(safe-area-inset-top, 0px)); }
-  .hoja { left: 16px; right: auto; bottom: 16px; width: 420px; border-radius: 22px; max-height: calc(100% - 32px); }
+  .hoja { inset: auto auto 8px 8px; width: min(420px, 100%); }
 }
 </style>
 </head>
@@ -930,7 +941,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.1 · 30-nov-2026';
+var VERSION = 'nAIhual 5.2 · 30-nov-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -1419,7 +1430,7 @@ var Z3 = {
     cercaTit: 'Cerca de vos', cercaDesdeParque: 'Cerca del Parque', cercaMuy: 'Muy cerca', cercaCerca: 'Cerca', cercaAqui: 'aquí', cercaCuadras: function (n) { return 'a ' + n + (n === 1 ? ' cuadra' : ' cuadras'); }, cercaNada: 'Nada cerca con este filtro.', cercaNadaTodo: 'Todavía no hay lugares cerca.',
     dTramo: function (n) { return n ? 'Estás sobre ' + n : 'Estás en una calle que ya caminó un agente'; }, jgContador2: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras y calles'; },
     pfAbrir: function (n) { return 'Perfil: ' + n + '. Cambiar de perfil'; }, pfTit: 'Perfiles de prueba', pfNota: 'Cada perfil guarda lo suyo solo en este teléfono (guardados, juego, tu camino). No son cuentas.', pfRenombrar: 'Nombre de este perfil', pfGuardar: 'Guardar nombre', pfUsar: 'Usar',
-    hjTocaste: 'Tocaste esta esquina', hjEstas: 'Estás aquí', hjToca: 'Tocá una esquina del mapa para ubicarte', hjFuera: 'Ese punto está fuera del mapa', hjRuta: 'Ruta en vivo', hjParar: 'Parar ruta', hjGps: '¿Dónde estoy? (GPS)', hjMas: 'Ver más', hjMenos: 'Ver menos', hjConocidos: 'Lugares conocidos', hjCamino: 'Tu camino de toques', hjBorrarCamino: 'Borrar mi camino', dbBtn: 'Dibujar calle', dbListo: 'Listo', dbDeshacer: 'Deshacer la última', dbAyuda: 'Trazá con un dedo la calle como la conocés. Con dos dedos acercás.', dbCorta: 'Muy corta: trazala un poco más larga', dbGuardada: 'Calle guardada en tu mapa', dbEnviada: 'Calle guardada y enviada para revisar', dbBorrar: function (n) { return 'Borrar mis calles (' + n + ')'; }, dbBorrarSeguro: '¿Borrar todas las calles que dibujaste en este teléfono?', dDibujada: 'Sobre una calle que dibujaste', niebla: 'por caminar',
+    hjTocaste: 'Tocaste esta esquina', hjEstas: 'Estás aquí', hjToca: 'Tocá una esquina del mapa para ubicarte', hjFuera: 'Ese punto está fuera del mapa', hjRuta: 'Ruta en vivo', hjParar: 'Parar ruta', hjGps: '¿Dónde estoy? (GPS)', hjMas: 'Ver más', hjMenos: 'Ver menos', hjMiUbicacion: 'Mi ubicación', hjCerca: 'Cerca', hjSinCobertura: 'Todavía faltan calles verificadas cerca de tu punto.', hjConocidos: 'Lugares conocidos', hjCamino: 'Tu camino de toques', hjBorrarCamino: 'Borrar mi camino', dbBtn: 'Dibujar calle', dbListo: 'Listo', dbDeshacer: 'Deshacer la última', dbAyuda: 'Trazá con un dedo la calle como la conocés. Con dos dedos acercás.', dbCorta: 'Muy corta: trazala un poco más larga', dbGuardada: 'Calle guardada en tu mapa', dbEnviada: 'Calle guardada y enviada para revisar', dbBorrar: function (n) { return 'Borrar mis calles (' + n + ')'; }, dbBorrarSeguro: '¿Borrar todas las calles que dibujaste en este teléfono?', dDibujada: 'Sobre una calle que dibujaste', niebla: 'por caminar',
     brFijar: 'Fijar', brBloq: 'Bloquear', brDesbloq: 'Soltar', brApaga: 'Brújula apagada · tocá Fijar', brApunta: 'Apuntá el teléfono al Volcán de Agua y tocá Fijar otra vez', brFijado: 'Listo: el mapa gira con vos', brNo: 'Este teléfono no deja usar la brújula', brBloqueado: 'Mapa quieto', brMover: 'Mové un poco el teléfono y tocá Fijar',
     modoAbierto: 'Abierto', modoJuego: 'Juego', modoLabel: 'Versión del mapa', jgContador: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras'; }, jgIni: 'Jugar caminando', jgFin: 'Parar', jgGrabando: 'Grabando tu juego', jgAviso: 'Tu juego se guarda solo en este teléfono. Dejá la pantalla encendida mientras caminás.', jgPorDescubrir: 'Por descubrir', jgGpsNo: 'No se pudo usar el GPS para el juego. Revisá el permiso de ubicación.',
     mkTit: 'Mové el mapa hasta que el pin quede donde estás', mkAqui: 'Estoy aquí', mkCancelar: 'Cancelar', mkFuera: 'El pin está fuera del mapa', mkAyuda: 'Las calles van de oriente a poniente; las avenidas, de norte a sur.',
@@ -1474,7 +1485,7 @@ var Z3 = {
     cercaTit: 'Near you', cercaDesdeParque: 'Near the Park', cercaMuy: 'Very close', cercaCerca: 'Close', cercaAqui: 'here', cercaCuadras: function (n) { return n + (n === 1 ? ' block away' : ' blocks away'); }, cercaNada: 'Nothing close with this filter.', cercaNadaTodo: 'No places close yet.',
     dTramo: function (n) { return n ? 'You’re on ' + n : 'You’re on a street an agent already walked'; }, jgContador2: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks and streets'; },
     pfAbrir: function (n) { return 'Profile: ' + n + '. Switch profile'; }, pfTit: 'Test profiles', pfNota: 'Each profile keeps its own things on this phone only (saved, game, your path). They are not accounts.', pfRenombrar: 'Name of this profile', pfGuardar: 'Save name', pfUsar: 'Use',
-    hjTocaste: 'You tapped this corner', hjEstas: 'You are here', hjToca: 'Tap a corner on the map to find yourself', hjFuera: 'That spot is outside the map', hjRuta: 'Live route', hjParar: 'Stop route', hjGps: 'Where am I? (GPS)', hjMas: 'More', hjMenos: 'Less', hjConocidos: 'Places you know', hjCamino: 'Your path of taps', hjBorrarCamino: 'Clear my path', dbBtn: 'Draw street', dbListo: 'Done', dbDeshacer: 'Undo last', dbAyuda: 'Trace the street with one finger, the way you know it. Two fingers to zoom.', dbCorta: 'Too short: trace it a bit longer', dbGuardada: 'Street saved on your map', dbEnviada: 'Street saved and sent for review', dbBorrar: function (n) { return 'Clear my streets (' + n + ')'; }, dbBorrarSeguro: 'Clear every street you drew on this phone?', dDibujada: 'On a street you drew', niebla: 'not walked yet',
+    hjMiUbicacion: 'My location', hjCerca: 'Nearby', hjSinCobertura: 'Streets near your location haven’t been verified yet.', hjTocaste: 'You tapped this corner', hjEstas: 'You are here', hjToca: 'Tap a corner on the map to find yourself', hjFuera: 'That spot is outside the map', hjRuta: 'Live route', hjParar: 'Stop route', hjGps: 'Where am I? (GPS)', hjMas: 'More', hjMenos: 'Less', hjConocidos: 'Places you know', hjCamino: 'Your path of taps', hjBorrarCamino: 'Clear my path', dbBtn: 'Draw street', dbListo: 'Done', dbDeshacer: 'Undo last', dbAyuda: 'Trace the street with one finger, the way you know it. Two fingers to zoom.', dbCorta: 'Too short: trace it a bit longer', dbGuardada: 'Street saved on your map', dbEnviada: 'Street saved and sent for review', dbBorrar: function (n) { return 'Clear my streets (' + n + ')'; }, dbBorrarSeguro: 'Clear every street you drew on this phone?', dDibujada: 'On a street you drew', niebla: 'not walked yet',
     brFijar: 'Set', brBloq: 'Lock', brDesbloq: 'Release', brApaga: 'Compass off · tap Set', brApunta: 'Point your phone at Volcán de Agua and tap Set again', brFijado: 'Done: the map turns with you', brNo: 'This phone does not allow the compass', brBloqueado: 'Map still', brMover: 'Move the phone a little and tap Set',
     modoAbierto: 'Open', modoJuego: 'Game', modoLabel: 'Map version', jgContador: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks'; }, jgIni: 'Play while walking', jgFin: 'Stop', jgGrabando: 'Recording your game', jgAviso: 'Your game is saved only on this phone. Keep the screen on while you walk.', jgPorDescubrir: 'To discover', jgGpsNo: 'Couldn’t use GPS for the game. Check the location permission.',
     mkTit: 'Move the map until the pin is where you are', mkAqui: 'I’m here', mkCancelar: 'Cancel', mkFuera: 'The pin is outside the map', mkAyuda: 'Calles run east–west; avenidas run north–south.',
@@ -3208,8 +3219,8 @@ function pinAqui() {
 function pinPoner(on) {
   var antes = !!PIN.poniendo;
   PIN.poniendo = on; MV.poniendo = on;
-  if (on && !antes) { MV.agPrevio = MV.agente; MV.agente = false; }
-  if (!on && antes) MV.agente = !!MV.agPrevio;
+  if (on && !antes) { MV.agPrevio = MV.agente; MV.listaPrevia = MV.lista; MV.agente = false; MV.lista = false; }
+  if (!on && antes) { MV.agente = !!MV.agPrevio; MV.lista = !!MV.listaPrevia; }
   if (on !== antes && S.view === 'inicio') render({ keep: true });
 }
 // Barra del mapa para agentes, y la lista «Mis pines» del taller.
@@ -3599,7 +3610,7 @@ function estoyEn(id) {
   var p = P[id], q = p && posLugar(p); if (!q) return;
   var d = dondeTexto(q.av, q.ca);
   MV.yo = { av: q.av, ca: q.ca, ref: id, tipo: d.tipo, txt: Z().dJunto(p.name) + (d.tipo === 'fuera' ? '' : ', ' + d.txt.replace(/^(Estás|You’re) /, '')) };
-  MV.refAbierto = false; MV.marcando = false; MV.sel = ''; MV.msg = ''; MV.zoom = Math.max(MV.zoom, 1.6); MV.cx = mx(q.av); MV.cy = my(q.ca); tick(); render({ keep: true });
+  MV.refAbierto = false; MV.marcando = false; MV.lista = false; MV.toque = null; MV.sel = ''; MV.msg = ''; MV.zoom = Math.max(MV.zoom, 1.6); MV.cx = mx(q.av); MV.cy = my(q.ca); tick(); render({ keep: true });
 }
 function dondeRef(id) { estoyEn(id); }
 // «Marcar dónde estoy»: un pin fijo al centro; se mueve el mapa y la frase dice en vivo dónde queda.
@@ -3610,7 +3621,7 @@ function marcaEmpezar() {
 }
 function marcaCentro() {
   var sv = document.querySelector('[data-mv-wrap="inicio"] svg'); if (!sv) return null;
-  var vb = sv.viewBox.baseVal, cc = mvCentroDe('inicio', vb);
+  var vb = sv.viewBox.baseVal, cc = mvCentroDe(vb);
   return { av: MAP.avs + 0.5 - (cc.x - MAP.ox) / MAP.cw, ca: (cc.y - MAP.oy) / MAP.ch + 0.5, x: cc.x, y: cc.y };
 }
 function marcaActualiza() {
@@ -3625,21 +3636,36 @@ function marcaAqui() {
   MV.yo = { av: c.av, ca: c.ca, tipo: d.tipo, txt: d.txt, manual: true };
   MV.marcando = false; MV.msg = ''; MV.cx = c.x; MV.cy = c.y; tick(); render({ keep: true });
 }
+function mvCentraUbicacion() {
+  var y = MV.yo;
+  if (!y || !isFinite(y.av) || !isFinite(y.ca)) return;
+  MV.zoom = Math.max(MV.zoom, 1.6); MV.cx = mx(y.av); MV.cy = my(y.ca);
+}
 function dondeGPS() {
   var z = Z();
-  gpsDondeParar(); MV.refAbierto = false; MV.marcando = false; MV.buscando = true; MV.yo = MV.yo && (MV.yo.ref || MV.yo.manual) ? MV.yo : null; render({ keep: true });
-  if (!navigator.geolocation) { MV.buscando = false; MV.msg = z.dGpsNo; render({ keep: true }); return; }
-  var mejor = null, fin = function () { if (!MV.buscando || MV.gpsW !== w) return; MV.buscando = false; MV.gpsW = null; navigator.geolocation.clearWatch(w); clearTimeout(tm);
+  gpsDondeParar();
+  MV.toque = null; MV.sel = ''; MV.lista = false; MV.refAbierto = false; MV.marcando = false; MV.msg = '';
+  mvCentraUbicacion();
+  if (!navigator.geolocation) { MV.msg = z.dGpsNo; render({ keep: true }); return; }
+  MV.buscando = true; render({ keep: true });
+  var mejor = null, espera = null;
+  var fin = function () {
+    if (!MV.buscando || MV.gpsW !== w) return;
+    gpsDondeParar(); clearTimeout(tm); clearTimeout(espera);
     if (!mejor) { MV.msg = z.dGpsNo; render({ keep: true }); return; }
-    var d = donde(mejor); MV.msg = '';
-    MV.yo = Object.assign({ gps: true, lat: mejor.lat, lng: mejor.lng }, d);
-    if (isFinite(d.av) && d.tipo !== 'fuera') { MV.zoom = Math.max(MV.zoom, 1.6); MV.cx = mx(d.av); MV.cy = my(d.ca); }
-    render({ keep: true }); };
+    var d = donde(mejor);
+    if (isFinite(d.av)) {
+      MV.yo = Object.assign({ gps: true, lat: mejor.lat, lng: mejor.lng }, d);
+      mvCentraUbicacion();
+    } else MV.msg = d.txt;
+    render({ keep: true });
+  };
   var w = navigator.geolocation.watchPosition(function (p) {
-    var r = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 99), t: Date.now() };
+    var r = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 99) };
     if (!mejor || r.acc < mejor.acc) mejor = r;
     if (mejor.acc <= 8) fin();
-  }, function () { fin(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 });
+    else if (mejor.acc <= 30 && !espera) espera = setTimeout(fin, 1200);
+  }, fin, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 });
   MV.gpsW = w;
   var tm = setTimeout(fin, 8000);
 }
@@ -3700,19 +3726,17 @@ function dibujoEnviar(c) {
   colaPoner({ k: nuevaK(), doc: { tipo: 'tramo', caminata: c.id, n: 0, origen: 'dibujo', pts: geo.map(function (g) { return [+g.lat.toFixed(6), +g.lng.toFixed(6), 25]; }), desde: c.fecha, hasta: c.fecha, de: AG.alias || '' } });
   colaSubir(); return true;
 }
-document.addEventListener('pointerdown', function (e) {
-  if (!MV.dibujando) return; var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || mvCtx(sv) !== 'inicio') return;
-  if (Object.keys(MVPZ.p).length >= 2) { DIB = null; dibujoQuitarVivo(); return; }
-  var q = mvPuntoSVG(sv, e); if (!q) return; DIB = { sv: sv, id: e.pointerId, pts: [svgAGrid(q)] };
-});
-document.addEventListener('pointermove', function (e) {
+function dibujoEmpieza(sv, e) {
+  var q = mvPuntoSVG(sv, e);
+  if (q) DIB = { sv: sv, id: e.pointerId, pts: [svgAGrid(q)] };
+}
+function dibujoCancela() { DIB = null; dibujoQuitarVivo(); }
+function dibujoAvanza(e) {
   if (!DIB || e.pointerId !== DIB.id) return;
-  if (MVPZ.ini) { DIB = null; dibujoQuitarVivo(); return; }
-  var q = mvPuntoSVG(DIB.sv, e); if (!q) return; var g = svgAGrid(q), u = DIB.pts[DIB.pts.length - 1];
+  var q = mvPuntoSVG(DIB.sv, e); if (!q) return;
+  var g = svgAGrid(q), u = DIB.pts[DIB.pts.length - 1];
   if (Math.hypot(g[0] - u[0], g[1] - u[1]) >= 0.03) { DIB.pts.push(g); dibujoVivo(); }
-});
-document.addEventListener('pointerup', function (e) { if (DIB && e.pointerId === DIB.id) dibujoTermina(); });
-document.addEventListener('pointercancel', function (e) { if (DIB && e.pointerId === DIB.id) { DIB = null; dibujoQuitarVivo(); } });
+}
 function trazoGuardar() { try { localStorage.setItem(TRAZO_LS, JSON.stringify(TRAZO)); } catch (e) {} }
 // En el juego se esconden como «?» solo los descubrimientos (cultura y paisajes); comida y hospedaje nunca se esconden (B17).
 var SOMBRA = { cultura: 1, parque: 1 };
@@ -3792,9 +3816,11 @@ function tramoCerca(av, ca, m) {
   return bd <= (m || 30) ? best : null;
 }
 // Límites del dibujo: la cuadrícula con su borde y las calles aprobadas.
-function mvLim() {
+function mvLim(incluirDibujos) {
   var x0 = -REF_M, y0 = -REF_M, x1 = MAP.W + REF_M, y1 = MAP.H + REF_M;
-  tramosGrid().concat(DIBUJO.map(function (c) { return { g: c.pts }; })).forEach(function (t) { t.g.forEach(function (q) { var x = mx(q[0]), y = my(q[1]); x0 = Math.min(x0, x - 30); x1 = Math.max(x1, x + 30); y0 = Math.min(y0, y - 30); y1 = Math.max(y1, y + 30); }); });
+  var tramos = tramosGrid();
+  if (incluirDibujos) tramos = tramos.concat(DIBUJO.map(function (c) { return { g: c.pts }; }));
+  tramos.forEach(function (t) { t.g.forEach(function (q) { var x = mx(q[0]), y = my(q[1]); x0 = Math.min(x0, x - 30); x1 = Math.max(x1, x + 30); y0 = Math.min(y0, y - 30); y1 = Math.max(y1, y + 30); }); });
   return { x0: x0, y0: y0, W: x1 - x0, H: y1 - y0 };
 }
 function mvFiltra(cat) { if (MV.cat === 'all') return true; var g = GRUPO_K[MV.cat]; return g ? g.cats.indexOf(cat) >= 0 : MV.cat === cat; }
@@ -3802,32 +3828,40 @@ function mvYoDentro() { return !!MV.yo && isFinite(MV.yo.av) && enMapa(MV.yo.av,
 function mvOrigen() { return mvYoDentro() ? { av: MV.yo.av, ca: MV.yo.ca } : { av: 4.5, ca: 4.5 }; }
 function mvCtx(sv) { var w = sv && sv.closest('[data-mv-wrap]'); return w ? w.getAttribute('data-mv-wrap') : ''; }
 // Caja del mapa: en el inicio el dibujo es un cuadrado más grande que la pantalla (para poder girar) y se ajusta a la parte visible.
-function mvCaja(ctx) {
-  var lim = mvLim(), W = lim.W, H = lim.H;
-  if (ctx === 'inicio' && MV.box) return { w: MV.box.w, h: MV.box.h, fw: MV.box.fw, fh: MV.box.fh };
-  return { w: W, h: H, fw: W, fh: H };
-}
 function mvVista(ctx) {
-  var lim = mvLim(), W = lim.W, H = lim.H, x0 = lim.x0, y0 = lim.y0, c = mvCaja(ctx);
-  var k = Math.min(c.fw / W, c.fh / H) * MV.zoom, w = c.w / k, h = c.h / k, vw = c.fw / k, vh = c.fh / k;   // px por unidad: con zoom 1 cabe el mapa entero en lo visible
-  var o = mvOrigen(), cx = MV.cx === null ? (MV.zoom <= 1 ? x0 + W / 2 : mx(o.av)) : MV.cx, cy = MV.cy === null ? (MV.zoom <= 1 ? y0 + H / 2 : my(o.ca)) : MV.cy;
-  var N = ctx === 'inicio' ? NIEBLA_M : 0; x0 -= N; y0 -= N; W += 2 * N; H += 2 * N;
-  cx = vw >= W ? x0 + W / 2 : Math.max(x0 + vw / 2, Math.min(x0 + W - vw / 2, cx));
-  cy = vh >= H ? y0 + H / 2 : Math.max(y0 + vh / 2, Math.min(y0 + H - vh / 2, cy));
-  return (cx - w / 2).toFixed(1) + ' ' + (cy - h / 2).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1);
+  var lim = mvLim(false), W = lim.W, H = lim.H, c = ctx === 'inicio' && MV.box || { w: W, h: H, fw: W, fh: H };
+  var k = Math.min(c.fw / W, c.fh / H) * MV.zoom, w = c.w / k, h = c.h / k;
+  var o = mvOrigen(), cx = MV.cx === null ? (MV.zoom <= 1 ? lim.x0 + W / 2 : mx(o.av)) : MV.cx;
+  var cy = MV.cy === null ? (MV.zoom <= 1 ? lim.y0 + H / 2 : my(o.ca)) : MV.cy;
+  var bordes = ctx === 'inicio' && DIBUJO.length ? mvLim(true) : lim;
+  var x0 = bordes.x0, y0 = bordes.y0, x1 = x0 + bordes.W, y1 = y0 + bordes.H;
+  if (ctx === 'inicio') {
+    // La ubicación amplía el espacio explorable sin cambiar la escala ni inventar calles.
+    if (MV.yo && isFinite(MV.yo.av) && isFinite(MV.yo.ca)) {
+      var x = mx(MV.yo.av), y = my(MV.yo.ca);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    cx = Math.max(x0 - NIEBLA_M, Math.min(x1 + NIEBLA_M, cx));
+    cy = Math.max(y0 - NIEBLA_M, Math.min(y1 + NIEBLA_M, cy));
+  } else {
+    cx = Math.max(x0 + W / (2 * MV.zoom), Math.min(x1 - W / (2 * MV.zoom), cx));
+    cy = Math.max(y0 + H / (2 * MV.zoom), Math.min(y1 - H / (2 * MV.zoom), cy));
+  }
+  return (cx - w / 2).toFixed(2) + ' ' + (cy - h / 2).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2);
 }
-function mvCentroDe(ctx, vb) { return { x: vb.x + vb.width / 2, y: vb.y + vb.height / 2 }; }
-// Mide lo visible y arma el cuadrado que gira.
+function mvCentroDe(vb) { return { x: vb.x + vb.width / 2, y: vb.y + vb.height / 2 }; }
+// El dibujo gira alrededor del centro de la parte libre del mapa. Abrir Cerca no lo desplaza.
 function mvAjusta() {
-  var tbs = document.getElementById('tabs'), tb = document.querySelector('.topbar'); if (tbs && tbs.offsetHeight) document.documentElement.style.setProperty('--tabs-h', tbs.offsetHeight + 'px'); if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px');
+  var tbs = document.getElementById('tabs'), tb = document.querySelector('.topbar');
+  if (tbs && tbs.offsetHeight) document.documentElement.style.setProperty('--tabs-h', tbs.offsetHeight + 'px');
+  if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px');
   if (MV.zoomIni) { MV.zoomIni = false; if (MV.zoom <= 1 && (window.innerWidth || 400) < 700) MV.zoom = 1.8; }
   var zona = document.querySelector('.mapa-zona'), giro = zona && zona.querySelector('.mv-giro'), sv = giro && giro.querySelector('svg'); if (!sv) return;
   var zw = zona.clientWidth, zh = zona.clientHeight; if (!zw || !zh) return;
-  // La hoja de abajo tapa una parte: el mapa se acomoda a lo que queda a la vista (con la hoja cerrada).
-  var hoja = document.querySelector('[data-hoja]'); if (hoja && !hoja.classList.contains('abierta')) MV.hojaH = hoja.offsetHeight;
-  var hh = Math.min(MV.hojaH || 0, zh * 0.6), vh = Math.max(120, zh - hh);
-  var d = Math.ceil(Math.max(Math.hypot(zw, vh), vh + 2 * hh, zw));
-  giro.style.width = d + 'px'; giro.style.height = d + 'px'; giro.style.left = Math.round((zw - d) / 2) + 'px'; giro.style.top = Math.round((vh - d) / 2) + 'px';
+  var controles = document.querySelector('.hoja-acc');
+  var hh = controles ? controles.offsetHeight + 8 : 0, vh = Math.max(120, zh - hh);
+  var d = Math.ceil(Math.hypot(zw, zh + hh));
+  giro.style.width = d + 'px'; giro.style.height = d + 'px'; giro.style.left = (zw - d) / 2 + 'px'; giro.style.top = (vh - d) / 2 + 'px';
   MV.box = { w: d, h: d, fw: zw, fh: vh };
   sv.setAttribute('viewBox', mvVista('inicio'));
   brPintar();
@@ -3849,7 +3883,11 @@ function cercaLista() {
   return { desde: y ? '' : 'parque', muy: out.filter(function (x) { return x.d <= 1; }).slice(0, 12), cerca: out.filter(function (x) { return x.d >= 2 && x.d <= 3; }).slice(0, 12) };
 }
 function cercaHTML() {
-  var z = Z(), c = cercaLista();
+  var z = Z();
+  if (MV.yo && isFinite(MV.yo.av) && !mvYoDentro()) {
+    return '<aside class="cerca" data-cerca-lista><p class="note">' + esc(z.hjSinCobertura) + '</p></aside>';
+  }
+  var c = cercaLista();
   var fila = function (x) { var cu = x.d; return '<button type="button" class="cerca-item' + (MV.sel === x.k ? ' sel' : '') + '" data-cerca="' + esc(x.k) + '"><i style="background:' + grupoColor(x.cat) + '"></i><span><b>' + esc(x.n) + '</b><small>' + esc(cu === 0 ? z.cercaAqui : z.cercaCuadras(cu)) + '</small></span></button>'; };
   return '<aside class="cerca" data-cerca-lista aria-label="' + esc(z.cercaTit) + '"><div class="cerca-head"><b>' + esc((c.desde === 'parque' ? z.cercaDesdeParque : z.cercaTit) + (MV.cat !== 'all' ? ' · ' + grupoNombre(MV.cat) : '')) + '</b></div>' +
     (c.muy.length ? '<p class="cerca-grupo">' + esc(z.cercaMuy) + '</p>' + c.muy.map(fila).join('') : '') +
@@ -3928,14 +3966,10 @@ function mvCard() {
   return '<div class="mv-card" data-mv-card="' + esc(k) + '">' + body + '<button type="button" class="mv-cerrar" data-mv-cerrar aria-label="' + esc(t.close) + '">×</button></div>';
 }
 // Tocar el mapa: un ícono abre su tarjeta; con «Poner pin», un toque en la cuadrícula pone el pin ahí.
-// De la pantalla al dibujo, deshaciendo el giro del mapa (5.0).
-function mvDesgira(dx, dy) { var a = (MV.rot || 0) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); return { x: dx * c - dy * n, y: dx * n + dy * c }; }
+// Usá la transformación real del SVG, también durante una transición de la brújula.
 function mvPuntoSVG(sv, e) {
-  var vb = sv.viewBox && sv.viewBox.baseVal; if (!vb || !vb.width) return null;
-  var giro = sv.closest('.mv-giro'), host = giro || sv, r = host.getBoundingClientRect(), sw = sv.clientWidth || r.width, sh = sv.clientHeight || r.height;
-  var d = { x: e.clientX - (r.left + r.width / 2), y: e.clientY - (r.top + r.height / 2) }; if (giro) d = mvDesgira(d.x, d.y);
-  var esc_ = Math.min(sw / vb.width, sh / vb.height), ox = (sw - vb.width * esc_) / 2, oy = (sh - vb.height * esc_) / 2;
-  return { x: vb.x + (sw / 2 + d.x - ox) / esc_, y: vb.y + (sh / 2 + d.y - oy) / esc_ };
+  var matriz = sv.getScreenCTM();
+  return matriz ? new DOMPoint(e.clientX, e.clientY).matrixTransform(matriz.inverse()) : null;
 }
 function mvTocar(e) {
   var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv) return false;
@@ -3949,53 +3983,122 @@ function mvTocar(e) {
     openDialog(pinForm(geo.lat, geo.lng)); return true;
   }
   if (mvCtx(sv) === 'inicio' && !MV.marcando) {
+    if (g && e.detail === 0) { mvEncender(g.getAttribute('data-mv')); return true; }
     var cerca = mvMasCerca(e.clientX, e.clientY, 24); if (cerca) { mvEncender(cerca); return true; }
     var q2 = mvPuntoSVG(sv, e); if (!q2) return true;
     var av2 = MAP.avs + 0.5 - (q2.x - MAP.ox) / MAP.cw, ca2 = (q2.y - MAP.oy) / MAP.ch + 0.5, ra = Math.round(av2), rc = Math.round(ca2);
     if (Math.abs(av2 - ra) < 0.22 && Math.abs(ca2 - rc) < 0.22) { av2 = ra; ca2 = rc; }
-    MV.toque = { av: av2, ca: ca2, fuera: !enMapa(av2, ca2) }; MV.sel = ''; tick(); render({ keep: true }); return true;
+    MV.toque = { av: av2, ca: ca2, fuera: !enMapa(av2, ca2) }; MV.sel = ''; MV.lista = false; tick(); render({ keep: true }); return true;
   }
   if (g && MV.marcando) { var tr = g.transform && g.transform.baseVal && g.transform.baseVal.numberOfItems ? g.transform.baseVal.getItem(0).matrix : null; if (tr) { MV.cx = tr.e; MV.cy = tr.f; sv.setAttribute('viewBox', mvVista('inicio')); marcaActualiza(); } return true; }
   if (g) { mvEncender(g.getAttribute('data-mv')); return true; }
   return false;
 }
-// Acercar con dos dedos (o doble toque, o la rueda en la compu) dejando quieto el punto que está bajo los dedos.
-var MVPZ = { p: {}, ini: null, tap: null };
+// El arrastre, el pellizco y el lápiz se turnan sobre el mismo SVG.
+var GESTO = { dedos: new Map(), svg: null, arrastre: null, pinza: null, tap: null, movio: false, omite: 0, giro: null, renderPendiente: false };
 function mvZoomEn(sv, ctx, z, px, py, ancla) {
   if (!ancla) return;
-  if (MV.cx === null) { var cc = mvCentroDe(ctx, sv.viewBox.baseVal); MV.cx = cc.x; MV.cy = cc.y; }
-  MV.zoom = Math.max(1, Math.min(4, z));
+  var q = mvPuntoSVG(sv, { clientX: px, clientY: py }); if (!q) return;
+  var centro = mvCentroDe(sv.viewBox.baseVal), zoom = Math.max(1, Math.min(4, z)), factor = MV.zoom / zoom;
+  MV.zoom = zoom;
+  MV.cx = ancla.x - (q.x - centro.x) * factor;
+  MV.cy = ancla.y - (q.y - centro.y) * factor;
   sv.setAttribute('viewBox', mvVista(ctx));
-  var q = mvPuntoSVG(sv, { clientX: px, clientY: py }); if (q) { MV.cx += ancla.x - q.x; MV.cy += ancla.y - q.y; sv.setAttribute('viewBox', mvVista(ctx)); }
+  // Usá lo que quedó visible después de aplicar los límites.
+  var visible = mvCentroDe(sv.viewBox.baseVal); MV.cx = visible.x; MV.cy = visible.y;
   if (MV.marcando) marcaActualiza();
 }
-document.addEventListener('pointerdown', function (e) {
-  var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || MV.poniendo) return;
-  MVPZ.p[e.pointerId] = { x: e.clientX, y: e.clientY };
-  var ids = Object.keys(MVPZ.p);
-  if (ids.length === 2) { var a = MVPZ.p[ids[0]], b = MVPZ.p[ids[1]], cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-    MVPZ.ini = { sv: sv, ctx: mvCtx(sv), d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), z: MV.zoom, ancla: mvPuntoSVG(sv, { clientX: cx, clientY: cy }) }; MVDRAG = null; MVPZ.tap = null; }
-});
-document.addEventListener('pointermove', function (e) {
-  if (!MVPZ.p[e.pointerId]) return; MVPZ.p[e.pointerId] = { x: e.clientX, y: e.clientY };
-  var ids = Object.keys(MVPZ.p); if (!MVPZ.ini || ids.length < 2) return;
-  var a = MVPZ.p[ids[0]], b = MVPZ.p[ids[1]], d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
-  mvZoomEn(MVPZ.ini.sv, MVPZ.ini.ctx, MVPZ.ini.z * d / MVPZ.ini.d, (a.x + b.x) / 2, (a.y + b.y) / 2, MVPZ.ini.ancla);
-});
-function mvSuelta(e) {
-  var p = MVPZ.p[e.pointerId]; if (!p) return; delete MVPZ.p[e.pointerId];
-  if (MVPZ.ini) { if (Object.keys(MVPZ.p).length < 2) { MVPZ.ini = null; MVDRAG = { sinClic: Date.now() }; } return; }
-  // Doble toque en un lugar sin punto: acerca ahí.
-  var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || e.type !== 'pointerup' || (e.target.closest && e.target.closest('[data-mv]')) || (MVDRAG && MVDRAG.sinClic)) { MVPZ.tap = null; return; }
-  var now = Date.now(), t0 = MVPZ.tap;
-  if (t0 && now - t0.t < 320 && Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 30) { MVPZ.tap = null; mvZoomEn(sv, mvCtx(sv), MV.zoom * 1.8, e.clientX, e.clientY, mvPuntoSVG(sv, e)); MVDRAG = { sinClic: now }; return; }
-  MVPZ.tap = { t: now, x: e.clientX, y: e.clientY };
+function mvDosDedos() {
+  var p = GESTO.dedos.values(), a = p.next().value, b = p.next().value;
+  return { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2, distancia: Math.max(10, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)) };
 }
+function mvFinGesto() {
+  GESTO.dedos.clear();
+  if (GESTO.giro) GESTO.giro.classList.remove('tocando');
+  GESTO.svg = GESTO.arrastre = GESTO.pinza = GESTO.giro = null;
+  GESTO.movio = false;
+  if (GESTO.renderPendiente) {
+    GESTO.renderPendiente = false;
+    requestAnimationFrame(function () { if (S.view === 'inicio') render({ keep: true }); });
+  }
+}
+function mvInicioGesto(e) {
+  var sv = e.target.closest && e.target.closest('[data-mv-svg]');
+  if (!sv || e.button > 0 || MV.poniendo) return;
+  if (GESTO.svg && !GESTO.svg.isConnected) { dibujoCancela(); mvFinGesto(); }
+  if (GESTO.svg && GESTO.svg !== sv) return;
+  GESTO.svg = sv;
+  GESTO.dedos.set(e.pointerId, e);
+  if (GESTO.dedos.size === 1) {
+    GESTO.omite = 0;
+    GESTO.giro = sv.closest('.mv-giro');
+    if (GESTO.giro) {
+      var actual = getComputedStyle(GESTO.giro).transform;
+      GESTO.giro.classList.add('tocando'); GESTO.giro.style.transform = actual;
+    }
+    if (MV.dibujando && mvCtx(sv) === 'inicio') dibujoEmpieza(sv, e);
+    else if (mvCtx(sv) === 'inicio' || MV.zoom > 1) GESTO.arrastre = { origen: e, ancla: mvPuntoSVG(sv, e) };
+  } else if (GESTO.dedos.size === 2) {
+    dibujoCancela();
+    var m = mvDosDedos();
+    GESTO.pinza = { ancla: mvPuntoSVG(sv, m), distancia: m.distancia, zoom: MV.zoom };
+    GESTO.arrastre = GESTO.tap = null;
+    GESTO.movio = true;
+  }
+}
+function mvMueveGesto(e) {
+  if (!GESTO.dedos.has(e.pointerId)) return;
+  var sv = GESTO.svg;
+  if (!sv.isConnected) { dibujoCancela(); mvFinGesto(); return; }
+  GESTO.dedos.set(e.pointerId, e);
+  if (GESTO.pinza) {
+    var m = mvDosDedos(), p = GESTO.pinza;
+    mvZoomEn(sv, mvCtx(sv), p.zoom * m.distancia / p.distancia, m.clientX, m.clientY, p.ancla);
+  } else if (DIB) dibujoAvanza(e);
+  else if (GESTO.arrastre) {
+    var a = GESTO.arrastre;
+    if (!GESTO.movio && Math.hypot(e.clientX - a.origen.clientX, e.clientY - a.origen.clientY) <= 4) return;
+    GESTO.movio = true; GESTO.tap = null;
+    mvZoomEn(sv, mvCtx(sv), MV.zoom, e.clientX, e.clientY, a.ancla);
+  }
+}
+function mvSuelta(e) {
+  if (!GESTO.dedos.delete(e.pointerId)) return;
+  var sv = GESTO.svg, giro = GESTO.giro, cancelado = e.type === 'pointercancel';
+  if (GESTO.pinza && GESTO.dedos.size === 1) {
+    GESTO.pinza = null;
+    if (!MV.dibujando) {
+      var dedo = GESTO.dedos.values().next().value;
+      GESTO.arrastre = { origen: dedo, ancla: mvPuntoSVG(sv, dedo) };
+    }
+  } else if (GESTO.pinza && GESTO.dedos.size >= 2) {
+    var m = mvDosDedos();
+    GESTO.pinza = { ancla: mvPuntoSVG(sv, m), distancia: m.distancia, zoom: MV.zoom };
+  }
+  if (GESTO.dedos.size) return;
+  var movimiento = GESTO.movio, dibujo = !!DIB, ahora = Date.now();
+  mvFinGesto();
+  if (giro && giro.isConnected) brAplicar(false);
+  if (dibujo) { if (cancelado) dibujoCancela(); else dibujoTermina(); return; }
+  if (cancelado || movimiento || !sv.isConnected) { GESTO.tap = null; GESTO.omite = ahora; return; }
+  // Los lugares se pueden tocar dos veces sin activar el zoom.
+  if (e.target.closest && e.target.closest('[data-mv]')) { GESTO.tap = null; return; }
+  var t0 = GESTO.tap;
+  if (t0 && t0.ctx === mvCtx(sv) && ahora - t0.t < 320 && Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 30) {
+    GESTO.tap = null; GESTO.omite = ahora;
+    mvZoomEn(sv, mvCtx(sv), MV.zoom * 1.8, e.clientX, e.clientY, mvPuntoSVG(sv, e)); return;
+  }
+  GESTO.tap = { t: ahora, ctx: mvCtx(sv), x: e.clientX, y: e.clientY };
+}
+document.addEventListener('pointerdown', mvInicioGesto);
+document.addEventListener('pointermove', mvMueveGesto);
 document.addEventListener('pointerup', mvSuelta);
 document.addEventListener('pointercancel', mvSuelta);
+window.addEventListener('blur', function () { if (GESTO.svg) { dibujoCancela(); mvFinGesto(); brAplicar(false); } });
 document.addEventListener('wheel', function (e) {
   var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || mvCtx(sv) !== 'inicio') return;
-  e.preventDefault(); mvZoomEn(sv, 'inicio', MV.zoom * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY, mvPuntoSVG(sv, e));
+  e.preventDefault();
+  mvZoomEn(sv, 'inicio', MV.zoom * Math.exp(-e.deltaY * 0.0025), e.clientX, e.clientY, mvPuntoSVG(sv, e));
 }, { passive: false });
 // El punto del mapa más cercano a donde tocó el dedo (así dos puntos juntos no se tapan).
 function mvMasCerca(x, y, rmax) {
@@ -4016,19 +4119,17 @@ var BR = { activo: false, crudo: null, off: 0, up: 0, lock: false };
 function brNorm(a) { return ((a % 360) + 540) % 360 - 180; }
 function brLectura(e) {
   var h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null);
-  if (h == null || !isFinite(h)) return; BR.crudo = h; if (BR.lock) return;
+  if (h == null || !isFinite(h)) return; BR.crudo = h; if (BR.lock || GESTO.dedos.size) return;
   BR.up += brNorm(h + BR.off - BR.up) * 0.3; brAplicar(false);
 }
 function brAplicar(suave) {
   MV.rot = BR.up;
   var g = document.querySelector('.mv-giro'); if (g) { g.classList.toggle('suave', !!suave); g.style.transform = 'rotate(' + (-BR.up).toFixed(2) + 'deg)'; }
-  brPintar(suave);
+  brPintar();
 }
-function brPintar(suave) {
-  var hz = document.querySelector('[data-horizonte]'); if (!hz) return;
-  hz.classList.toggle('suave', !!suave);
-  [].forEach.call(hz.querySelectorAll('[data-rumbo]'), function (el) { var rel = brNorm(+el.getAttribute('data-rumbo') - BR.up); el.style.left = Math.max(6, Math.min(94, 50 + rel / 180 * 50)).toFixed(2) + '%'; el.classList.toggle('lejos', Math.abs(rel) > 110); });
-  var n = hz.querySelector('[data-br-norte]'); if (n) n.style.transform = 'rotate(' + (-BR.up).toFixed(1) + 'deg)';
+function brPintar() {
+  var n = document.querySelector('[data-br-norte]');
+  if (n) n.style.transform = 'rotate(' + (-BR.up).toFixed(1) + 'deg)';
 }
 function brEncender(luego) {
   var go = function () { window.addEventListener('deviceorientationabsolute', brLectura); window.addEventListener('deviceorientation', brLectura); BR.activo = true; if (luego) luego(); };
@@ -4046,9 +4147,9 @@ function brBloquear() { BR.lock = !BR.lock; if (!BR.lock && BR.crudo != null) BR
 function brBotones() { var b = document.querySelector('[data-br-bloquear]'); if (b) { b.setAttribute('aria-pressed', String(BR.lock)); b.textContent = BR.lock ? Z().brDesbloq : Z().brBloq; } var t = document.querySelector('[data-br-estado]'); if (t) t.textContent = BR.lock ? Z().brBloqueado : BR.activo ? '' : Z().brApaga; }
 function horizonteHTML() {
   var z = Z(), refs = REFS.filter(function (r) { return isFinite(r.rumbo) && (r.tipo === 'volcan' || r.tipo === 'cerro'); });
-  return '<div class="horizonte" data-horizonte aria-label="' + esc(z.brujulaLbl || 'Brújula del paisaje') + '">' +
-    refs.map(function (r) { var corto = r.nombre.replace(/^Volc[aá]n de /, '').replace(/^Cerro de la /, ''); return '<div class="hz-ref tipo-' + r.tipo + '" data-rumbo="' + r.rumbo + '"><svg width="' + (r.tipo === 'volcan' ? 64 : 34) + '" height="' + (r.tipo === 'volcan' ? 34 : 18) + '" viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L26 6 L32 2 L38 6 L64 34 Z"/></svg><span>' + esc(corto) + (r.aprox ? ' ≈' : '') + '</span></div>'; }).join('') +
-    '<span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
+  return '<div class="horizonte" data-horizonte aria-label="' + esc(z.brujulaLbl || 'Brújula del paisaje') + '"><div class="hz-paisaje">' +
+    refs.map(function (r) { var corto = r.nombre.replace(/^Volc[aá]n de /, '').replace(/^Cerro de la /, ''); return '<div class="hz-ref tipo-' + r.tipo + '" data-rumbo="' + r.rumbo + '"><svg width="' + (r.tipo === 'volcan' ? 39 : 34) + '" height="' + (r.tipo === 'volcan' ? 23 : 17) + '" viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L26 6 L32 2 L38 6 L64 34 Z"/></svg><span>' + esc(corto) + (r.aprox ? ' ≈' : '') + '</span></div>'; }).join('') +
+    '</div><span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
     '<div class="hz-btns"><span class="hz-estado" data-br-estado>' + esc(BR.lock ? z.brBloqueado : BR.activo ? '' : z.brApaga) + '</span><button type="button" class="hz-btn" data-br-fijar>' + esc(z.brFijar) + '</button><button type="button" class="hz-btn" data-br-bloquear aria-pressed="' + BR.lock + '">' + esc(BR.lock ? z.brDesbloq : z.brBloq) + '</button></div></div>';
 }
 // ---------- Perfiles de prueba (5.0) ----------
@@ -4065,40 +4166,43 @@ function perfilRenombrar(nombre) {
   m[USUARIO] = nombre; try { localStorage.setItem('naihual.perfil.nombres', JSON.stringify(m)); } catch (e) {}
   perfilActual().nombre = nombre; closeDialog(); render({ keep: true });
 }
-// Arrastrar para moverse cuando el mapa está acercado.
-var MVDRAG = null;
-document.addEventListener('pointerdown', function (e) { var sv = e.target.closest && e.target.closest('[data-mv-svg]'); if (!sv || (MV.zoom <= 1 && mvCtx(sv) !== 'inicio') || MV.poniendo || MV.dibujando) return; var vb = sv.viewBox.baseVal, ctx = mvCtx(sv), cc = mvCentroDe(ctx, vb); MVDRAG = { sv: sv, ctx: ctx, x: e.clientX, y: e.clientY, cx: cc.x, cy: cc.y, k: vb.width / (sv.clientWidth || sv.getBoundingClientRect().width), movio: false }; });
-document.addEventListener('pointermove', function (e) { if (!MVDRAG || !MVDRAG.sv) return; var dx = e.clientX - MVDRAG.x, dy = e.clientY - MVDRAG.y; if (Math.abs(dx) + Math.abs(dy) > 4) MVDRAG.movio = true; if (!MVDRAG.movio) return; if (MVDRAG.ctx === 'inicio') { var dd = mvDesgira(dx, dy); dx = dd.x; dy = dd.y; } MV.cx = MVDRAG.cx - dx * MVDRAG.k; MV.cy = MVDRAG.cy - dy * MVDRAG.k; MVDRAG.sv.setAttribute('viewBox', mvVista(MVDRAG.ctx)); if (MV.marcando) marcaActualiza(); });
-document.addEventListener('pointerup', function () { MVDRAG = MVDRAG && MVDRAG.movio ? { sinClic: Date.now() } : null; });
-
 // ===================== INICIO · el mapa (FIJA 29-nov, B17) =====================
 // Primero ubicarse: «¿Dónde estoy?» (GPS o un punto que conozcás), el mapa dibujado con tu punto, filtros e íconos sin nombre.
 var PIN_SVG = '<svg viewBox="0 0 36 50" width="40" height="56"><ellipse cx="18" cy="48" rx="7" ry="2.5" fill="rgba(0,0,0,.25)"/><path d="M18 47S4 29.5 4 18a14 14 0 0 1 28 0c0 11.5-14 29-14 29z" style="fill:var(--anil)" stroke="#fff" stroke-width="2.5"/><circle cx="18" cy="18" r="5.5" fill="#fff"/></svg>';
+function mapaCerca(on) {
+  MV.lista = on; render({ keep: true });
+  var boton = document.querySelector(on ? '[data-cerca-cerrar]' : '[data-hoja-toggle]');
+  if (boton) boton.focus({ preventScroll: true });
+}
 function inicioHTML() {
   var t = T(), z = Z(), y = MV.yo, lang = L(), tq = MV.toque;
   var filtros = [['all', t.feedAll, '']].concat(GRUPOS.map(function (g) { return [g.k, g[lang] || g.es, g.color]; }));
   var dt = tq ? (tq.fuera ? { tipo: 'fuera', txt: z.hjFuera } : dondeTexto(tq.av, tq.ca)) : null;
-  var sup = MV.buscando ? z.dBuscando : tq ? z.hjTocaste : (MV.msg ? '' : y ? z.hjEstas : '');
-  var txt = tq ? dt.txt : (MV.msg || (y ? y.txt : z.hjToca)), fuera = (tq && tq.fuera) || (!tq && !MV.msg && !!y && y.tipo === 'fuera');
+  var sup = tq ? z.hjTocaste : (!MV.msg && y && y.tipo !== 'fuera' && !MV.buscando ? z.hjEstas : '');
+  var txt = MV.buscando ? z.dBuscando : tq ? dt.txt : (MV.msg || (y ? y.txt : ''));
+  var fuera = !MV.buscando && (tq ? tq.fuera : !MV.msg && y && y.tipo === 'fuera');
   var aviso = MV.poniendo && BETA_ON ? '<p class="mv-aviso" data-pin-hint role="status"><span>' + esc(z.pinToca) + '</span><button type="button" class="btn sm" data-pin-modo aria-pressed="true">' + esc(z.pinCancelar) + '</button></p>' : '';
-  var ruta = JUEGO.jugando ? '<button type="button" class="btn hj-ruta activa" data-juego-fin>' + esc(z.hjParar) + '</button>' : '<button type="button" class="btn hj-ruta" data-juego-ini>' + icon('nav', 'sm') + esc(z.hjRuta) + '</button>';
+  var ruta = JUEGO.jugando ? '<button type="button" class="btn hj-ruta activa" data-juego-fin>' + esc(z.hjParar) + '</button>' : '<button type="button" class="btn hj-ruta" data-juego-ini>' + esc(z.hjRuta) + '</button>';
   var hoja = '<div class="hoja' + (MV.lista ? ' abierta' : '') + '" data-hoja>' +
-    '<button type="button" class="hoja-asa" data-hoja-toggle aria-expanded="' + !!MV.lista + '" aria-label="' + esc(MV.lista ? z.hjMenos : z.hjMas) + '"><span></span></button>' +
-    '<div class="home-top hoja-top">' + aviso +
-      '<div class="hoja-tit">' + (sup ? '<span class="hoja-sup">' + esc(sup) + '</span>' : '') + '<p class="donde-txt' + (fuera ? ' fuera' : '') + (y && y.aprox && !tq ? ' aprox' : '') + '" data-donde-txt="' + (y ? esc(y.tipo || 'ref') : '') + '" role="status">' + esc(txt) + (!tq && y && y.gps && y.acc && !fuera ? ' <span class="donde-acc">±' + y.acc + ' m</span>' : '') + '</p></div>' +
-      '<div class="hoja-acc"><button type="button" class="btn anil hj-aqui" data-marca-aqui' + (tq && !tq.fuera ? '' : ' disabled') + '>' + icon('pin', 'sm') + esc(z.mkAqui) + '</button>' + ruta +
-      '<button type="button" class="btn hj-gps" id="donde-btn" data-donde' + (MV.buscando ? ' aria-busy="true"' : '') + ' aria-label="' + esc(z.hjGps) + '" title="' + esc(z.hjGps) + '"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>' +
+    '<div class="hoja-top">' + aviso +
+      '<div class="hoja-tit"' + (!txt || MV.lista ? ' hidden' : '') + '><div>' + (sup ? '<span class="hoja-sup">' + esc(sup) + '</span>' : '') +
+      '<p class="donde-txt' + (fuera ? ' fuera' : '') + (y && y.aprox && !tq ? ' aprox' : '') + '" data-donde-txt="' + (y ? esc(y.tipo || 'ref') : '') + '" role="status">' + esc(txt) +
+      (!tq && y && y.gps && y.acc && !fuera && !MV.msg && !MV.buscando ? ' <span class="donde-acc">±' + y.acc + ' m</span>' : '') + '</p></div>' +
+      '<button type="button" class="btn anil" data-marca-aqui' + (tq && !tq.fuera ? '' : ' hidden disabled') + '>' + esc(z.mkAqui) + '</button></div>' +
+    '</div>' +
+    '<section class="hoja-mas" id="mapa-cerca" aria-label="' + esc(z.hjCerca) + '"' + (!MV.lista ? ' hidden' : '') + '>' +
+      '<div class="hoja-cabecera"><b>' + esc(z.hjCerca) + '</b><button type="button" class="btn" data-cerca-cerrar>' + esc(t.close) + '</button></div>' +
       '<div class="chips mv-filtros" role="group" aria-label="' + esc(t.filtersLabel) + '">' +
         '<button type="button" class="chip" data-hambre aria-pressed="' + (MV.cat === 'comer') + '">' + icon('coffee', 'sm') + esc(z.hambre) + '</button>' +
         filtros.map(function (f) { return '<button type="button" class="chip" data-mvfiltro="' + f[0] + '" aria-pressed="' + (MV.cat === f[0]) + '">' + (f[2] ? '<i class="chip-dot" style="background:' + f[2] + '"></i>' : '') + esc(f[1]) + '</button>'; }).join('') +
         '<button type="button" class="chip" data-caminar>' + icon('nav', 'sm') + esc(z.caminar) + '</button></div>' +
-    '</div>' +
-    '<div class="hoja-mas">' + cercaHTML() +
-      '<div class="hoja-bloque"><p class="cerca-grupo">' + esc(z.hjConocidos) + '</p><div class="chips" data-donde-refs>' + refsDisponibles().map(function (id) { return '<button type="button" class="chip" data-donde-ref="' + id + '">' + esc(P[id].name) + '</button>'; }).join('') + '</div></div>' +
       '<div class="hoja-bloque abajo-fila"><div class="modo-seg" role="group" aria-label="' + esc(z.modoLabel) + '"><button type="button" data-modo="abierto" aria-pressed="' + !enJuego() + '">' + esc(z.modoAbierto) + '</button><button type="button" data-modo="juego" aria-pressed="' + enJuego() + '">' + esc(z.modoJuego) + '</button></div>' +
         (TRAZO.length ? '<button type="button" class="btn sm ghost" data-trazo-borrar>' + esc(z.hjBorrarCamino) + '</button>' : '') + (DIBUJO.length ? '<button type="button" class="btn sm ghost" data-dibujo-borrar>' + esc(z.dbBorrar(DIBUJO.length)) + '</button>' : '') + '</div>' +
-      juegoHTML() + '<div class="hoja-bloque">' + agHTML() + '</div>' +
-    '</div></div>';
+      juegoHTML() + '<div class="hoja-bloque">' + agHTML() + '</div>' + cercaHTML() +
+      '<div class="hoja-bloque"><p class="cerca-grupo">' + esc(z.hjConocidos) + '</p><div class="chips" data-donde-refs>' + refsDisponibles().map(function (id) { return '<button type="button" class="chip" data-donde-ref="' + id + '">' + esc(P[id].name) + '</button>'; }).join('') + '</div></div>' +
+    '</section>' +
+    '<div class="home-top hoja-acc"><button type="button" class="btn anil hj-gps" id="donde-btn" data-donde' + (MV.buscando ? ' aria-busy="true"' : '') + '><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>' + esc(z.hjMiUbicacion) + '</button>' +
+      '<button type="button" class="btn hoja-asa" data-hoja-toggle aria-controls="mapa-cerca" aria-expanded="' + !!MV.lista + '">' + esc(z.hjCerca) + '</button>' + ruta + '</div></div>';
   // La hoja va primero en el código (con el teclado se llega antes a sus botones); en pantalla queda abajo.
   var lapiz = MV.dibujando ? '<div class="mv-dibujo-bar" data-dibujo-bar role="status"><span>' + esc(z.dbAyuda) + '</span><div class="row">' + (DIBUJO.length ? '<button type="button" class="btn sm" data-dibujo-deshacer>' + esc(z.dbDeshacer) + '</button>' : '') + '<button type="button" class="btn sm primary" data-dibujar aria-pressed="true">' + esc(z.dbListo) + '</button></div></div>'
     : '<button type="button" class="mv-lapiz" data-dibujar aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>' + esc(z.dbBtn) + '</button>';
@@ -4397,6 +4501,9 @@ function render(opts) {
   // opts: { keep } redibuja sin animar · { scroll } baja al último mensaje · {} entra con animación.
   opts = opts || { keep: true };
   var t = T(), v = S.view;
+  if (v === 'inicio' && opts.keep && GESTO.svg && GESTO.svg.isConnected && GESTO.dedos.size) {
+    GESTO.renderPendiente = true; return;
+  }
   document.documentElement.lang = S.lang;
   ['es', 'en'].forEach(function (l) { document.getElementById('lang-' + l).setAttribute('aria-pressed', String(S.lang === l)); });
   if (SOLO_AGENTE[v] && !BETA_ON) v = S.view = 'inicio';
@@ -4422,7 +4529,10 @@ function render(opts) {
     return (i === 1 ? '<button type="button" class="chip switch" data-next>' + icon('shuffle', 'sm') + esc(t.switchChip) + '</button>' : '') + '<button type="button" class="chip' + (c[0] === 'cafe' ? ' pilot' : '') + '" data-chip="' + c[0] + '">' + esc(c[1]) + '</button>';
   }).join('');
   var hadFocus = document.activeElement && document.activeElement.id === 'fq', caret = hadFocus ? document.activeElement.selectionStart : 0;
+  var hojaAnterior = v === 'inicio' && MV.lista && main.querySelector('.hoja-mas:not([hidden])');
+  var hojaScroll = opts.keep && hojaAnterior ? hojaAnterior.scrollTop : 0;
   main.innerHTML = (VIEWS[v] || inicioHTML)(opts.scroll);
+  if (hojaScroll) main.querySelector('.hoja-mas').scrollTop = hojaScroll;
   document.body.classList.toggle('en-mapa', v === 'inicio');
   var tb = document.querySelector('.topbar'); if (tb) document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px');
   if (v === 'inicio') { mvAjusta(); requestAnimationFrame(mvAjusta); brBotones(); }
@@ -4530,9 +4640,9 @@ var ACTIONS = [
   ['data-caminar', function () { nav('rutas'); }],
   ['data-mvfiltro', function (v) { MV.cat = v === 'all' || GRUPO_K[v] || CATS[v] ? v : 'all'; MV.sel = ''; tick(); render({ keep: true }); }],
   ['data-mv-zoom', function (v) { mvZoom(+v); }],
-  ['data-cerca', function (v) { mvEncender(v); }],
+  ['data-cerca', function (v) { if (MV.lista) mapaCerca(false); mvEncender(v); }],
   ['data-ag-panel', function () { MV.agente = !MV.agente; render({ keep: true }); }],
-  ['data-hoja-toggle', function () { MV.lista = !MV.lista; render({ keep: true }); }],
+  ['data-hoja-toggle', function () { mapaCerca(!MV.lista); }],
   ['data-trazo-borrar', function () { TRAZO = []; trazoGuardar(); render({ keep: true }); }],
   ['data-dibujar', function () { MV.dibujando = !MV.dibujando; MV.toque = null; MV.sel = ''; DIB = null; MV.lista = false; tick(); render({ keep: true }); }],
   ['data-dibujo-deshacer', function () { DIBUJO.pop(); dibujoGuardar(); render({ keep: true }); }],
@@ -4545,8 +4655,8 @@ var ACTIONS = [
   ['data-modo', function (v) { MV.modo = v === 'juego' ? 'juego' : 'abierto'; try { localStorage.setItem(MODO_LS, MV.modo); } catch (e) {} MV.sel = ''; tick(); render({ keep: true }); }],
   ['data-juego-ini', function () { juegoEmpezar(); }],
   ['data-juego-fin', function () { juegoParar(); }],
-  ['data-cerca-cerrar', function () { MV.lista = false; render({ keep: true }); }],
-  ['data-cerca-abrir', function () { MV.lista = true; render({ keep: true }); }],
+  ['data-cerca-cerrar', function () { mapaCerca(false); }],
+  ['data-cerca-abrir', function () { mapaCerca(true); }],
   ['data-mv-cerrar', function () { if (MV.sel) mvEncender(MV.sel); }],
   ['data-marca-nueva', function () { marcaAbrir(); }],
   ['data-marca-editar', function (v) { if (CAMPO.map) CAMPO.map.closePopup(); marcaEditar(v); }],
@@ -4582,13 +4692,20 @@ var ACTIONS = [
 ];
 var ACTION_SEL = ACTIONS.map(function (x) { return '[' + x[0] + ']'; }).join(',');
 document.addEventListener('click', function (e) {
-  if (MVDRAG && MVDRAG.sinClic) { var arrastro = Date.now() - MVDRAG.sinClic < 400; MVDRAG = null; if (arrastro) return; }
+  if (GESTO.omite && e.target.closest('[data-mv-svg]')) {
+    var arrastro = Date.now() - GESTO.omite < 400;
+    GESTO.omite = 0;
+    if (arrastro) return;
+  }
   if (mvTocar(e)) return;
   var el = e.target.closest(ACTION_SEL); if (!el) return;
   for (var i = 0; i < ACTIONS.length; i++) if (el.hasAttribute(ACTIONS[i][0])) { ACTIONS[i][1](el.getAttribute(ACTIONS[i][0]), e, el); return; }
 });
 // Los íconos del mapa también se abren con el teclado.
 document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && S.view === 'inicio' && MV.lista && !document.getElementById('dlg').open && !MV.sel) {
+    mapaCerca(false); return;
+  }
   if (e.key !== 'Enter' && e.key !== ' ') return;
   var el = e.target.closest && e.target.closest('.map [data-ref], [data-mv]'); if (!el) return;
   e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
