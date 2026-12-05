@@ -28,6 +28,7 @@ Estas reglas valen para cualquier IA (Claude, ChatGPT, Codex u otra) y van antes
 - Español de Guatemala (vos). Respuestas cortas, una cosa a la vez, sin palabras técnicas. Nunca le mandés código.
 - PAUSA = solo responder y anotar. CONSTRUYE = ejecutar. **FIJA = esto ya es final.**
 - Reportá con ✅ verificado · 🟡 construido sin probar · ❓ supongo.
+- **Cada paso que Diego tenga que hacer lleva el enlace exacto de dónde hacerlo** (pedido de Diego, 5-dic: «siempre con links en dónde debo hacerlo»). Por ejemplo, Cloudflare: https://dash.cloudflare.com/?to=/:account/workers/services/edit/naihual-ia/production.
 - **Al terminar cada tarea, el último renglón del mensaje es el enlace** (pedido de Diego, 30-nov: «nunca lo encuentro»): la app en línea https://diegosamgt-lang.github.io/nAIhual/ y, si falta que él publique, el enlace del pedido en GitHub. Siempre, aunque ya se haya mandado antes.
 
 ## El botón «es final» (FIJA)
