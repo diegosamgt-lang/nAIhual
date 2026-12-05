@@ -225,6 +225,27 @@ mock(() => okResp('{}'));
 r = await run(breq('GET', '/enlace?u=' + encodeURIComponent('https://malo.example/maps'), undefined, HC), EB); t('enlace: solo acepta enlaces de Google', r.s === 400 && calls.length === 0, r);
 r = await run(breq('GET', '/enlace?u=' + encodeURIComponent('https://www.google.com/maps/place/X/@14.55,-90.73,17z'), undefined, HC), EB); t('enlace largo: se lee sin salir a internet', r.s === 200 && r.j.lat === 14.55 && calls.length === 0, r.j);
 
+// ===== Calles dibujadas (2.2): cualquiera dibuja; entran para todos solo con dos agentes distintos =====
+W = await fresco(); KV = nuevoKV(); EB = { GEMINI_KEY: 'K', BUZON: KV };
+await run(breq('POST', '/buzon-clave', { nueva: 'palabra-de-calles' }), EB);
+const HK = { 'X-Naihual-Key': 'palabra-de-calles' };
+const trazo = [[14.5570, -90.7340], [14.5575, -90.7345], [14.5580, -90.7350]];
+r = await run(breq('POST', '/buzon/entrada', { doc: { tipo: 'calle', ref: 'dib-1', pts: trazo, aparato: 'ap-visitante01' } }), EB); const idCalle = r.j.id;
+t('calle: un visitante la manda sin palabra y queda en espera', r.s === 200 && typeof idCalle === 'string', r);
+r = await run(breq('POST', '/buzon/entrada', { doc: { tipo: 'calle', ref: 'dib-1', pts: trazo, aparato: 'ap-visitante01' } }), EB); t('calle: mandarla dos veces no la repite', r.j.id === idCalle, r);
+r = await run(breq('POST', '/buzon/entrada', { doc: { tipo: 'calle', ref: 'dib-2', pts: [[19.4, -99.1], [19.41, -99.1]], aparato: 'ap-visitante01' } }), EB); t('calle: fuera de Antigua no entra', r.s === 400, r);
+r = await run(breq('POST', '/buzon/entrada', { doc: { tipo: 'calle', ref: 'dib-3', pts: trazo, aparato: 'Diego' } }), EB); t('calle: sin número de teléfono válido no entra (nunca un nombre)', r.s === 400, r);
+r = await run(breq('GET', '/buzon'), EB); t('calle: en espera, el visitante no la ve en el mapa de todos', Array.isArray(r.j.cols.calles) && r.j.cols.calles.length === 0, r.j);
+r = await run(breq('POST', '/buzon-calle/' + idCalle, { aparato: 'ap-agenteuno1' }), EB); t('calle: aprobar sin la palabra → 401', r.s === 401, r);
+r = await run(breq('POST', '/buzon-calle/' + idCalle, { aparato: 'ap-visitante01' }, HK), EB); t('calle: el teléfono que la dibujó no la aprueba', r.s === 409 && r.j.error === 'propia', r);
+r = await run(breq('POST', '/buzon-calle/' + idCalle, { aparato: 'ap-agenteuno1' }, HK), EB); t('calle: primer agente → 1 de 2', r.s === 200 && r.j.votos === 1 && !r.j.aprobada, r);
+r = await run(breq('POST', '/buzon-calle/' + idCalle, { aparato: 'ap-agenteuno1' }, HK), EB); t('calle: el mismo agente no cuenta dos veces', r.s === 409 && r.j.error === 'ya_votaste', r);
+r = await run(breq('GET', '/buzon'), EB); t('calle: con una sola aprobación sigue sin verse', r.j.cols.calles.length === 0, r.j);
+r = await run(breq('POST', '/buzon-calle/' + idCalle, { aparato: 'ap-agentedos2' }, HK), EB); t('calle: segundo agente distinto → aprobada', r.s === 200 && r.j.votos === 2 && r.j.aprobada, r);
+r = await run(breq('GET', '/buzon'), EB); const pub = r.j.cols.calles;
+t('calle: aprobada, entra al mapa de todos (lectura pública)', pub.length === 1 && pub[0].pts.length === 3 && pub[0].ref === 'dib-1', r.j);
+t('calle: lo público no lleva los teléfonos de quién votó ni quién dibujó', !JSON.stringify(pub).includes('ap-'), pub);
+
 console.log('\n' + pass + ' de ' + (pass + fail));
 clearInterval(keep);
 process.exit(fail ? 1 : 0);

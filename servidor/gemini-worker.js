@@ -1,4 +1,4 @@
-/* nAIhual · servidor (Cloudflare Worker) · versión 2.1 (29-nov-2026: modo campo)
+/* nAIhual · servidor (Cloudflare Worker) · versión 2.2 (5-dic-2026: calles dibujadas que aprueban dos agentes; 2.1: modo campo)
    Hace dos cosas:
    1) IA: guarda la llave de Gemini (nunca va en el teléfono, B15). La app manda la plática y recibe la respuesta en JSON.
       Si un modelo tarda, sale otro a la par y gana el primero que contesta (antes esperaba 20 s por cada uno, en fila).
@@ -6,6 +6,8 @@
       - Cualquiera LEE solo lo marcado como público (pub: 1).
       - Solo quien tiene la palabra de agentes ESCRIBE, borra o lee lo privado.
       - Un visitante puede dejar una propuesta o una señal en «entrada»: nada de eso se publica hasta que un agente lo aprueba.
+      - Cualquiera puede dejar una calle dibujada (tipo «calle») en «entrada». Pasa a «calles» (pública) solo cuando la aprueban
+        dos teléfonos de agente distintos (/buzon-calle/<id>), y nunca el teléfono que la dibujó.
       La palabra de agentes se crea desde la app (Taller). Aquí solo se guarda su huella, nunca la palabra.
 
    La llave de Gemini: variable GEMINI_KEY (Settings → Variables). Si no existe, se usa LLAVE (solo en el editor de Cloudflare).
@@ -25,7 +27,7 @@ const BUENO = 30 * 60000;      // el modelo que ganó se prueba primero durante 
 const CASTIGO = 10 * 60000;    // el que falló o tardó va al final durante 10 minutos
 
 // «campo» = lo que levanta un agente caminando (marcas con foto y punto, tramos del recorrido). Es privado: el visitante nunca lo recibe.
-const COLECCIONES = { beta: 1500, galeria: 500, memoria: 200, aprendido: 800, entrada: 400, campo: 4000 }; // máximo de anotaciones por colección
+const COLECCIONES = { beta: 1500, galeria: 500, memoria: 200, aprendido: 800, entrada: 400, campo: 4000, calles: 500 }; // máximo de anotaciones por colección
 const MAX_DOC = 30000;         // letras por anotación (la memoria va en partes de 20,000)
 const MAX_FOTO = 2000000;      // bytes por foto (la app las achica antes)
 const ENTRADA_DIA = 150;       // propuestas y señales de visitantes por día
@@ -74,13 +76,32 @@ async function todoPublico(env) {
   const K = 'https://cache.naihual.invalid/publico';
   try { if (typeof caches !== 'undefined' && caches.default) { const hit = await caches.default.match(K); if (hit) return await hit.json(); } } catch (e) {}
   const cols = {};
-  for (const c of ['beta', 'galeria', 'memoria', 'aprendido']) cols[c] = publico(await leerCol(env, c));
+  for (const c of ['beta', 'galeria', 'memoria', 'aprendido', 'calles']) cols[c] = publico(await leerCol(env, c));
   try { if (typeof caches !== 'undefined' && caches.default) await caches.default.put(K, new Response(JSON.stringify(cols), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=30' } })); } catch (e) {}
   return cols;
 }
 // Lo único que un visitante puede dejar: una propuesta o una señal, solo texto, con forma fija.
+// Calle dibujada con el dedo: solo puntos dentro de los alrededores de Antigua, sin nombres de personas.
+const ANTIGUA = { lat: [14.50, 14.62], lng: [-90.80, -90.67] };
+const aparatoOk = (v) => /^ap-[a-z0-9]{8,30}$/.test(String(v || ''));
+function puntosCalle(pts) {
+  if (!Array.isArray(pts) || pts.length < 2 || pts.length > 300) return null;
+  const out = [];
+  for (const p of pts) {
+    if (!Array.isArray(p) || p.length < 2) return null;
+    const la = +p[0], ln = +p[1];
+    if (!Number.isFinite(la) || !Number.isFinite(ln) || la < ANTIGUA.lat[0] || la > ANTIGUA.lat[1] || ln < ANTIGUA.lng[0] || ln > ANTIGUA.lng[1]) return null;
+    out.push([+la.toFixed(6), +ln.toFixed(6)]);
+  }
+  return out;
+}
 function docEntrada(d) {
   if (!d || typeof d !== 'object') return null;
+  if (d.tipo === 'calle') {
+    const pts = puntosCalle(d.pts), ref = texto(d.ref, 40);
+    if (!pts || !ref || !aparatoOk(d.aparato)) return null;
+    return { tipo: 'calle', texto: 'Calle dibujada', ref, pts, aparato: d.aparato, votos: [], estado: 'espera', de: 'visitante' };
+  }
   const t = texto(d.texto, 400); if (!t) return null;
   if (d.tipo === 'senal') return { tipo: 'senal', texto: t, estado: d.estado === 'por_investigar' ? 'por_investigar' : 'por_confirmar', guia: texto(d.guia, 8), de: 'visitante' };
   if (d.tipo !== 'propuesta') return null;
@@ -125,6 +146,33 @@ async function buzon(req, env, url, reply, ip) {
     return reply({ ok: agente, candado: !!c }, agente || !c ? 200 : 401);
   }
 
+  // --- Aprobar una calle dibujada (solo agentes): dos teléfonos distintos, ninguno el que la dibujó ---
+  if (partes[0] === 'buzon-calle') {
+    if (m !== 'POST') return reply({ error: 'metodo' }, 405);
+    if (!c || !agente) return reply({ error: 'no_agente' }, 401);
+    if (!ritmo('escribir', ip)) return reply({ error: 'rate_limited' }, 429);
+    if (!aparatoOk(body.aparato)) return reply({ error: 'invalid_request' }, 400);
+    const ent = await leerCol(env, 'entrada'), id = String(partes[1] || '').slice(0, 80);
+    const d = ent.find(x => x && x._id === id && x.tipo === 'calle');
+    if (!d) return reply({ error: 'no_existe' }, 404);
+    if (d.estado === 'aprobada') return reply({ votos: 2, aprobada: true });
+    if (d.aparato === body.aparato) return reply({ error: 'propia' }, 409);
+    d.votos = Array.isArray(d.votos) ? d.votos : [];
+    if (d.votos.some(v => v && v.aparato === body.aparato)) return reply({ error: 'ya_votaste', votos: d.votos.length }, 409);
+    d.votos.push({ aparato: body.aparato, fecha: new Date().toISOString() });
+    if (d.votos.length >= 2) {
+      const calles = await leerCol(env, 'calles');
+      if (calles.length >= COLECCIONES.calles) return reply({ error: 'lleno' }, 507);
+      const cid = nuevoId();
+      calles.push({ _id: cid, pub: 1, ref: d.ref, pts: d.pts, fuente: 'dibujo', aprobaciones: 2, fecha: new Date().toISOString() });
+      await env.BUZON.put('col:calles', JSON.stringify(calles));
+      d.estado = 'aprobada'; d.calle = cid;
+      await borrarCache();
+    }
+    await env.BUZON.put('col:entrada', JSON.stringify(ent));
+    return reply({ votos: d.votos.length, aprobada: d.estado === 'aprobada' });
+  }
+
   // --- Fotos (solo agentes) ---
   if (esFoto) {
     if (!puede) return reply({ error: 'no_agente' }, 401);
@@ -165,7 +213,8 @@ async function buzon(req, env, url, reply, ip) {
   if (!ritmo(anonimo ? 'entrada' : 'escribir', ip)) return reply({ error: 'rate_limited' }, 429);
   let doc = null;
   if (m === 'POST' || m === 'PUT') {
-    doc = anonimo ? docEntrada(body.doc) : body.doc;
+    // Una calle dibujada siempre pasa por el mismo molde, la mande quien la mande.
+    doc = anonimo || (col === 'entrada' && body.doc && body.doc.tipo === 'calle') ? docEntrada(body.doc) : body.doc;
     if (!doc || typeof doc !== 'object' || Array.isArray(doc) || JSON.stringify(doc).length > MAX_DOC) return reply({ error: 'invalid_request' }, 400);
     delete doc._id;
     if (anonimo) doc.fecha = new Date().toISOString();
@@ -181,7 +230,8 @@ async function buzon(req, env, url, reply, ip) {
       const hoy = new Date().toISOString().slice(0, 10);
       if (docs.filter(d => d && d.de === 'visitante' && String(d.fecha || '').slice(0, 10) === hoy).length >= ENTRADA_DIA) return reply({ error: 'lleno' }, 429);
       // Lo mismo dos veces no se guarda dos veces.
-      if (docs.some(d => d && d.tipo === doc.tipo && d.texto === doc.texto)) return reply({ id: 'repetido' });
+      if (doc.tipo === 'calle') { const ya = docs.find(d => d && d.tipo === 'calle' && d.ref === doc.ref); if (ya) return reply({ id: ya._id }); }
+      else if (docs.some(d => d && d.tipo === doc.tipo && d.texto === doc.texto)) return reply({ id: 'repetido' });
     }
     const nuevo = Object.assign(body.merge && i >= 0 ? docs[i] : {}, doc, { _id: id });
     if (i >= 0) docs[i] = nuevo; else docs.push(nuevo);

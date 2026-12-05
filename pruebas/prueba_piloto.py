@@ -1186,8 +1186,10 @@ def main():
         puerto = int(nodo.stdout.readline().split()[1])
         LOCAL = 'http://127.0.0.1:%d/' % puerto
         vistos = collections.defaultdict(list)   # lo que el servidor le contestó a cada teléfono
+        SIN_SENAL = set()   # teléfonos en modo avión: sus consultas al servidor fallan como sin señal
         def puente(quien):
             def h(r):
+                if quien in SIN_SENAL: return r.abort('internetdisconnected')
                 q = r.request; path = q.url.split('ia.example.test/')[1]
                 hd = {k: v for k, v in q.headers.items() if k.lower() in ('content-type', 'x-naihual-key')}
                 hd['Origin'] = origen
@@ -1430,6 +1432,111 @@ def main():
         check(R + ' Aprobar la propuesta la publica con el nombre de quien la propuso; aprobar la señal la anota; descartar la borra', len(posts) == 2 and any(x.get('autor') == 'Lupe' and x.get('pub') == 1 and 'Comedor Doña Prueba' in x.get('texto', '') for x in posts) and len(apr) == 1 and len(k.get('col:entrada', [])) == 0, [posts, apr, k.get('col:entrada')])
         pv.goto(url); pv.reload(); pv.wait_for_selector('main > *'); pv.wait_for_timeout(600); pv.click('[data-tab="descubrir"]')
         check(R + ' El visitante ya ve la propuesta aprobada, firmada por quien la propuso', pv.locator('[data-feed="post"] [data-bmark="Lupe"]').count() == 1)
+        # =============== 5.6 · En prueba: la prueba de Diego en modo avión (agente) ===============
+        # Abrir → GPS → caminar y abrir íconos → grabar con «Volver a casa» → parada larga → camino de regreso → dibujar una calle (en espera).
+        A_ = '[5.6 avión]'
+        pa.clock.install()
+        ca.set_geolocation({'latitude': 14.55679, 'longitude': -90.73402, 'accuracy': 6})   # Parque Central
+        pa.goto(url); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(800)
+        ca.set_offline(True); SIN_SENAL.add('agente'); n_avion = len(vistos['agente'])
+        check(A_ + ' Sin señal la app sigue en pie y el agente ve «Volver a casa» (el visitante no)', pa.locator('[data-casa]').count() == 1 and pv.locator('[data-casa]').count() == 0)
+        abrir_cerca(pa); pa.click('[data-modo="juego"]'); pa.wait_for_timeout(200)
+        if pa.locator('[data-cerca-cerrar]').count(): pa.click('[data-cerca-cerrar]')
+        check(A_ + ' Mapa cerrado: todo en blanco y negro, con todos los íconos (con la forma de su grupo) y sin «?»',
+              pa.locator('.mapa-app.cerrado').count() == 1 and pa.locator('#mv-capa').count() == 1 and pa.locator('use.mv-color[mask="url(#mv-pinta)"]').count() == 1 and pa.locator('#mv-capa .mvi .glifo').count() == pa.locator('#mv-capa .mvi[data-mv^="p:"]').count() >= 5 and pa.locator('.mvi.sombra').count() == 0 and 'Catedral' not in pa.text_content('[data-cerca-lista]'))
+        pa.click('[data-donde]'); pa.wait_for_function("() => document.querySelector('#mv-yo') && !document.querySelector('#mv-yo').hasAttribute('visibility')", timeout=10000); pa.wait_for_timeout(300)
+        jg = pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego') || '{}')")
+        check(A_ + ' GPS sin datos: te encuentra, se pinta de color alrededor y se abre lo que está a unos 40 m (el Parque)', (jg.get('desc') or {}).get('parque') == 1 and pa.locator('#mv-pinta path, #mv-pinta circle').count() >= 1, jg.get('desc'))
+        pa.locator('#mv-capa [data-mv="p:tanque"]').dispatch_event('click'); pa.wait_for_selector('[data-mv-card]')
+        por = pa.inner_text('[data-mv-card]')
+        check(A_ + ' Lo lejano sale «Por descubrir», sin nombre, con las cuadras que faltan', 'Por descubrir' in por and 'Tanque' not in por and 'cuadra' in por, por)
+        pa.click('[data-ya-llegue="tanque"]'); pa.wait_for_timeout(300)
+        check(A_ + ' «Ya llegué» (el toque) lo abre y queda abierto en el teléfono', 'Tanque' in pa.inner_text('[data-mv-card]') and pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).desc.tanque") == 1)
+        pa.click('[data-mv-cerrar]')
+        # La casa: con un toque en el mapa, cerca del Parque.
+        pa.click('[data-donde]'); pa.wait_for_timeout(1500)
+        pa.click('[data-casa]'); pa.wait_for_selector('[data-casa-dlg]')
+        pa.click('[data-casa-tocar]'); pa.wait_for_selector('[data-casa-hint]')
+        sv = pa.locator('[data-mv-wrap="inicio"] svg'); bx = sv.bounding_box()
+        sv.click(position={'x': bx['width'] * 0.5, 'y': bx['height'] * 0.5}); pa.wait_for_timeout(300)
+        casa = pa.evaluate("JSON.parse(localStorage.getItem('naihual.casa') || 'null')")
+        check(A_ + ' La casa se marca con un toque, se guarda solo en el teléfono y sale la flecha con las cuadras', casa and 14.5 < casa['lat'] < 14.6 and pa.locator('.mv-casa').count() == 1 and 'cuadra' in pa.inner_text('[data-casa-dist]'), [casa, pa.inner_text('[data-casa-panel]') if pa.locator('[data-casa-panel]').count() else ''])
+        casa_gps = {'latitude': casa['lat'], 'longitude': casa['lng'], 'accuracy': 6}
+        ca.set_geolocation(casa_gps)
+        pa.click('[data-casa-grabar]'); pa.wait_for_timeout(1200)
+        check(A_ + ' «Grabar mi camino» avisa de la batería y deja la pantalla encendida', 'batería' in pa.inner_text('[data-casa-panel]') and pa.locator('[data-casa-panel] [data-juego-fin]').count() == 1)
+        # Caminar hacia el norte, quedarse un buen rato en un café y seguir.
+        # Paso de persona: unos 44 m cada 40 s (la app descarta los saltos imposibles del GPS).
+        for i in range(1, 9):
+            pa.clock.fast_forward('00:40')
+            ca.set_geolocation({'latitude': casa['lat'] + i * 0.0004, 'longitude': casa['lng'], 'accuracy': 6}); pa.wait_for_timeout(900)
+        parada = {'latitude': casa['lat'] + 8 * 0.0004, 'longitude': casa['lng'], 'accuracy': 6}
+        pa.clock.fast_forward('25:00')
+        ca.set_geolocation(dict(parada, latitude=parada['latitude'] + 0.00006)); pa.wait_for_timeout(900)
+        for i in range(1, 5):
+            pa.clock.fast_forward('00:40')
+            ca.set_geolocation({'latitude': parada['latitude'], 'longitude': casa['lng'] + i * 0.0004, 'accuracy': 6}); pa.wait_for_timeout(900)
+        reg = pa.locator('.mv-regreso').get_attribute('d') if pa.locator('.mv-regreso').count() else ''
+        check(A_ + ' Se marca la parada larga (sin relojes) y se ve tu camino al revés con la flecha a casa',
+              pa.locator('.mv-parada').count() == 1 and reg.count(' L') >= 8 and pa.locator('[data-casa-flecha]:not([hidden])').count() == 1 and 'parada' in pa.inner_text('[data-casa-panel]'), [pa.locator('.mv-parada').count(), reg[:80], pa.inner_text('[data-casa-panel]')])
+        ida = pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).pts.length")
+        # iPhone: si la app se cierra, al volver sigue grabando y el hueco se une.
+        # (Aquí no hay service worker: la recarga va con señal; abrir sin señal desde el teléfono se prueba en «5.6 liviana».)
+        ca.set_offline(False); SIN_SENAL.discard('agente'); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(2500); ca.set_offline(True); SIN_SENAL.add('agente'); n_avion = len(vistos['agente'])
+        ca.set_geolocation({'latitude': parada['latitude'] - 0.0012, 'longitude': casa['lng'] + 0.0008, 'accuracy': 6}); pa.wait_for_timeout(1200)
+        check(A_ + ' Si la app se cerró, al abrirla sigue grabando y une el hueco', pa.locator('[data-juego-fin]').count() >= 1 and pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).pts.length") > ida)
+        pa.clock.fast_forward('04:00'); ca.set_geolocation(casa_gps); pa.wait_for_timeout(1500)
+        check(A_ + ' Al llegar a casa avisa y deja de grabar (cuida la batería)', 'Llegaste a casa' in pa.locator('#toast').inner_text() and pa.locator('[data-juego-fin]').count() == 0, pa.locator('#toast').inner_text())
+        # Un punto que la app no conoce, sin señal: se guarda callado para «Actualizar».
+        pa.click('[data-casa]') if pa.locator('[data-casa-panel]').count() else None
+        sv = pa.locator('[data-mv-wrap="inicio"] svg'); bx = sv.bounding_box()
+        for _ in range(3): pa.click('[data-mv-zoom="1"]')
+        pa.wait_for_timeout(300)
+        # Un punto sin ningún lugar a menos de ~100 px (a este acercamiento, más de 40 m).
+        vacio = pa.evaluate("""() => { const z = document.querySelector('.mapa-zona').getBoundingClientRect();
+          const ps = [...document.querySelectorAll('#mv-capa [data-mv] .punto')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+          for (let y = z.top + 140; y < z.bottom - 140; y += 17) for (let x = z.left + 60; x < z.right - 30; x += 17) {
+            const el = document.elementFromPoint(x, y);
+            if (el && el.closest('[data-mv-svg]') && !el.closest('[data-mv]') && ps.every(p => Math.hypot(p[0] - x, p[1] - y) > 100)) return [x, y]; } return null; }""")
+        pa.mouse.click(vacio[0], vacio[1]); pa.wait_for_timeout(300)
+        check(A_ + ' Sin señal, tocar un punto desconocido lo guarda para revisar después, sin avisos', len(pa.evaluate("JSON.parse(localStorage.getItem('naihual.revisar') || '[]')")) == 1 and pa.locator('[data-google-punto]').count() == 0 and pa.locator('[data-revisar]').count() == 0)
+        # Dibujar una calle con el dedo, sin señal.
+        pa.click('[data-dibujar]'); sv = pa.locator('[data-mv-wrap="inicio"] svg'); bx = sv.bounding_box()
+        x0, y0 = bx['x'] + bx['width'] * 0.3, bx['y'] + bx['height'] * 0.45
+        pa.mouse.move(x0, y0); pa.mouse.down()
+        for i in range(1, 12): pa.mouse.move(x0 + i * 12, y0 + i * 3)
+        pa.mouse.up(); pa.wait_for_timeout(300)
+        if pa.locator('[data-dibujo-bar] [data-dibujar]').count(): pa.click('[data-dibujo-bar] [data-dibujar]')
+        sol = pa.evaluate("JSON.parse(localStorage.getItem('naihual.solicitudes') || '[]')")
+        check(A_ + ' La calle dibujada queda de otro color, en espera, y la solicitud espera en el teléfono', pa.locator('.mv-dibujo.espera').count() == 1 and len(sol) == 1 and not sol[0].get('enviada') and not [x for x in kv().get('col:entrada', []) if x.get('tipo') == 'calle'], sol)
+        check(A_ + ' Todo esto pasó sin señal (las consultas fallaban) y la app siguió sin errores', len(vistos['agente']) == n_avion and not ea, [vistos['agente'][n_avion:], ea])
+        # Vuelve la señal: la solicitud se manda sola y aparece «Actualizar · 1».
+        ca.set_offline(False); SIN_SENAL.discard('agente'); pa.evaluate("window.dispatchEvent(new Event('online'))"); pa.wait_for_timeout(1500)
+        ent_calle = [x for x in kv().get('col:entrada', []) if x.get('tipo') == 'calle']
+        check(A_ + ' Con señal: la solicitud de la calle se manda sola (sin nombres) y sale «Actualizar · 1»', len(ent_calle) == 1 and ent_calle[0].get('aparato', '').startswith('ap-') and 'Ana' not in json.dumps(ent_calle) and pa.locator('[data-revisar]').count() == 1, ent_calle)
+        pa.click('[data-revisar]'); pa.wait_for_selector('[data-revisar-lista]')
+        href = pa.locator('[data-revisar-abrir]').first.get_attribute('href')
+        check(A_ + ' «Actualizar» abre ese punto en Google (solo para confirmar)', href.startswith('https://www.google.com/maps/search/?api=1&query=14.'), href)
+        pa.click('[data-revisar-listo]')
+        # Dos agentes distintos la aprueban (el teléfono que la dibujó no cuenta).
+        def otro_agente(nombre):
+            c, pg, er = telefono(nombre, '#agente')
+            pg.fill('[data-bform="agente"] input[name="alias"]', nombre); pg.fill('[data-bform="agente"] input[name="clave"]', 'palabra-secreta-1'); pg.click('[data-bform="agente"] button[type="submit"]')
+            pg.wait_for_selector('#tabs [data-publish]'); pg.click('[data-tab="inicio"]'); pg.wait_for_timeout(600); taller(pg)
+            return c, pg, er
+        pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(900); taller(pa)
+        check(A_ + ' Quien la dibujó no la puede aprobar', pa.locator('[data-sol-abrir]').count() == 1 and (pa.click('[data-sol-abrir]') or True) and pa.locator('[data-sol-ok]').count() == 0)
+        pa.click('#dlg [data-close]')
+        cb, pb, eb = otro_agente('Beto'); pb.click('[data-sol-abrir]'); pb.click('[data-sol-ok]'); pb.wait_for_timeout(900)
+        check(A_ + ' Primer agente: queda 1 de 2 y todavía no entra al mapa de todos', not kv().get('col:calles') and 'Falta' in pb.locator('#toast').inner_text())
+        cc2, pc2, ec2 = otro_agente('Caro'); pc2.click('[data-sol-abrir]'); pc2.click('[data-sol-ok]'); pc2.wait_for_timeout(900)
+        check(A_ + ' Segundo agente distinto: aprobada y entra al mapa de todos', len(kv().get('col:calles', [])) == 1 and 'Aprobada' in pc2.locator('#toast').inner_text())
+        vistos['visitante'].clear(); pv.goto(url); pv.reload(); pv.wait_for_selector('[data-mv-wrap="inicio"]'); pv.wait_for_timeout(900)
+        check(A_ + ' El visitante ya la ve como calle aprobada, sin saber quién la dibujó ni quién votó', pv.locator('.mv-tramo.aprobada').count() == 1 and 'ap-' not in ' '.join(b for _, _, _, b in vistos['visitante']))
+        pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(900)
+        check(A_ + ' En el teléfono de quien la dibujó deja de estar «en espera»', pa.locator('.mv-dibujo.aprobada').count() == 1 and pa.locator('.mv-dibujo.espera').count() == 0)
+        check(A_ + ' Consola sin errores (los tres agentes)', not ea and not eb and not ec2, [ea, eb, ec2])
+        cb.close(); cc2.close()
         # --- Cambian la palabra: el teléfono con la palabra vieja deja de poder escribir ---
         urllib.request.urlopen(urllib.request.Request(LOCAL + 'buzon-clave', data=json.dumps({'nueva': 'otra-palabra-nueva', 'actual': 'palabra-secreta-1'}).encode('utf-8'), method='POST', headers={'Origin': origen, 'Content-Type': 'text/plain'}), timeout=10).read()
         pa.goto(url); pa.reload(); pa.wait_for_selector('main > *'); pa.wait_for_timeout(700)
@@ -1447,6 +1554,22 @@ def main():
         check('[Feed] Llega por partes: 12 tarjetas y «Ver más» trae las siguientes', n1 == 12 and n2 == min(24, total) and total > 12, [n1, n2, total])
         cw.close()
         nodo.terminate()
+        # --- 5.6 Liviana y sin señal: menos de 1 MB, letras guardadas adentro y abre en modo avión ---
+        L_ = '[5.6 liviana]'
+        sw_txt = open(os.path.join(APP, 'sw.js'), encoding='utf-8').read()
+        archivos = sorted({f for f in re.findall(r"'\./([^']*)'", sw_txt) if f})
+        peso = sum(os.path.getsize(os.path.join(APP, f)) for f in archivos)
+        check(L_ + ' Toda la app (lo que se guarda en el teléfono) pesa menos de 1 MB', peso < 1000000 and len([f for f in archivos if f.startswith('fonts/')]) == 9, peso)
+        check(L_ + ' Las letras salen de la app misma, no de Google', 'fonts.googleapis' not in code and "font-src 'self'" in code and all(os.path.exists(os.path.join(APP, f)) for f in archivos))
+        cs = browser.new_context(viewport={'width': 390, 'height': 844}); ps = cs.new_page(); es_ = []
+        ps.on('pageerror', lambda e: es_.append(str(e)))
+        ps.goto(url); ps.wait_for_selector('main > *')
+        ps.evaluate("navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)")
+        ps.wait_for_function("async () => { const k = await caches.keys(); if (!k.length) return false; const c = await caches.open(k[0]); return (await c.keys()).length >= 20; }", timeout=20000)
+        cs.set_offline(True); ps.reload(); ps.wait_for_selector('[data-mv-wrap="inicio"]', timeout=15000)
+        letras = ps.evaluate("document.fonts.ready.then(() => document.fonts.check('700 16px Sora') && document.fonts.check('400 16px Inter') && [...document.fonts].some(f => f.family.replace(/\"/g, '') === 'Sora' && f.status === 'loaded'))")
+        check(L_ + ' Modo avión: abre entera desde el teléfono, con sus letras', letras and ps.locator('.mv-calles-referencia').count() == 1 and not es_, es_)
+        cs.close()
         # --- La política de seguridad de la página (CSP) no rompe la app ---
         cs = browser.new_context(viewport={'width': 390, 'height': 844}); ps = cs.new_page(); es = []
         ps.on('console', lambda m: es.append(m.text) if m.type == 'error' else None); ps.on('pageerror', lambda e: es.append(str(e)))
