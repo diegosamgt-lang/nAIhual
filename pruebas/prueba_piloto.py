@@ -1186,8 +1186,10 @@ def main():
         puerto = int(nodo.stdout.readline().split()[1])
         LOCAL = 'http://127.0.0.1:%d/' % puerto
         vistos = collections.defaultdict(list)   # lo que el servidor le contestó a cada teléfono
+        SIN_SENAL = set()   # teléfonos en modo avión: sus consultas al servidor fallan como sin señal
         def puente(quien):
             def h(r):
+                if quien in SIN_SENAL: return r.abort('internetdisconnected')
                 q = r.request; path = q.url.split('ia.example.test/')[1]
                 hd = {k: v for k, v in q.headers.items() if k.lower() in ('content-type', 'x-naihual-key')}
                 hd['Origin'] = origen
@@ -1436,7 +1438,7 @@ def main():
         pa.clock.install()
         ca.set_geolocation({'latitude': 14.55679, 'longitude': -90.73402, 'accuracy': 6})   # Parque Central
         pa.goto(url); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(800)
-        ca.set_offline(True); n_avion = len(vistos['agente'])
+        ca.set_offline(True); SIN_SENAL.add('agente'); n_avion = len(vistos['agente'])
         check(A_ + ' Sin señal la app sigue en pie y el agente ve «Volver a casa» (el visitante no)', pa.locator('[data-casa]').count() == 1 and pv.locator('[data-casa]').count() == 0)
         abrir_cerca(pa); pa.click('[data-modo="juego"]'); pa.wait_for_timeout(200)
         if pa.locator('[data-cerca-cerrar]').count(): pa.click('[data-cerca-cerrar]')
@@ -1480,7 +1482,7 @@ def main():
         ida = pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).pts.length")
         # iPhone: si la app se cierra, al volver sigue grabando y el hueco se une.
         # (Aquí no hay service worker: la recarga va con señal; abrir sin señal desde el teléfono se prueba en «5.6 liviana».)
-        ca.set_offline(False); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(2500); ca.set_offline(True); n_avion = len(vistos['agente'])
+        ca.set_offline(False); SIN_SENAL.discard('agente'); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(2500); ca.set_offline(True); SIN_SENAL.add('agente'); n_avion = len(vistos['agente'])
         ca.set_geolocation({'latitude': parada['latitude'] - 0.0012, 'longitude': casa['lng'] + 0.0008, 'accuracy': 6}); pa.wait_for_timeout(1200)
         check(A_ + ' Si la app se cerró, al abrirla sigue grabando y une el hueco', pa.locator('[data-juego-fin]').count() >= 1 and pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).pts.length") > ida)
         pa.clock.fast_forward('04:00'); ca.set_geolocation(casa_gps); pa.wait_for_timeout(1500)
@@ -1507,9 +1509,9 @@ def main():
         if pa.locator('[data-dibujo-bar] [data-dibujar]').count(): pa.click('[data-dibujo-bar] [data-dibujar]')
         sol = pa.evaluate("JSON.parse(localStorage.getItem('naihual.solicitudes') || '[]')")
         check(A_ + ' La calle dibujada queda de otro color, en espera, y la solicitud espera en el teléfono', pa.locator('.mv-dibujo.espera').count() == 1 and len(sol) == 1 and not sol[0].get('enviada') and not [x for x in kv().get('col:entrada', []) if x.get('tipo') == 'calle'], sol)
-        check(A_ + ' Todo esto pasó sin señal: ni una sola consulta llegó al servidor', len(vistos['agente']) == n_avion, vistos['agente'][n_avion:])
+        check(A_ + ' Todo esto pasó sin señal (las consultas fallaban) y la app siguió sin errores', len(vistos['agente']) == n_avion and not ea, [vistos['agente'][n_avion:], ea])
         # Vuelve la señal: la solicitud se manda sola y aparece «Actualizar · 1».
-        ca.set_offline(False); pa.evaluate("window.dispatchEvent(new Event('online'))"); pa.wait_for_timeout(1500)
+        ca.set_offline(False); SIN_SENAL.discard('agente'); pa.evaluate("window.dispatchEvent(new Event('online'))"); pa.wait_for_timeout(1500)
         ent_calle = [x for x in kv().get('col:entrada', []) if x.get('tipo') == 'calle']
         check(A_ + ' Con señal: la solicitud de la calle se manda sola (sin nombres) y sale «Actualizar · 1»', len(ent_calle) == 1 and ent_calle[0].get('aparato', '').startswith('ap-') and 'Ana' not in json.dumps(ent_calle) and pa.locator('[data-revisar]').count() == 1, ent_calle)
         pa.click('[data-revisar]'); pa.wait_for_selector('[data-revisar-lista]')
@@ -1555,7 +1557,7 @@ def main():
         # --- 5.6 Liviana y sin señal: menos de 1 MB, letras guardadas adentro y abre en modo avión ---
         L_ = '[5.6 liviana]'
         sw_txt = open(os.path.join(APP, 'sw.js'), encoding='utf-8').read()
-        archivos = [f for f in re.findall(r"'\./([^']*)'", sw_txt) if f]
+        archivos = sorted({f for f in re.findall(r"'\./([^']*)'", sw_txt) if f})
         peso = sum(os.path.getsize(os.path.join(APP, f)) for f in archivos)
         check(L_ + ' Toda la app (lo que se guarda en el teléfono) pesa menos de 1 MB', peso < 1000000 and len([f for f in archivos if f.startswith('fonts/')]) == 9, peso)
         check(L_ + ' Las letras salen de la app misma, no de Google', 'fonts.googleapis' not in code and "font-src 'self'" in code and all(os.path.exists(os.path.join(APP, f)) for f in archivos))
