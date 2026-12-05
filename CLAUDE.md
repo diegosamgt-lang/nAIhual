@@ -5,6 +5,17 @@
 3. App vigente: `app/index.html`. Las versiones viejas viven solo en el historial de GitHub (la limpieza del 10-nov borró las copias).
 4. **Gemini y prompts: un solo lugar**, `docs/gemini.html` (publicado en https://claude.ai/artifact/3UpapUFaV6uFu8UDjLNFuw). Cuando Diego diga algo de prompts o de Gemini, se cambia ahí y se vuelve a publicar en esa misma dirección. No se crean archivos nuevos de prompts. El código del servidor vive en `servidor/gemini-worker.js` y se copia a esa página.
 
+## Cómo trabajar cada chat (lecciones del 30-nov, pedido de Diego: «corregí los errores de una vez»)
+Estas reglas valen para cualquier IA (Claude, ChatGPT, Codex u otra) y van antes que cualquier otra costumbre.
+1. **Un chat, una tarea.** Al abrir: traé lo último de `main` y leé en `docs/nAIhual.md` el Estado y las últimas entradas del Historial. Otra IA pudo haber avanzado; se sigue desde ahí, no desde la memoria.
+2. **Antes de construir, tres cosas en un solo mensaje corto:** (a) lo que entendiste, en 2 o 3 líneas y con las palabras de Diego; (b) lo que **no** se puede y por qué, con la salida que sí se puede; (c) el plan en pocos pasos. Esperá su «sí» o CONSTRUYE. Error que corrige: construir varias versiones sin decir que faltaban datos (el mapa cuadrado de 4.x a 5.1).
+3. **Palabras que se pueden entender de dos formas** («referencia», «base», «como Google», «diseño», «estructura»): preguntá con botones, no supongás. Error que corrige: «Google es referencia» se leyó como «Google de fondo», que Diego ya había rechazado.
+4. **Si Diego pide cambiar la estructura, se cambia la estructura**, no los colores ni los textos. Si solo se puede maquillar, decilo antes.
+5. **Una sola app.** Todo se construye dentro de `app/index.html` y `app/data/`. Nada de apps, páginas o copias aparte para funciones. Lo que está a prueba entra a la misma app como **«En prueba»**, visible solo para agentes (con «Soy agente»), hasta que Diego diga FIJA; entonces queda para todos. Una página aparte solo sirve para mostrar opciones de diseño, nunca para construir funciones.
+6. **Al terminar:** anotá en el Historial qué se hizo, qué falta y qué quedó probado, para que la siguiente IA siga sin preguntar. Pasá el enlace del pedido («Ya podés dar Merge en GitHub») y, después del merge, comprobá la app en línea.
+7. **Cuidá el plan de Diego:** respuestas cortas, sin repetir lo que ya se sabe. Si el chat se alarga o cambia de tema, cerrá con la nota en el Historial y pedí un chat nuevo.
+8. **Si algo no se puede, decilo en el primer mensaje**, de frente y con una salida. Dar vueltas es peor que un «no se puede así».
+
 ## Tu rol (pedido de Diego)
 - **Organizar, contrastar y construir.** No validés todo.
 - Antes de anotar algo nuevo, comparalo con las Bases. Si choca, es falso o no tiene fuente, **decilo de frente**, señalá dónde y proponé una salida.
