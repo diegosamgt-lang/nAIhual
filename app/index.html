@@ -3736,6 +3736,8 @@ function juegoPinta() {
   }
   var ruta = document.getElementById('mv-juego'); if (ruta) ruta.setAttribute('d', juegoTrayectoria());
   var mk = document.getElementById('mv-pinta'); if (mk) mk.innerHTML = pintaMask();
+  var cc = document.getElementById('mv-casa-capa'); if (cc) cc.innerHTML = casaCapa();
+  if (enPrueba() && MV.casaVer) { var np = paradas(salidaPuntos()).length; if (np !== MV.nParadas) { MV.nParadas = np; render({ keep: true }); return; } }
   casaPinta();
   var info = document.querySelector('[data-juego-vivo]'); if (info) info.textContent = juegoContador();
 }
@@ -3957,7 +3959,9 @@ function paradas(pts) {
   return out;
 }
 function casaSVG(inicio) {
-  if (!inicio || !enPrueba()) return '';
+  return inicio && enPrueba() ? '<g id="mv-casa-capa">' + casaCapa() + '</g>' : '';
+}
+function casaCapa() {
   var s = '';
   if (MV.casaVer) {
     var pts = salidaPuntos();

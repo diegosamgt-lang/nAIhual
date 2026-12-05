@@ -1476,7 +1476,8 @@ def main():
               pa.locator('.mv-parada').count() == 1 and reg.count(' L') >= 8 and pa.locator('[data-casa-flecha]:not([hidden])').count() == 1 and 'parada' in pa.inner_text('[data-casa-panel]'), [pa.locator('.mv-parada').count(), reg[:80], pa.inner_text('[data-casa-panel]')])
         ida = pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).pts.length")
         # iPhone: si la app se cierra, al volver sigue grabando y el hueco se une.
-        pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(2500)
+        # (Aquí no hay service worker: la recarga va con señal; abrir sin señal desde el teléfono se prueba en «5.6 liviana».)
+        ca.set_offline(False); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(2500); ca.set_offline(True); n_avion = len(vistos['agente'])
         ca.set_geolocation({'latitude': parada['latitude'] - 0.0012, 'longitude': casa['lng'] + 0.0008, 'accuracy': 6}); pa.wait_for_timeout(1200)
         check(A_ + ' Si la app se cerró, al abrirla sigue grabando y une el hueco', pa.locator('[data-juego-fin]').count() >= 1 and pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).pts.length") > ida)
         ca.set_geolocation(casa_gps); pa.wait_for_timeout(1500)
