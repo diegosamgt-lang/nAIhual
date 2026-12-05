@@ -1464,12 +1464,15 @@ def main():
         pa.click('[data-casa-grabar]'); pa.wait_for_timeout(1200)
         check(A_ + ' «Grabar mi camino» avisa de la batería y deja la pantalla encendida', 'batería' in pa.inner_text('[data-casa-panel]') and pa.locator('[data-casa-panel] [data-juego-fin]').count() == 1)
         # Caminar hacia el norte, quedarse un buen rato en un café y seguir.
+        # Paso de persona: unos 44 m cada 40 s (la app descarta los saltos imposibles del GPS).
         for i in range(1, 9):
+            pa.clock.fast_forward('00:40')
             ca.set_geolocation({'latitude': casa['lat'] + i * 0.0004, 'longitude': casa['lng'], 'accuracy': 6}); pa.wait_for_timeout(900)
         parada = {'latitude': casa['lat'] + 8 * 0.0004, 'longitude': casa['lng'], 'accuracy': 6}
         pa.clock.fast_forward('25:00')
         ca.set_geolocation(dict(parada, latitude=parada['latitude'] + 0.00006)); pa.wait_for_timeout(900)
         for i in range(1, 5):
+            pa.clock.fast_forward('00:40')
             ca.set_geolocation({'latitude': parada['latitude'], 'longitude': casa['lng'] + i * 0.0004, 'accuracy': 6}); pa.wait_for_timeout(900)
         reg = pa.locator('.mv-regreso').get_attribute('d') if pa.locator('.mv-regreso').count() else ''
         check(A_ + ' Se marca la parada larga (sin relojes) y se ve tu camino al revés con la flecha a casa',
@@ -1480,7 +1483,7 @@ def main():
         ca.set_offline(False); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(2500); ca.set_offline(True); n_avion = len(vistos['agente'])
         ca.set_geolocation({'latitude': parada['latitude'] - 0.0012, 'longitude': casa['lng'] + 0.0008, 'accuracy': 6}); pa.wait_for_timeout(1200)
         check(A_ + ' Si la app se cerró, al abrirla sigue grabando y une el hueco', pa.locator('[data-juego-fin]').count() >= 1 and pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego')).pts.length") > ida)
-        ca.set_geolocation(casa_gps); pa.wait_for_timeout(1500)
+        pa.clock.fast_forward('04:00'); ca.set_geolocation(casa_gps); pa.wait_for_timeout(1500)
         check(A_ + ' Al llegar a casa avisa y deja de grabar (cuida la batería)', 'Llegaste a casa' in pa.locator('#toast').inner_text() and pa.locator('[data-juego-fin]').count() == 0, pa.locator('#toast').inner_text())
         # Un punto que la app no conoce, sin señal: se guarda callado para «Actualizar».
         pa.click('[data-casa]') if pa.locator('[data-casa-panel]').count() else None
