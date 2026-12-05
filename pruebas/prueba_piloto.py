@@ -1441,7 +1441,7 @@ def main():
         abrir_cerca(pa); pa.click('[data-modo="juego"]'); pa.wait_for_timeout(200)
         if pa.locator('[data-cerca-cerrar]').count(): pa.click('[data-cerca-cerrar]')
         check(A_ + ' Mapa cerrado: todo en blanco y negro, con todos los íconos (con la forma de su grupo) y sin «?»',
-              pa.locator('.mapa-app.cerrado').count() == 1 and pa.locator('#mv-capa').count() == 1 and pa.locator('use.mv-color[mask="url(#mv-pinta)"]').count() == 1 and pa.locator('#mv-capa .mvi .glifo').count() == pa.locator('#mv-capa .mvi').count() >= 5 and pa.locator('.mvi.sombra').count() == 0 and 'Catedral' not in pa.text_content('[data-cerca-lista]'))
+              pa.locator('.mapa-app.cerrado').count() == 1 and pa.locator('#mv-capa').count() == 1 and pa.locator('use.mv-color[mask="url(#mv-pinta)"]').count() == 1 and pa.locator('#mv-capa .mvi .glifo').count() == pa.locator('#mv-capa .mvi[data-mv^="p:"]').count() >= 5 and pa.locator('.mvi.sombra').count() == 0 and 'Catedral' not in pa.text_content('[data-cerca-lista]'))
         pa.click('[data-donde]'); pa.wait_for_function("() => document.querySelector('#mv-yo') && !document.querySelector('#mv-yo').hasAttribute('visibility')", timeout=10000); pa.wait_for_timeout(300)
         jg = pa.evaluate("JSON.parse(localStorage.getItem('naihual.juego') || '{}')")
         check(A_ + ' GPS sin datos: te encuentra, se pinta de color alrededor y se abre lo que está a unos 40 m (el Parque)', (jg.get('desc') or {}).get('parque') == 1 and pa.locator('#mv-pinta path, #mv-pinta circle').count() >= 1, jg.get('desc'))
