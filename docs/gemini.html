@@ -99,6 +99,125 @@ Al principio, una línea: «Contexto por lugar: [categoría] · fecha: [hoy]».<
 - Lenguaje sencillo, como para contárselo a alguien de Antigua. Sin palabras técnicas.
 Al principio, una línea: «Cultura: [tema] · fecha: [hoy]».</pre><button type="button" data-copy="nc">Copiar prompt</button></div></details>
 <h2>3 · Servidor de Gemini y buzón de agentes</h2>
+<details open><summary><span><span class="n">→</span>Prompts para los próximos chats</span><small>uno por chat, en este orden</small></summary><div class="body"><p class="how">Corregidos el 5-dic con lo que ya está en línea (servidor 2.2 y candado puestos). Copiá uno, abrí un chat nuevo de Claude y pegalo. El 3 va después del 2.</p><ol><li><b>1 · Cerrar la prueba del servidor</b><pre id="chat-p1">Tarea única: CERRAR LA PRUEBA DEL SERVIDOR de nAIhual en línea (ya está pegada la versión 2.2 y la palabra de agentes está creada; candado comprobado el 5-dic).
+Seguí CLAUDE.md («Cómo trabajar cada chat»). Antes de empezar, decime lo que entendiste y el plan, y esperá mi «sí».
+
+ENLACES
+- App: https://diegosamgt-lang.github.io/nAIhual/
+- Entrar como agente: https://diegosamgt-lang.github.io/nAIhual/#agente
+- Documento maestro (leé B9, B15 y el Historial del 5-dic: «Servidor 2.2 en línea» y «Candado puesto»): https://github.com/diegosamgt-lang/nAIhual/blob/main/docs/nAIhual.md
+
+QUÉ
+1. Comprobá en línea que el servidor responde con candado (sin la palabra no se ve lo privado).
+2. Pedime la palabra de agentes con el formulario seguro (nunca en el chat) y comprobá que llegan al buzón: una caminata, una calle dibujada y una propuesta de visitante. Decime en cada paso qué toco en la app, con su enlace.
+3. Una decisión mía, con botones: lo que un agente publica hoy sale firmado con su apodo («A Ana le gusta»). ¿Se ve el apodo, o nada?
+
+LÍMITES
+- Nunca me pidás llaves ni la palabra por el chat. Las pruebas automáticas usan pruebas/servidor_local.mjs, no el buzón de verdad.
+- Lo que dejés de prueba en el buzón de verdad se borra al terminar.
+
+LISTO SOLO SI
+Las tres cosas llegan al buzón, desde afuera no se ven nombres ni números privados y pasan las pruebas del servidor y de la app.
+Al terminar: anotá en el Historial y dame el enlace del pedido (si hubo cambios) y el de la app.</pre><button type="button" data-copy="chat-p1">Copiar prompt</button></li><li><b>2 · Contenido: lugares con su punto en el mapa</b><pre id="chat-p2">Tarea única: CONTENIDO de nAIhual: lugares verificados, con su punto en el mapa, para el mapa cerrado, las misiones y la Guía.
+Seguí CLAUDE.md («Cómo trabajar cada chat»). Antes de cargar nada, decime lo que entendiste, lo que encontraste y el plan, y esperá mi «sí».
+
+ENLACES
+- App: https://diegosamgt-lang.github.io/nAIhual/
+- Repositorio (catálogo en app/data/lugares.js): https://github.com/diegosamgt-lang/nAIhual
+- Documento maestro (leé B4, B6, A71, A72, la Parte 4 «leé la beta» y el proceso «leé la caminata»): https://github.com/diegosamgt-lang/nAIhual/blob/main/docs/nAIhual.md
+
+LO QUE HAY HOY (revisado el 5-dic; comprobalo, no lo copiés)
+- 42 lugares activos (cultura 10, comida 9, cafés 7, postres 5, noche 4, hospedaje 4, parque 3) y 1 retirado. Los 42 están en borrador.
+- La app en línea está en modo «vista previa»: todos ven los borradores.
+- Solo 8 lugares tienen su punto en el mapa con fuente, todos de cultura. Sin punto, un lugar no sale en el mapa cerrado ni se abre caminando. Esto es lo más urgente.
+- «Ruinas» no es una categoría: son los de cultura marcados como históricos (9). Para Diego, ruinas o cultura da igual.
+- Para la primera misión (A72) faltan en el catálogo el Portal y la Fuente, y hay que saber qué museo de iglesia es y si su entrada se paga.
+
+QUÉ
+1. Leé primero el buzón de agentes (pedime la palabra con el formulario seguro): lugares, notas, caminatas y «Nota para Claude».
+2. Verificá cada lugar con su fuente y fecha, su dirección y su punto en el mapa con fuente (nunca de OpenStreetMap ni copiado de Google). Lo que no tenga fuente queda «por verificar» y no se carga.
+3. Prioridad: el punto en el mapa de los 42 que ya están, y después Portal, Fuente y el museo de la primera misión.
+4. Mostrame una lista corta para aprobar: nombre, grupo, dirección, punto, fuente y la duda si la hay. Cargá solo lo que yo apruebe.
+5. Decime qué grupos y zonas quedaron flacos (bares, paisajes, fuera del centro), para saber qué caminar o investigar después.
+
+LÍMITES
+- Nunca inventes lugares, horarios, precios ni significados. Horario, precio y «abre hoy» solo con fuente del día.
+- No copiés calificaciones ni reseñas de Google ni de otras apps.
+- Lo maya lleva * hasta que un tata lo valide; la historia lleva † hasta tener fuente oficial.
+- El repositorio es público: ningún nombre ni dato personal de agentes ni de otras personas.
+
+DECIDIDO
+- Primero el buzón de agentes. Después, si hace falta, mi directorio (Excel o Sheets) y mi investigación de NotebookLM.
+
+LISTO SOLO SI
+Lo aprobado está en el catálogo con fuente, fecha y punto en el mapa, se ve y se abre en el mapa cerrado, las anotaciones del buzón quedan marcadas como revisadas y pasan las pruebas de la app y del servidor.
+Al terminar: anotá en el Historial (qué entró, qué quedó pendiente y qué grupos faltan) y dame el enlace del pedido y el de la app.</pre><button type="button" data-copy="chat-p2">Copiar prompt</button></li><li><b>3 · Misiones y recompensas (después del 2)</b><pre id="chat-p3">Tarea única: MISIONES Y RECOMPENSAS sobre el mapa cerrado de nAIhual, con MI método (A72).
+Seguí CLAUDE.md («Cómo trabajar cada chat»). Antes de construir, repetí mi método con tus palabras, preguntame con botones las dudas de abajo, decime lo que no se puede y el plan, y esperá mi «sí».
+Correlo después del chat de CONTENIDO: sin lugares con punto en el mapa no hay misiones.
+
+ENLACES
+- App: https://diegosamgt-lang.github.io/nAIhual/
+- Repositorio: https://github.com/diegosamgt-lang/nAIhual
+- Documento maestro (leé A67, A71, A72, B4, B12, B16 punto 6 y el Historial 4.4 y 5.6): https://github.com/diegosamgt-lang/nAIhual/blob/main/docs/nAIhual.md
+
+MI MÉTODO (A72)
+- Recompensas por: distancia, lugar, cultura (vale doble), dibujar una calle nueva, tiempo y recorrido total.
+- No son infinitas: van por escalones 10 · 25 · 50 · 100 · 200 · 500 · 1000 · 3000.
+- Puntos en niveles de 100 puntos cada uno. La forma cambia en los niveles 5, 10, 25, 50 y 100.
+- Primera misión: recorrer 10 metros.
+- Segunda: conocer el Parque, la Catedral, el Portal y la Fuente (2 puntos cada uno) y entrar al museo de la iglesia (4 puntos).
+- Registrar hostales, restaurantes y otros lugares: 2 puntos. Registrar parques y banquetas con acceso para personas con discapacidad: 6 puntos.
+
+DUDAS QUE CLAUDE YA VIO (preguntámelas con botones; no las supongás)
+1. Los escalones 10 · 25 · 50… ¿son metros, lugares o puntos? Ejemplo: ¿a los 10, 25 y 50 metros se gana algo, o a los 10, 25 y 50 puntos?
+2. «Tiempo en el app» choca con lo que pedí en la 5.6: que la app ayude y no haga depender de ella. Salida que propone Claude: contar el tiempo caminando (con «Caminar» o «Volver a casa» encendido), no el tiempo mirando la pantalla, y con tope por día.
+3. Hoy un lugar también se abre con el toque «Ya llegué». ¿El toque da puntos, o solo el GPS a unos 40 m?
+4. «Entrar al museo»: si la entrada se paga, choca con «nunca premiar el gasto». Salida: verificar si es gratis; si no, premiar llegar al lugar, no comprar la entrada.
+5. Registrar lugares y dibujar calles da puntos solo cuando se aprueban (un agente para lugares; dos agentes distintos para calles), para que nadie invente por puntos.
+6. «Cambia de forma» en los niveles 5, 10, 25…: ¿forma de qué? (tu ícono, una insignia…). Si se usa algo maya (por ejemplo un nahual), lleva * hasta el tata.
+
+QUÉ (todo dentro de la misma app, como «En prueba» para agentes hasta mi FIJA)
+1. Construir mi método sobre el mapa cerrado de la 5.6.
+2. La IA propone misiones solo con lugares verificados del catálogo; un agente las aprueba antes de que las vea la gente.
+3. Recompensas por caminar y conocer, nunca por gastar.
+4. Cada persona decide si sus recompensas se ven; por defecto son solo suyas. Para mostrarlas a otros hace falta un cambio en el servidor (2.3): decímelo antes, con el paso para pegarlo y su enlace.
+
+LÍMITES
+- Sin dinero, sin patrocinios y sin premiar el gasto. Ningún lugar paga por aparecer en una misión. Sin ranking de lugares.
+- Funciona sin datos. No sigue a nadie: cuenta solo con «Caminar» o «Volver a casa» encendidos, o con toques. (El botón «Ruta» no existe; era otro nombre de «Volver a casa».)
+- Nada inventado: misiones solo con lugares verificados. Lo maya lleva * hasta el tata.
+- Si algo de mi método choca con las Bases, decímelo antes y proponé una salida.
+- Si se muestran recompensas a otros: solo un apodo, nunca nombres reales ni datos personales.
+
+LISTO SOLO SI
+Una persona puede, en modo avión: ver una misión aprobada → caminar → abrir el lugar → recibir su recompensa → subir de nivel → decidir si se muestra. Pasan todas las pruebas de la app y del servidor, y la versión nueva tiene un cambio que se ve.
+Al terminar: anotá en el Historial y dame el enlace del pedido y el de la app.</pre><button type="button" data-copy="chat-p3">Copiar prompt</button></li><li><b>4 · La Guía con una sola voz</b><pre id="chat-p4">Tarea única: la GUÍA de nAIhual (el chat que responde dentro de la app), con UNA SOLA VOZ NEUTRA.
+Seguí CLAUDE.md («Cómo trabajar cada chat»). Antes de construir, decime lo que entendiste, lo que no se puede y el plan, y esperá mi «sí».
+
+ENLACES
+- App: https://diegosamgt-lang.github.io/nAIhual/
+- Repositorio: https://github.com/diegosamgt-lang/nAIhual
+- Documento maestro (leé B6, B8, B10 y B12): https://github.com/diegosamgt-lang/nAIhual/blob/main/docs/nAIhual.md
+- Prompts de Gemini, en un solo lugar (se cambian ahí y se vuelve a publicar en la misma dirección): https://claude.ai/artifact/3UpapUFaV6uFu8UDjLNFuw
+
+POR QUÉ
+La Guía es la voz de nAIhual: tiene que responder con verdad, dar contexto y no imponer. Hoy hablan los 4 guardianes (B8: No'j, Iq', Kej, E'), que todavía no validó un tata. Mientras tanto habla una sola voz neutra, la de nAIhual.
+
+QUÉ (todo dentro de la misma app)
+1. Una sola voz neutra. Los guardianes no hablan hasta que el tata los valide; quedan guardados para después.
+2. El orden de búsqueda de B6: primero lo verificado del catálogo. Si no está, decirlo claro y poner «Ver en Google Maps» con lo que la persona pidió; nunca nombrar lugares no verificados.
+3. Sin datos: responder con lo guardado en el teléfono y las respuestas fijas, y avisar que con señal puede responder más.
+4. Lo que la Guía aprende queda «por confirmar» hasta que un agente lo confirme (B10).
+
+LÍMITES
+- La llave de Gemini vive solo en el servidor; nunca en la app ni en el chat.
+- Nada inventado: lugares, horarios, precios ni significados culturales. Lo maya lleva * hasta el tata.
+- Sin estrellas ni ranking. Lo pagado, si algún día existe, dice «Patrocinado».
+- Este cambio toca B8 (una base): antes de anotarlo, preguntame con los botones FIJA / Todavía no / Cambiar.
+
+LISTO SOLO SI
+La Guía responde con voz neutra a 5 preguntas de prueba (comida cerca, un lugar que no está en el catálogo, una emergencia, algo maya y una pregunta sin datos), sin inventar y con «Ver en Google Maps» cuando falta información. Pasan las pruebas de la app y del servidor.
+Al terminar: anotá en el Historial, actualizá la página de prompts si cambiaron y dame el enlace del pedido y el de la app.</pre><button type="button" data-copy="chat-p4">Copiar prompt</button></li></ol></div></details>
 <details open><summary><span><span class="n">⚙</span>Código del servidor · versión 2.2</span><small>pegalo una vez</small></summary><div class="body"><p class="how"><b>Un paso tuyo, antes de tu primera caminata:</b> pegar esta versión. Trae el candado del buzón, respuestas más rápidas, la entrada de propuestas, el <b>modo campo</b> (tus caminatas y marcas, privadas, y la comprobación de enlaces de Google) y, desde la 2.2 (5-dic), las <b>calles dibujadas</b>: cualquiera las dibuja y entran al mapa de todos cuando las aprueban dos teléfonos de agente distintos.</p><ol><li>En Cloudflare, abrí <b>naihual-ia</b> → «Edit code».</li><li>Borrá todo, pegá este código y «Deploy». No toqués <code>PEGÁ_AQUÍ_TU_LLAVE</code>: tu llave ya está guardada y no se pierde.</li><li>Abrí la app → arriba a la derecha, <b>«Soy agente»</b> → tu nombre → creá la <b>palabra de agentes</b> (8 letras o más). Es la llave del equipo: guardala bien.</li><li>Decime «listo» y lo pruebo.</li></ol><p class="how">Si todavía no lo pegás, el modo campo igual funciona: todo se guarda en tu teléfono y se sube solo cuando el servidor esté listo. ❓ Cloudflare cambia los nombres de los botones; si no encontrás uno, mandame una captura.</p><pre id="code">/* nAIhual · servidor (Cloudflare Worker) · versión 2.2 (5-dic-2026: calles dibujadas que aprueban dos agentes; 2.1: modo campo)
    Hace dos cosas:
    1) IA: guarda la llave de Gemini (nunca va en el teléfono, B15). La app manda la plática y recibe la respuesta en JSON.
