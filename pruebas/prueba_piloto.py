@@ -1265,11 +1265,12 @@ def main():
         check(P_ + ' El agente ve la barra del mapa: «Poner pin», «Estoy aquí» y «Pegar enlace»', pa.locator('[data-pin-bar] [data-pin-modo]').count() == 1 and pa.locator('[data-pin-aqui]').count() == 1 and pa.locator('[data-pin-enlace]').count() == 1)
         pa.click('[data-pin-modo]')
         check(P_ + ' «Poner pin» pide tocar el mapa dibujado', pa.locator('[data-mv-wrap="inicio"].poniendo').count() == 1 and pa.locator('[data-pin-hint]').is_visible())
-        bx = pa.locator('[data-mv-wrap="inicio"] svg').bounding_box(); pa.locator('[data-mv-wrap="inicio"] svg').click(position={'x': bx['width'] * 0.3, 'y': bx['height'] * 0.55}); pa.wait_for_selector('[data-bform="pin"]')
-        pa.fill('[data-bform="pin"] input[name="nombre"]', 'Comedor de prueba'); pa.fill('[data-bform="pin"] textarea[name="nota"]', 'Pepián los jueves')
-        pa.click('[data-bform="pin"] [data-pin-borrador]'); pa.wait_for_timeout(900)
+        bx = pa.locator('[data-mv-wrap="inicio"] svg').bounding_box(); pa.locator('[data-mv-wrap="inicio"] svg').click(position={'x': bx['width'] * 0.3, 'y': bx['height'] * 0.55}); pa.wait_for_selector('[data-bform="pin2"]')
+        pa.fill('[data-bform="pin2"] input[name="nombre"]', 'Comedor de prueba'); pa.fill('[data-bform="pin2"] textarea[name="nota"]', 'Pepián los jueves')
+        pa.click('[data-bform="pin2"] [data-pin2="enviar"]'); pa.wait_for_timeout(1500)
         pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']
-        check(P_ + ' Tocar el mapa → borrador con el punto, la categoría «comida», la nota y quién lo puso; no es público', len(pins) == 1 and pins[0].get('estado') == 'borrador' and not pins[0].get('pub') and pins[0].get('categoria') == 'comida' and pins[0].get('de') == 'Ana' and 14.4 < pins[0].get('lat', 0) < 14.72 and pins[0].get('nota') == 'Pepián los jueves', pins)
+        nc = [x for x in kv().get('col:campo', []) if x.get('tipo') == 'nota_claude' and x.get('lugar') == 'Comedor de prueba']
+        check(P_ + ' 5.12 Tocar el mapa → ventana nueva; «Enviar a Claude»: borrador con el punto, «comida» y quién lo puso; la nota no queda en el pin, me llega privada', len(pins) == 1 and pins[0].get('estado') == 'borrador' and not pins[0].get('pub') and pins[0].get('categoria') == 'comida' and pins[0].get('cats') == ['comida'] and pins[0].get('de') == 'Ana' and 14.4 < pins[0].get('lat', 0) < 14.72 and not pins[0].get('nota') and len(nc) == 1 and nc[0].get('texto') == 'Pepián los jueves', [pins, nc])
         # Enlace corto (sin punto) no alcanza; enlace largo sí.
         pa.click('[data-pin-enlace]'); pa.fill('[data-bform="pin"] input[name="nombre"]', 'Panadería del enlace')
         pa.fill('[data-bform="pin"] input[name="maps"]', 'https://maps.app.goo.gl/abc123'); pa.click('[data-bform="pin"] [data-pin-borrador]')
@@ -1279,7 +1280,7 @@ def main():
         check(P_ + ' Pegar enlace: el corto avisa que no trae el punto; el largo guarda el punto y se publica', 'no trae el punto' in corto and len(pe) == 1 and pe[0].get('lat') == 14.5581 and pe[0].get('lng') == -90.7302 and pe[0].get('pub') == 1 and pe[0].get('categoria') == 'postres', [corto, pe])
         # Estoy aquí (ubicación del teléfono simulada en el Parque Central).
         ca.grant_permissions(['geolocation']); ca.set_geolocation({'latitude': 14.5573, 'longitude': -90.7337})
-        pa.click('[data-pin-aqui]'); pa.wait_for_selector('[data-bform="pin"][data-lat]'); pa.fill('[data-bform="pin"] input[name="nombre"]', 'Café donde estoy'); pa.press('[data-bform="pin"] input[name="nombre"]', 'Enter'); pa.wait_for_timeout(900)
+        pa.click('[data-pin-aqui]'); pa.wait_for_selector('[data-bform="pin2"][data-lat]'); pa.fill('[data-bform="pin2"] input[name="nombre"]', 'Café donde estoy'); pa.press('[data-bform="pin2"] input[name="nombre"]', 'Enter'); pa.wait_for_timeout(1200)
         pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']; pq = [x for x in pins if x.get('nombre') == 'Café donde estoy']
         check(P_ + ' «Estoy aquí» toma el punto del teléfono; Enter guarda como borrador', len(pq) == 1 and abs(pq[0]['lat'] - 14.5573) < 1e-4 and pq[0].get('estado') == 'borrador', pq)
         # El visitante solo recibe y ve el publicado.
@@ -1569,25 +1570,52 @@ def main():
         d_pint = pd8.locator('#mv-pintadas').get_attribute('d') or ''
         check(G_ + ' Al caminar se pinta la calle de referencia (de esquina a esquina)', d_pint.count('M') >= 1 and len(d_pint) > 40, d_pint[:80])
         check(G_ + ' Logros: primeros 10, 25 y 50 metros, con «+puntos» sobre el mapa y aviso', all(k in (lg.get('hechos') or {}) for k in ('m10', 'm25', 'm50')) and pd8.locator('#toast').count() == 1 and '★' in pd8.locator('#toast').inner_text(timeout=3000), lg)
-        # Toque y toque sostenido: pin en ese punto, sin cortar el recorrido.
+        # 5.12: dejar el dedo apretado = pin en ese punto (ventana nueva), sin cortar el recorrido.
         toques = """(modo) => { const sv = document.querySelector('[data-mv-wrap="inicio"] svg'), r = sv.getBoundingClientRect(), x = r.left + r.width * 0.42, y = r.top + r.height * 0.4;
           const ev = (t, id) => sv.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
-          ev('pointerdown', 51); ev('pointerup', 51); ev('pointerdown', 52); if (modo === 'doble') ev('pointerup', 52); return true; }"""
-        pd8.evaluate(toques, 'sostenido'); pd8.clock.run_for(700); pd8.wait_for_timeout(200)
-        pin_ok = pd8.locator('#dlg [data-bform="pin"][data-lat]').count() == 1
+          if (modo === 'doble') { ev('pointerdown', 51); ev('pointerup', 51); ev('pointerdown', 52); ev('pointerup', 52); } else ev('pointerdown', 52); return true; }"""
+        pd8.evaluate(toques, 'sostenido'); pd8.clock.run_for(900); pd8.wait_for_timeout(200)
+        pin_ok = pd8.locator('#dlg [data-bform="pin2"][data-lat]').count() == 1
         pd8.evaluate("document.querySelector('[data-mv-wrap=\"inicio\"] svg').dispatchEvent(new PointerEvent('pointerup', { pointerId: 52, bubbles: true }))")
-        check(G_ + ' Toque y toque sostenido abren un pin en ese punto, con categoría, y el recorrido sigue grabando', pin_ok and pd8.locator('#dlg select[name="categoria"]').count() == 1 and pd8.locator('[data-juego-fin]').count() >= 1)
-        pd8.click('#dlg [data-close]') if pd8.locator('#dlg [data-close]').count() else pd8.keyboard.press('Escape')
-        pd8.clock.run_for(1000)
-        pd8.evaluate(toques, 'doble'); pd8.wait_for_timeout(300)
+        check(G_ + ' 5.12 Dedo apretado abre el pin en ese punto: categorías en cajitas (con las 4 nuevas), varios adentro, foto, notas, «Enviar a Claude» y «Confirmar»; el recorrido sigue', pin_ok and pd8.locator('#dlg input[name="cats"]').count() == 11 and pd8.locator('#dlg input[name="cats"][value="mirador"]').count() == 1 and pd8.locator('#dlg input[name="grupo"]').count() == 1 and pd8.locator('#dlg input[type="file"][name="foto"]').count() == 1 and pd8.locator('#dlg [data-pin2="enviar"]').count() == 1 and pd8.locator('#dlg [data-pin2="confirmar"]').count() == 1 and pd8.locator('[data-juego-fin]').count() >= 1)
+        pd8.click('#dlg [data-vineta]'); pd8.keyboard.type('Hay patio'); pd8.keyboard.press('Enter'); pd8.keyboard.type('Cambian los locales')
+        vin = pd8.input_value('#dlg textarea[name="nota"]')
+        check(G_ + ' 5.12 Las notas llevan viñetas: el botón pone «• » y Enter sigue con otra', vin == '• Hay patio\n• Cambian los locales', vin)
+        pd8.fill('#dlg input[name="nombre"]', 'Casa de varios'); pd8.check('#dlg input[name="cats"][value="tienda"]'); pd8.check('#dlg input[name="grupo"]')
+        pd8.click('#dlg [data-pin2="confirmar"]'); pd8.clock.run_for(2000); pd8.wait_for_timeout(1200)
+        pc = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin' and x.get('nombre') == 'Casa de varios']
+        check(G_ + ' 5.12 «Confirmar» publica el pin con varias categorías, «varios adentro» y la nota en su ficha', len(pc) == 1 and pc[0].get('pub') == 1 and 'tienda' in (pc[0].get('cats') or []) and pc[0].get('grupo') is True and 'Hay patio' in (pc[0].get('nota') or ''), pc)
+        pd8.wait_for_timeout(800)
+        check(G_ + ' 5.12 El pin de «varios adentro» se dibuja grande', pd8.locator('.mv-pin.grande').count() >= 1)
+        if pd8.locator('#dlg[open] [data-close]').count(): pd8.click('#dlg [data-close]')
+        vb0 = pd8.locator('[data-mv-wrap="inicio"] svg').get_attribute('viewBox')
+        lg_a = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
+        pd8.clock.run_for(1000); pd8.evaluate(toques, 'doble'); pd8.wait_for_timeout(300)
         lg2 = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
         check(G_ + ' Cada logro se gana una sola vez (no infinitos): seguir caminando no lo repite', (lg2.get('hechos') or {}).get('m10') == (lg.get('hechos') or {}).get('m10') and (lg2.get('pts') or {}).get('m10') == 20)
-        check(G_ + ' Doble toque marca la esquina («Estoy aquí») y da su logro', (lg2.get('c') or {}).get('esquina', 0) >= 1 and 'esquina1' in (lg2.get('hechos') or {}), lg2.get('c'))
+        check(G_ + ' 5.12 El doble toque ya no marca esquina: vuelve a acercar el mapa', (lg2.get('c') or {}).get('esquina', 0) == (lg_a.get('c') or {}).get('esquina', 0) and pd8.locator('[data-mv-wrap="inicio"] svg').get_attribute('viewBox') != vb0, [lg2.get('c'), vb0])
+        check(G_ + ' 5.12 Formas de casas (Microsoft, ODbL) en gris, y se llenan donde caminaste', pd8.locator('.mv-formas').count() == 1 and len(pd8.locator('#mv-formas-on').get_attribute('d') or '') > 20)
+        pd8.click('[data-herr-min]'); pd8.wait_for_timeout(200)
+        mini = pd8.locator('.mv-herr.min').count() == 1 and pd8.locator('.mapa-zona [data-dibujar]').count() == 0 and pd8.locator('[data-casa]').count() == 0
+        pd8.click('[data-herr-min]'); pd8.wait_for_timeout(200)
+        check(G_ + ' 5.12 «Ocultar» minimiza Dibujar calle, Volver a casa y Agente; «Herramientas» los vuelve a mostrar', mini and pd8.locator('.mapa-zona [data-dibujar]').count() == 1 and pd8.locator('[data-casa]').count() == 1)
+        pd8.click('[data-gestos]'); pd8.wait_for_selector('#dlg [data-gestos-lista]')
+        check(G_ + ' 5.12 El botón «?» explica todos los gestos', 'Dejar el dedo apretado' in pd8.inner_text('#dlg [data-gestos-lista]') and 'Doble toque' in pd8.inner_text('#dlg [data-gestos-lista]'))
+        pd8.click('#dlg [data-close]')
         pd8.click('[data-juego-fin]') if pd8.locator('[data-juego-fin]').count() else None
         pd8.wait_for_timeout(300)
         tiempo = pd8.inner_text('[data-resumen-tiempo]') if pd8.locator('[data-resumen-tiempo]').count() else ''
         check(G_ + ' El resumen dice el tiempo caminado y los metros', 'min' in tiempo and ' m' in tiempo, tiempo)
         if pd8.locator('#dlg [data-close]').count(): pd8.click('#dlg [data-close]')
+        sv8 = pd8.locator('[data-mv-wrap="inicio"] svg'); b8 = sv8.bounding_box()
+        sv8.click(position={'x': b8['width'] * 0.5, 'y': b8['height'] * 0.45}); pd8.wait_for_timeout(300)
+        x_ok = pd8.locator('[data-toque-cerrar]').count() == 1
+        pd8.click('[data-toque-cerrar]'); pd8.wait_for_timeout(200)
+        x_ok = x_ok and pd8.locator('[data-marca-aqui]:visible').count() == 0
+        sv8.click(position={'x': b8['width'] * 0.5, 'y': b8['height'] * 0.45}); pd8.wait_for_timeout(300); pd8.click('[data-marca-aqui]'); pd8.clock.run_for(2000); pd8.wait_for_timeout(1200)
+        lg3 = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
+        mq = [x for x in kv().get('col:campo', []) if x.get('tipo') == 'marca' and x.get('origen') == 'toque']
+        check(G_ + ' 5.12 Tocar el mapa: la × quita el punto; «Estoy aquí» marca la esquina, da su logro y llega al buzón privado', x_ok and (lg3.get('c') or {}).get('esquina', 0) >= 1 and 'esquina1' in (lg3.get('hechos') or {}) and len(mq) >= 1, [x_ok, lg3.get('c'), len(mq)])
         pd8.click('[data-tab="guardados"]'); pd8.wait_for_selector('[data-logros]')
         check(G_ + ' «Mío» muestra el nivel, los puntos y la lista de logros (hechos con ★)', 'Nivel ' in pd8.inner_text('[data-logros]') and pd8.locator('.logro-lista li.hecho').count() >= 4 and pd8.locator('.logro-lista li').count() >= 15)
         niv = pd8.locator('#perfil-btn .nivel-rombo').get_attribute('data-nivel') if pd8.locator('#perfil-btn .nivel-rombo').count() else ''
