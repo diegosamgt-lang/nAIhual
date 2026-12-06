@@ -915,6 +915,17 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .hz-manual .hz-estado { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; max-width: 92px; font: 700 11px/1.2 var(--f-body); color: var(--hz-texto, var(--band-ink)); text-align: right; }
 .mv-agente-ok { background: #f2b134; color: #1d2125; border-color: #f2b134; }
 .mv-agente-chip .ico { width: 18px; height: 18px; }
+/* 5.9 · En prueba: el nivel en un rombo bajo el perfil; el aro y el cintillo cambian de rango en los niveles 5, 10, 25, 50 y 100 (lo gráfico se afina después) */
+.perfil-btn { position: relative; overflow: visible; }
+.nivel-rombo { position: absolute; left: 50%; bottom: -9px; width: 17px; height: 17px; margin-left: -8.5px; transform: rotate(45deg); background: var(--basalto); border: 1.5px solid var(--rango, #f2b134); border-radius: 3px; display: grid; place-items: center; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.nivel-rombo i { transform: rotate(-45deg); font: 800 9px/1 var(--f-data); font-style: normal; color: #fff; }
+html[data-rango] .perfil-btn { box-shadow: 0 0 0 3px var(--rango, #f2b134); }
+html:root[data-rango="0"] { --rango: #9aa3ad; }
+html:root[data-rango="1"] { --rango: #cd7f32; --trama: repeating-linear-gradient(90deg, #cd7f32 0 14px, #182036 14px 20px, #f0c08a 20px 30px, #182036 30px 36px); }
+html:root[data-rango="2"] { --rango: #c0c7d0; --trama: repeating-linear-gradient(90deg, #c0c7d0 0 14px, #182036 14px 20px, #ffffff 20px 30px, #182036 30px 36px); }
+html:root[data-rango="3"] { --rango: #f2b134; --trama: repeating-linear-gradient(90deg, #f2b134 0 14px, #182036 14px 20px, #ffe08a 20px 30px, #182036 30px 36px); }
+html:root[data-rango="4"] { --rango: #1f9e7a; --trama: repeating-linear-gradient(90deg, #1f9e7a 0 14px, #182036 14px 20px, #7cf0c8 20px 30px, #182036 30px 36px); }
+html:root[data-rango="5"] { --rango: #8b5cf6; --trama: repeating-linear-gradient(90deg, #8b5cf6 0 14px, #182036 14px 20px, #f2b134 20px 30px, #182036 30px 36px); }
 .mv-actualizar { background: var(--basalto); color: var(--papel); }
 .mv-casa circle { fill: var(--papel); stroke: var(--anil); stroke-width: 3; }
 .mv-casa path { fill: none; stroke: var(--anil); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1022,7 +1033,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.8 · 6-dic-2026';
+var VERSION = 'nAIhual 5.9 · 6-dic-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -3205,7 +3216,7 @@ function pinSave(form, estado) {
   PIN.cat = cat; try { localStorage.setItem('naihual.pin.cat', cat); } catch (e) {}
   var item = { tipo: 'pin', nombre: nombre.slice(0, 80), categoria: cat, nota: String(f.nota.value || '').trim().slice(0, 300), lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, maps: maps.slice(0, 500), estado: pub ? 'publicado' : 'borrador', pub: pub ? 1 : 0 };
   form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-  betaAdd(item, '', function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); HOME.centro = [item.lat, item.lng]; toast(true, pub ? z.pinPublicado : z.pinGuardado); if (enPrueba()) setTimeout(function () { logroContar('pin'); }, 1200); });
+  betaAdd(item, '', function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); HOME.centro = [item.lat, item.lng]; toast(true, pub ? z.pinPublicado : z.pinGuardado); if (enPrueba()) setTimeout(function () { logroContar('pin'); pinSeguido(item.lat, item.lng); }, 1200); });
 }
 function pinPublicar(id) {
   var z = Z(), data = { estado: 'publicado', pub: 1 };
@@ -4567,7 +4578,7 @@ var Q58 = {
     mandado: 'Recorrido mandado para revisar', mandarNada: 'No hay recorrido nuevo para mandar', mandarFalla: 'No se pudo mandar ahora. Se intenta otra vez cuando haya señal.',
     visitante: 'Estás como visitante: tu recorrido queda en este teléfono. Para aportarlo, entrá con «Soy agente» o mandalo al terminar.',
     resumen: function (min, m) { return (min < 1 ? 'Menos de 1 minuto' : Math.round(min) + ' min') + ' caminando · ' + m + ' m'; },
-    esquina: 'Esquina marcada', pinPunto: 'Punto tomado del mapa' },
+    esquina: 'Esquina marcada', pinPunto: 'Punto tomado del mapa', pinSeguido: 'Pin en un lugar que visitás seguido', pinSeguidoNota: function (n, d) { return 'Pin en un lugar cerca que visitaste en ' + d + ' días distintos: +' + n + '.'; } },
   en: { pts: function (n) { return n + (n === 1 ? ' point' : ' points'); }, nivel: function (n) { return 'Level ' + n; }, nivelSube: function (n) { return 'You reached level ' + n + '!'; },
     varios: function (n) { return n + ' achievements'; }, conociste: function (n) { return 'You visited ' + n; },
     logTit: 'Your achievements', logFalta: function (n) { return n + ' to the next level'; }, logLugar: function (a, b) { return 'Each new place: +' + a + ' (culture and ruins: +' + b + '). Time counts only while walking.'; },
@@ -4577,12 +4588,12 @@ var Q58 = {
     mandado: 'Walk sent for review', mandarNada: 'No new walk to send', mandarFalla: 'Couldn’t send it now. It retries when there is signal.',
     visitante: 'You are a visitor: your walk stays on this phone. To share it, sign in with “I’m an agent” or send it when you finish.',
     resumen: function (min, m) { return (min < 1 ? 'Under 1 minute' : Math.round(min) + ' min') + ' walking · ' + m + ' m'; },
-    esquina: 'Corner marked', pinPunto: 'Point taken from the map' }
+    esquina: 'Corner marked', pinPunto: 'Point taken from the map', pinSeguido: 'Pin at a place you visit often', pinSeguidoNota: function (n, d) { return 'Pin at a nearby place you visited on ' + d + ' different days: +' + n + '.'; } }
 };
 function Q8() { return Q58[S.lang] || Q58.es; }
 
 // ---------- Logros: cada uno se gana una sola vez; niveles de 100 puntos ----------
-var LOG_REGLAS = Object.assign({ puntosNivel: 100, porLugar: 2, culturaVale: 2, topeMinutosDia: 60 }, window.NAIHUAL_LOGROS_REGLAS || {});
+var LOG_REGLAS = Object.assign({ puntosNivel: 100, porLugar: 20, culturaVale: 2, topeMinutosDia: 60, pinSeguido: 5, diasSeguido: 2 }, window.NAIHUAL_LOGROS_REGLAS || {});
 var LOGROS_DEF = (Array.isArray(window.NAIHUAL_LOGROS) ? window.NAIHUAL_LOGROS : []).filter(function (l) { return l && typeof l.id === 'string' && typeof l.tipo === 'string' && isFinite(l.puntos) && typeof l.titulo === 'string'; });
 var LOGROS_LS = pk('naihual.logros');
 var LOGRO = lsLeer(LOGROS_LS, null) || {};
@@ -4640,7 +4651,7 @@ function celebrar(lista, antes) {
     var el = document.createElement('div'); el.className = 'logro-mas'; el.setAttribute('aria-hidden', 'true'); el.textContent = '+' + suma;
     cont.appendChild(el); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1900);
   }
-  toast(true, '★ ' + txt);
+  toast(true, '★ ' + txt); nivelPintar();
   try { if (navigator.vibrate) navigator.vibrate(lista.length > 1 ? [20, 60, 20] : 25); } catch (e) {}
   if (S.view === 'guardados') render({ keep: true });
 }
@@ -4654,9 +4665,31 @@ function logrosHTML() {
       var h = !!LOGRO.hechos[l.id], v = Math.min(logroValor(l, st), l.meta || 1);
       return '<li class="' + (h ? 'hecho' : '') + '" data-logro="' + esc(l.id) + '"><span aria-hidden="true">' + (h ? '★' : '○') + '</span><b>' + esc(logroTitulo(l)) + '</b><em>+' + (+l.puntos) + '</em>' +
         (!h && (l.meta || 1) > 1 ? '<small>' + esc(z.logMeta(v, l.meta)) + '</small>' : '') + '</li>';
-    }).join('') + '</ul><p class="muted">' + esc(z.logLugar(LOG_REGLAS.porLugar, LOG_REGLAS.porLugar * LOG_REGLAS.culturaVale)) + '</p></section>';
+    }).join('') + '</ul><p class="muted">' + esc(z.logLugar(LOG_REGLAS.porLugar, LOG_REGLAS.porLugar * LOG_REGLAS.culturaVale)) + ' ' + esc(z.pinSeguidoNota(LOG_REGLAS.pinSeguido, LOG_REGLAS.diasSeguido)) + '</p></section>';
 }
 
+// Pin en un lugar cerca que visitaste seguido (a menos de 40 m, en 2 días distintos): +5, una vez por lugar.
+function pinSeguido(lat, lng) {
+  if (!enPrueba() || !isFinite(lat) || !isFinite(lng)) return;
+  var dias = {};
+  JUEGO.pts.forEach(function (p) { if (metros(p[0], p[1], lat, lng) <= 40) dias[new Date(p[2]).toDateString()] = 1; });
+  TRAZO.forEach(function (p) { if (p[3] === true && metros(p[0], p[1], lat, lng) <= 40) dias[new Date(p[2]).toDateString()] = 1; });
+  if (Object.keys(dias).length < LOG_REGLAS.diasSeguido) return;
+  var k = 'pinseg:' + Math.round(lat * 2500) + ',' + Math.round(lng * 2500); if (LOGRO.hechos[k]) return;
+  var antes = puntosTotal(); LOGRO.hechos[k] = Date.now(); LOGRO.pts[k] = +LOG_REGLAS.pinSeguido; logrosGuardar();
+  celebrar([{ t: Q8().pinSeguido, p: +LOG_REGLAS.pinSeguido }], antes);
+}
+// El nivel, chiquito, en un rombo bajo tu perfil. Al subir de rango (5, 10, 25, 50, 100) cambian el aro y el cintillo.
+function rangoDe(n) { return n >= 100 ? 5 : n >= 50 ? 4 : n >= 25 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; }
+function nivelPintar() {
+  var pb = document.getElementById('perfil-btn'), de = document.documentElement; if (!pb) return;
+  var viejo = pb.querySelector('.nivel-rombo'); if (viejo) viejo.parentNode.removeChild(viejo);
+  if (!enPrueba()) { de.removeAttribute('data-rango'); return; }
+  var niv = Math.floor(puntosTotal() / LOG_REGLAS.puntosNivel) + 1, b = document.createElement('span');
+  b.className = 'nivel-rombo'; b.setAttribute('data-nivel', String(niv)); b.innerHTML = '<i>' + niv + '</i>'; b.setAttribute('aria-hidden', 'true');
+  pb.appendChild(b); pb.setAttribute('aria-label', String(pb.getAttribute('aria-label') || '').split(' · ')[0] + ' · ' + Q8().nivel(niv));
+  de.setAttribute('data-rango', String(rangoDe(niv)));
+}
 // ---------- Calles que se pintan: el recorrido se pega a la calle de referencia y la pinta de esquina a esquina ----------
 var PIEZA_M = 10, REF_P = null, PINTADAS = null, PINTADAS_N = -1;
 function refPiezas() {
@@ -5166,6 +5199,7 @@ function render(opts) {
   if (SOLO_AGENTE[v] && !BETA_ON) v = S.view = 'inicio';
   var sos = document.getElementById('sos'); sos.hidden = !PREVIEW; sos.innerHTML = icon('alert', 'sm') + '<span class="sos-txt">' + esc(t.sos) + '</span>';
   var pb = document.getElementById('perfil-btn'); if (pb) { var pa = perfilActual(); pb.textContent = pa.nombre.charAt(0).toUpperCase(); pb.setAttribute('aria-label', Z().pfAbrir(pa.nombre)); pb.title = pa.nombre; }
+  nivelPintar();
   var tbs = document.getElementById('tabs'); if (tbs) document.documentElement.style.setProperty('--tabs-h', tbs.offsetHeight + 'px');
   var ver = document.getElementById('ver'); ver.textContent = VERSION.replace(/^nAIhual ([0-9.]+).*$/, '$1'); ver.setAttribute('aria-label', (S.lang === 'en' ? 'Version ' : 'Versión ') + ver.textContent);
   var onGuia = v === 'guia';

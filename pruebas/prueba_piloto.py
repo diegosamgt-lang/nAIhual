@@ -1582,7 +1582,7 @@ def main():
         pd8.clock.run_for(1000)
         pd8.evaluate(toques, 'doble'); pd8.wait_for_timeout(300)
         lg2 = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
-        check(G_ + ' Cada logro se gana una sola vez (no infinitos): seguir caminando no lo repite', (lg2.get('hechos') or {}).get('m10') == (lg.get('hechos') or {}).get('m10') and (lg2.get('pts') or {}).get('m10') == 2)
+        check(G_ + ' Cada logro se gana una sola vez (no infinitos): seguir caminando no lo repite', (lg2.get('hechos') or {}).get('m10') == (lg.get('hechos') or {}).get('m10') and (lg2.get('pts') or {}).get('m10') == 20)
         check(G_ + ' Doble toque marca la esquina («Estoy aquí») y da su logro', (lg2.get('c') or {}).get('esquina', 0) >= 1 and 'esquina1' in (lg2.get('hechos') or {}), lg2.get('c'))
         pd8.click('[data-juego-fin]') if pd8.locator('[data-juego-fin]').count() else None
         pd8.wait_for_timeout(300)
@@ -1590,7 +1590,10 @@ def main():
         check(G_ + ' El resumen dice el tiempo caminado y los metros', 'min' in tiempo and ' m' in tiempo, tiempo)
         if pd8.locator('#dlg [data-close]').count(): pd8.click('#dlg [data-close]')
         pd8.click('[data-tab="guardados"]'); pd8.wait_for_selector('[data-logros]')
-        check(G_ + ' «Mío» muestra el nivel, los puntos y la lista de logros (hechos con ★)', 'Nivel 1' in pd8.inner_text('[data-logros]') and pd8.locator('.logro-lista li.hecho').count() >= 4 and pd8.locator('.logro-lista li').count() >= 15)
+        check(G_ + ' «Mío» muestra el nivel, los puntos y la lista de logros (hechos con ★)', 'Nivel ' in pd8.inner_text('[data-logros]') and pd8.locator('.logro-lista li.hecho').count() >= 4 and pd8.locator('.logro-lista li').count() >= 15)
+        niv = pd8.locator('#perfil-btn .nivel-rombo').get_attribute('data-nivel') if pd8.locator('#perfil-btn .nivel-rombo').count() else ''
+        tot8 = sum((pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros')).pts") or {}).values())
+        check(G_ + ' 5.9 Puntos por diez (20, 40…): el nivel sale en un rombo bajo el perfil y el aro marca el rango', niv == str(tot8 // 100 + 1) and tot8 >= 100 and pd8.evaluate("document.documentElement.getAttribute('data-rango')") in ('0', '1') and pd8.evaluate("getComputedStyle(document.getElementById('perfil-btn')).boxShadow") != 'none', [niv, tot8])
         n_campo = len(kv().get('col:campo', []))
         pd8.click('[data-recorrido-mandar]'); pd8.clock.run_for(3000); pd8.wait_for_timeout(1500)
         rec = [x for x in kv().get('col:campo', []) if str(x.get('caminata', '')).startswith('rec-')]
