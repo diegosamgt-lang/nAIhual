@@ -892,7 +892,6 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mv-pintada { fill: none; stroke: #f2b134; stroke-width: 5; opacity: .95; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .mv-pintada.brilla { animation: mv-brilla 1.2s ease-out; }
 @keyframes mv-brilla { 0% { stroke-width: 13; opacity: 1; } 100% { stroke-width: 5; opacity: .95; } }
-.mv-tinte { fill: #f2b134; opacity: .16; }
 .logro-mas { position: absolute; z-index: 8; left: 50%; top: 36%; transform: translate(-50%, 0); font: 800 40px/1 var(--f-display); color: #f2b134; text-shadow: 0 2px 6px rgba(0,0,0,.55); pointer-events: none; animation: logro-sube 1.8s ease-out forwards; }
 @keyframes logro-sube { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.6); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -80px) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .logro-mas, .mv-pintada.brilla { animation: none; } }
@@ -915,6 +914,17 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .hz-manual .hz-estado { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; max-width: 92px; font: 700 11px/1.2 var(--f-body); color: var(--hz-texto, var(--band-ink)); text-align: right; }
 .mv-agente-ok { background: #f2b134; color: #1d2125; border-color: #f2b134; }
 .mv-agente-chip .ico { width: 18px; height: 18px; }
+/* 5.10 · Más liviano: sin desenfoques ni filtros en la pantalla del mapa; líneas más delgadas; áreas caminadas en cuadros simples */
+.mapa-app *, .topbar, .horizonte { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.topbar { background: var(--cal); }
+.chip.glass, .mapa-ui .donde-txt, .mapa-ui .donde-refs, .cerca, .modo-seg, .juego-panel, .ag-tools { background: var(--papel); }
+.marca-pin { filter: none; }
+.map .mv-juego { stroke-width: 2.5; }
+.mv-track { stroke-width: 3; }
+.mv-pintada { stroke-width: 3; }
+@keyframes mv-brilla { 0% { stroke-width: 8; opacity: 1; } 100% { stroke-width: 3; opacity: .95; } }
+.mv-areas { fill: #f2b134; opacity: .14; stroke: none; pointer-events: none; }
+.mv-giro { will-change: auto; }
 /* 5.9 · En prueba: el nivel en un rombo bajo el perfil; el aro y el cintillo cambian de rango en los niveles 5, 10, 25, 50 y 100 (lo gráfico se afina después) */
 .perfil-btn { position: relative; overflow: visible; }
 .nivel-rombo { position: absolute; left: 50%; bottom: -9px; width: 17px; height: 17px; margin-left: -8.5px; transform: rotate(45deg); background: var(--basalto); border: 1.5px solid var(--rango, #f2b134); border-radius: 3px; display: grid; place-items: center; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
@@ -1033,7 +1043,7 @@ html:root[data-rango="5"] { --rango: #8b5cf6; --trama: repeating-linear-gradient
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.9 · 6-dic-2026';
+var VERSION = 'nAIhual 5.10 · 6-dic-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -3779,7 +3789,7 @@ function juegoPinta() {
     if (JUEGO.seguir && !GESTO.dedos.size) { centrarMapa(MV.yo); sv.setAttribute('viewBox', mvVista('inicio')); }
   }
   var ruta = document.getElementById('mv-juego'); if (ruta) ruta.setAttribute('d', juegoTrayectoria());
-  var mk = document.getElementById('mv-pinta'); if (mk) mk.innerHTML = pintaMask();
+  var mk = document.getElementById('mv-areas'); if (mk) mk.setAttribute('d', areasD());
   var cp = document.getElementById('mv-pintadas'); if (cp) { cp.setAttribute('d', callesPintadas().d); if (JUEGO.jugando && MV.yo) calleCambio(MV.yo); }
   var cc = document.getElementById('mv-casa-capa'); if (cc) cc.innerHTML = casaCapa();
   if (enPrueba() && MV.casaVer) { var np = paradas(salidaPuntos()).length; if (np !== MV.nParadas) { MV.nParadas = np; render({ keep: true }); return; } }
@@ -3802,7 +3812,7 @@ function juegoLectura(p) {
     JUEGO.pts.push([+r.lat.toFixed(6), +r.lng.toFixed(6), r.t, corte, r.acc]);
     if (JUEGO.pts.length > 20000) JUEGO.pts.shift();
     c.lectura = r; if (!corte) c.metros += distancia;
-    var cambio = juegoPunto(q); juegoGuardar(); casaLlegada(q); logrosRevisar();
+    var cambio = juegoPunto(q); juegoGuardar(); casaLlegada(q); if (!JUEGO.logT || r.t - JUEGO.logT > 8000 || cambio) { JUEGO.logT = r.t; logrosRevisar(); }
     if (cambio && enJuego() && S.view === 'inicio') render({ keep: true });
   }
   if (S.view === 'inicio') juegoPinta();
@@ -3943,14 +3953,16 @@ function pintaPuntos() {
   TRAZO.forEach(function (p) { var g = p[3] === true ? { lat: p[0], lng: p[1] } : gridAGeo(p[0], p[1]); if (g) out.push([g.lat, g.lng]); });
   return out;
 }
-function pintaMask() {
-  var d = juegoPartes(JUEGO.pts).map(function (parte) {
-    return 'M' + parte.map(function (q) { var m = puntoMapa(q[0], q[1]); return mapaXY(m); }).join(' L') + (parte.length === 1 ? ' l0.1,0' : '');
-  }).join(' ');
-  var s = d ? '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + (PINTA_R * 2) + '" stroke-linecap="round" stroke-linejoin="round"/>' : '';
-  TRAZO.forEach(function (p) { var g = p[3] === true ? { lat: p[0], lng: p[1] } : gridAGeo(p[0], p[1]), q = g && puntoMapa(g.lat, g.lng); if (q) s += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + PINTA_R + '" fill="#fff"/>'; });
-  Object.keys(JUEGO.desc).forEach(function (id) { var q = P[id] && posLugar(P[id]); if (q) s += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (PINTA_R * 0.8) + '" fill="#fff"/>'; });
-  return s;
+// Cuadros de 40 m donde estuviste (y alrededor de lo que descubriste): un solo trazo, rápido de dibujar.
+var AREA_M = 40, AREAS = null, AREAS_N = -1;
+function areasD() {
+  var fuente = pintaFuente(), n = fuente.length + Object.keys(JUEGO.desc).length;
+  if (AREAS !== null && AREAS_N === n) return AREAS;
+  var celdas = {};
+  fuente.forEach(function (q) { celdas[Math.floor(q.x / AREA_M) + ',' + Math.floor(q.y / AREA_M)] = 1; });
+  Object.keys(JUEGO.desc).forEach(function (id) { var q = P[id] && posLugar(P[id]); if (q) celdas[Math.floor(q.x / AREA_M) + ',' + Math.floor(q.y / AREA_M)] = 1; });
+  AREAS = Object.keys(celdas).map(function (k) { var c = k.split(','); return 'M' + (c[0] * AREA_M) + ',' + (c[1] * AREA_M) + 'h' + AREA_M + 'v' + AREA_M + 'h-' + AREA_M + 'z'; }).join('');
+  AREAS_N = n; return AREAS;
 }
 function cerradoActivo(inicio) { return inicio && enPrueba() && enJuego(); }
 // Abre (para siempre, en este teléfono) lo que queda a unos 40 m de un punto donde estuviste.
@@ -4293,7 +4305,7 @@ function mvSVG(ctx, sinZoom) {
     var nombre = nombresMapa[id];
     var etiqueta = !sombra && nombre ? nombre + (q.aprox ? ' ≈' : '') : '';
     var cerradoP = cerrado && !JUEGO.desc[id];
-    s += mvIcono('p:' + id, q.x, q.y, sombra ? '#777480' : grupoColor(p.cat), sombra || cerradoP ? z.jgPorDescubrir : p.name,
+    s += mvIcono('p:' + id, q.x, q.y, sombra || cerradoP ? '#8a8f96' : grupoColor(p.cat), sombra || cerradoP ? z.jgPorDescubrir : p.name,
       'cat-' + p.cat + (q.aprox ? ' aprox' : '') + (sombra ? ' sombra' : ''), cerradoP ? '' : etiqueta, glifoDe(p.cat, p.historico));
   });
   if (inicio) {
@@ -4302,10 +4314,8 @@ function mvSVG(ctx, sinZoom) {
       s += mvIcono('pin:' + it._id, q.x, q.y, grupoColor(it.categoria), it.nombre, 'mv-pin ' + (it.estado === 'publicado' ? 'pub' : 'borrador'));
     });
     if (cerrado) {
-      // Todo lo de arriba va en blanco y negro; encima, la misma capa a color, visible solo donde estuviste.
-      s = '<defs><filter id="mv-bn"><feColorMatrix type="saturate" values="0"/></filter><mask id="mv-pinta" maskUnits="userSpaceOnUse" x="-40000" y="-40000" width="80000" height="80000">' + pintaMask() + '</mask></defs>' +
-        '<g filter="url(#mv-bn)"><g id="mv-capa">' + s + '</g></g><use href="#mv-capa" mask="url(#mv-pinta)" class="mv-color" pointer-events="none"/>' +
-        '<rect class="mv-tinte" x="-40000" y="-40000" width="80000" height="80000" mask="url(#mv-pinta)" pointer-events="none"/>' +
+      // 5.10 (más liviano): sin filtros ni máscaras. Lo caminado se marca en cuadros simples de 40 m y lo que falta descubrir va en gris.
+      s = '<path class="mv-areas" id="mv-areas" aria-hidden="true" d="' + areasD() + '"/><g id="mv-capa">' + s + '</g>' +
         '<path class="mv-juego" id="mv-juego" d="' + juegoTrayectoria() + '"/>';
     }
     if (enPrueba()) s += pintadasSVG();
