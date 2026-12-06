@@ -1579,6 +1579,25 @@ def main():
         check('[Seguridad] La página trae su política (CSP): solo habla con su servidor, sin complementos, y la app funciona con ella puesta', "object-src 'none'" in csp and "base-uri 'none'" in csp and servidor and servidor.group(1) in csp and not [e for e in es if 'Content Security' in e or 'Refused' in e], [csp[:80], es])
         cs.close()
 
+        # --- 5.7: sin revisar el buzón cada minuto, «Soy agente» en «Mío» y #agente con la app abierta ---
+        V_ = '[5.7]'
+        cs = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}); ps = cs.new_page(); es7 = []; buzon_get = []
+        ps.on('pageerror', lambda e: es7.append(str(e)))
+        ps.route('**/data/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=js('NAIHUAL_CONFIG', dict(PREV, servidor_ia='https://ia.example.test/'))))
+        def falso7(r):
+            if r.request.method == 'GET' and r.request.url.rstrip('/').endswith('/buzon'): buzon_get.append(1)
+            r.fulfill(status=200, content_type='application/json', body=json.dumps({'v': 2, 'candado': True, 'agente': False, 'cols': {'beta': [], 'galeria': [], 'memoria': [], 'aprendido': [], 'calles': []}}))
+        ps.route('https://ia.example.test/**', falso7)
+        ps.clock.install(); ps.goto(url); ps.wait_for_selector('.home-top'); ps.clock.run_for(5000); ps.wait_for_timeout(1500)
+        n0 = len(buzon_get); ps.clock.fast_forward('05:00'); ps.wait_for_timeout(800)
+        check(V_ + ' Con la app abierta no revisa el buzón cada minuto (solo al abrir)', n0 >= 1 and len(buzon_get) == n0, [n0, len(buzon_get)])
+        ps.click('[data-tab="guardados"]'); ps.wait_for_selector('.ag-mio [data-soy-agente]')
+        check(V_ + ' «Soy agente» está arriba en «Mío», sin tener que bajar', ps.locator('.ag-mio [data-soy-agente]').is_visible())
+        ps.click('[data-tab="inicio"]'); ps.wait_for_selector('.home-top')
+        ps.evaluate("location.hash = 'agente'"); ps.wait_for_timeout(600)
+        check(V_ + ' El enlace #agente abre la entrada aunque la app ya esté abierta', ps.locator('input[type=password]').count() == 1 and not es7, es7)
+        cs.close()
+
         # =============== E. Beta con la base de datos del visor (simulada) ===============
         ctx = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, has_touch=True)
         page = ctx.new_page()

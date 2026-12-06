@@ -994,7 +994,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.6 · 5-dic-2026';
+var VERSION = 'nAIhual 5.7 · 5-dic-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -2084,7 +2084,7 @@ function remoteDb(base) {
     }, function () { return AG.clave ? null : viejo(); });
     return p.then(fin, fin);
   }
-  setInterval(function () { if (document.visibilityState !== 'hidden') sync(); }, 60000);
+  // 5.7 (pedido de Diego): sin revisar el buzón cada minuto. Se revisa al abrir la app y al volver a ella; el GPS sigue solo, sin internet.
   document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && Date.now() - when > 60000) sync(); });
   function path(p) { var a = String(p).split('/'); return { col: a[0], id: encodeURIComponent(a.slice(1).join('/')) }; }
   return {
@@ -4637,8 +4637,10 @@ function planIds() {
   pool.forEach(function (id) { if (!used[id] && P[id] && walkable(id) && out.length < 5) { used[id] = true; out.push(id); } });
   return out;
 }
+// 5.7: en el mapa el dedo mueve el mapa y no deja bajar la página; por eso «Soy agente» también va arriba en «Mío».
+function agMioHTML() { return DATA_ON && !LIBRE ? '<section class="sec ag-mio"><button type="button" class="btn anil block" data-go="agente" data-soy-agente>' + icon('user', 'sm') + esc(BETA_ON ? Z().agComo(AG.alias) : Z().agSoy) + '</button></section>' : ''; }
 function guardadosHTML() {
-  var t = T(), keys = savedShown(), h = '<div class="pagehead"><h1>' + esc(t.savedTitle) + '</h1><p>' + esc(t.savedSub) + '</p></div><section class="sec" data-mio-perfil><h2 style="font-size:17px">' + esc(t.perfilQ) + '</h2>' + perfilHTML() + localCtaHTML() + '</section>';
+  var t = T(), keys = savedShown(), h = '<div class="pagehead"><h1>' + esc(t.savedTitle) + '</h1><p>' + esc(t.savedSub) + '</p></div><section class="sec" data-mio-perfil><h2 style="font-size:17px">' + esc(t.perfilQ) + '</h2>' + perfilHTML() + localCtaHTML() + '</section>' + agMioHTML();
   if (!keys.length) return h + empty(t.emptySaved, t.emptySavedBody, '<button type="button" class="btn primary" data-go="explorar">' + icon('grid', 'sm') + esc(t.exploreTitle) + '</button>');
   var ids = planIds();
   h += ids.length >= 2 ? '<section class="sec"><h2>' + esc(t.yourPlan) + '</h2><p class="muted">' + esc(t.planBody(ids.length)) + '</p><div class="minimap map">' + mapSVG({ stops: ids, crop: cropFor(ids, 110), label: t.yourPlan }) + '<span class="note">' + esc(t.mapNote) + '</span></div>' +
@@ -5098,12 +5100,15 @@ document.addEventListener('input', function (e) {
 
 // Abrir una pantalla directa con un enlace: #rutas, #guia, #guardados, #explorar, #cultura, #costumbres, #nawales, #guardianes
 // y, en vista previa, #beta, #taller o una sección interna (#revision, #textos, #modelo, #aprendizaje, #arquitectura, #sistema).
-(function () {
+function abrirHash() {
   var h = String(location.hash || '').slice(1);
   if (Object.prototype.hasOwnProperty.call(VIEWS, h) && h !== 'ficha' && h !== 'nawal' && !(h === 'taller' && !PREVIEW) && !(SOLO_AGENTE[h] && !BETA_ON) && !(h === 'agente' && (LIBRE || !DATA_ON))) S.view = h;
   else if (PREVIEW && SECS.some(function (s) { return s[0] === h; })) { S.view = 'taller'; S.sec = h; }
   if (S.view !== 'inicio') S.stack = [{ view: 'inicio' }];
-})();
+}
+abrirHash();
+// 5.7: el enlace (#agente u otro) también sirve con la app ya abierta.
+window.addEventListener('hashchange', function () { var antes = S.view; abrirHash(); if (S.view !== antes) { render({}); window.scrollTo(0, 0); } });
 S.msgs.push({ from: ORDER[0], kind: 'welcome' });
 render({});
 // Instalable y sin señal: solo cuando la app está sola en su sitio (no dentro del visor de Claude).
