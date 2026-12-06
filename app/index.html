@@ -888,6 +888,44 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mv-prueba-btns { position: absolute; z-index: 2; left: 10px; top: 62px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .mv-prueba-btns .mv-lapiz { position: static; }
 .mv-casa-btn[aria-pressed="true"] { background: var(--anil); color: #fff; border-color: var(--anil); }
+/* 5.8 · En prueba: logros, calles que se pintan, brújula manual y «Soy agente» a la vista */
+.mv-pintada { fill: none; stroke: #f2b134; stroke-width: 5; opacity: .95; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.mv-pintada.brilla { animation: mv-brilla 1.2s ease-out; }
+@keyframes mv-brilla { 0% { stroke-width: 13; opacity: 1; } 100% { stroke-width: 5; opacity: .95; } }
+.mv-tinte { fill: #f2b134; opacity: .16; }
+.logro-mas { position: absolute; z-index: 8; left: 50%; top: 36%; transform: translate(-50%, 0); font: 800 40px/1 var(--f-display); color: #f2b134; text-shadow: 0 2px 6px rgba(0,0,0,.55); pointer-events: none; animation: logro-sube 1.8s ease-out forwards; }
+@keyframes logro-sube { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.6); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -80px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .logro-mas, .mv-pintada.brilla { animation: none; } }
+.logros .logro-nivel { margin: 4px 0; font: 700 16px var(--f-display); }
+.logro-barra { height: 10px; border-radius: 999px; background: var(--piedra); overflow: hidden; }
+.logro-barra i { display: block; height: 100%; background: #f2b134; border-radius: 999px; }
+.logro-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.logro-lista li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: var(--papel); border: 1px solid var(--line); opacity: .7; }
+.logro-lista li.hecho { opacity: 1; border-color: #f2b134; }
+.logro-lista li span { color: #c98d10; font-weight: 800; }
+.logro-lista li em { font: 800 13px var(--f-data); font-style: normal; color: #a06d06; }
+.logro-lista li small { grid-column: 2 / 4; color: var(--ink-3); }
+.hz-manual { gap: 6px; }
+.hz-dial { width: 52px; height: 52px; min-width: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--papel); box-shadow: var(--shadow-1); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.hz-dial svg { width: 100%; height: 100%; display: block; }
+.hz-dial-aro { fill: none; stroke: var(--line-2, #ccc); stroke-width: 2; }
+.hz-flecha { fill: #c94f2c; transform-origin: 0 0; transition: transform .15s linear; }
+.hz-flecha .hz-mini { fill: var(--ink-3); }
+.hz-dial-centro { fill: var(--basalto); }
+.hz-manual .hz-estado { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; max-width: 92px; font: 700 11px/1.2 var(--f-body); color: var(--hz-texto, var(--band-ink)); text-align: right; }
+.mv-agente-ok { background: #f2b134; color: #1d2125; border-color: #f2b134; }
+.mv-agente-chip .ico { width: 18px; height: 18px; }
+/* 5.9 · En prueba: el nivel en un rombo bajo el perfil; el aro y el cintillo cambian de rango en los niveles 5, 10, 25, 50 y 100 (lo gráfico se afina después) */
+.perfil-btn { position: relative; overflow: visible; }
+.nivel-rombo { position: absolute; left: 50%; bottom: -9px; width: 17px; height: 17px; margin-left: -8.5px; transform: rotate(45deg); background: var(--basalto); border: 1.5px solid var(--rango, #f2b134); border-radius: 3px; display: grid; place-items: center; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.nivel-rombo i { transform: rotate(-45deg); font: 800 9px/1 var(--f-data); font-style: normal; color: #fff; }
+html[data-rango] .perfil-btn { box-shadow: 0 0 0 3px var(--rango, #f2b134); }
+html:root[data-rango="0"] { --rango: #9aa3ad; }
+html:root[data-rango="1"] { --rango: #cd7f32; --trama: repeating-linear-gradient(90deg, #cd7f32 0 14px, #182036 14px 20px, #f0c08a 20px 30px, #182036 30px 36px); }
+html:root[data-rango="2"] { --rango: #c0c7d0; --trama: repeating-linear-gradient(90deg, #c0c7d0 0 14px, #182036 14px 20px, #ffffff 20px 30px, #182036 30px 36px); }
+html:root[data-rango="3"] { --rango: #f2b134; --trama: repeating-linear-gradient(90deg, #f2b134 0 14px, #182036 14px 20px, #ffe08a 20px 30px, #182036 30px 36px); }
+html:root[data-rango="4"] { --rango: #1f9e7a; --trama: repeating-linear-gradient(90deg, #1f9e7a 0 14px, #182036 14px 20px, #7cf0c8 20px 30px, #182036 30px 36px); }
+html:root[data-rango="5"] { --rango: #8b5cf6; --trama: repeating-linear-gradient(90deg, #8b5cf6 0 14px, #182036 14px 20px, #f2b134 20px 30px, #182036 30px 36px); }
 .mv-actualizar { background: var(--basalto); color: var(--papel); }
 .mv-casa circle { fill: var(--papel); stroke: var(--anil); stroke-width: 3; }
 .mv-casa path { fill: none; stroke: var(--anil); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -985,6 +1023,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script src="data/esquinas.js"></script>
 <script src="data/calles.js"></script>
 <script src="data/calles-referencia.js"></script>
+<script src="data/logros.js"></script>
 <script src="data/fuentes.js"></script>
 <script src="data/libretas.js"></script>
 <script src="data/cerebro.js"></script>
@@ -994,7 +1033,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.7 · 5-dic-2026';
+var VERSION = 'nAIhual 5.9 · 6-dic-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -2036,7 +2075,7 @@ function agIn(alias, clave) {
   alias = String(alias || '').trim().slice(0, 30); clave = String(clave || '');
   if (!alias) return fin('faltaAlias');
   if (!AG.server) return fin('sinServidor');
-  var entra = function () { AG.alias = alias; BETA_ON = true; AG.msg = ''; AG.intento = ''; agSave(); assetsInit(); if (BETA.db && BETA.db.sync) BETA.db.sync(true); S.stack = []; S.view = 'inicio'; render({}); window.scrollTo(0, 0); toast(true, Z().agHola(alias)); };
+  var entra = function () { setTimeout(logrosRevisar, 1500); AG.alias = alias; BETA_ON = true; AG.msg = ''; AG.intento = ''; agSave(); assetsInit(); if (BETA.db && BETA.db.sync) BETA.db.sync(true); S.stack = []; S.view = 'inicio'; render({}); window.scrollTo(0, 0); toast(true, Z().agHola(alias)); };
   if (AG.server < 2) return entra();          // servidor anterior: todavía no hay candado que revisar
   if (clave.length < 8) return fin(AG.candado ? 'claveMala' : 'claveCorta');
   fetch(SERVER_BASE + 'buzon-clave', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(AG.candado ? { clave: clave } : { nueva: clave }) })
@@ -2743,6 +2782,8 @@ function betaSubmit(form) {
     if (qm && !MAPS_RE.test(qm)) { if (qmsg) qmsg.textContent = x.badMaps; return; }
     if (!puedeProponer()) { if (qmsg) qmsg.textContent = Z().propFail; return; }
     var qb = form.querySelector('button[type="submit"]'); qb.disabled = true;
+    var qla = parseFloat(form.getAttribute('data-lat')), qlo = parseFloat(form.getAttribute('data-lng'));
+    if (!qm && isFinite(qla) && isFinite(qlo)) qm = googlePunto(qla, qlo);
     BETA.db.drop({ tipo: 'propuesta', nombre: qn.slice(0, 80), texto: qt.slice(0, 400), maps: qm.slice(0, 300), alias: String(f.alias.value || '').trim().slice(0, 30) })
       .then(function () { var dq = document.getElementById('dlg'); if (dq.open) dq.close(); toast(true, Z().propGracias); }, function () { qb.disabled = false; if (qmsg) qmsg.textContent = Z().propFail; });
     return;
@@ -2994,9 +3035,12 @@ function agenteHTML() {
     '<button type="submit" class="btn primary">' + esc(z.agEntrar) + '</button></form>' + msg + (AG.server ? '' : '<p class="note" data-ag-sin>' + esc(z.sinServidor) + '</p>') + footHTML();
 }
 // El visitante propone un lugar: solo texto, entra a «Por revisar» y un agente decide.
-function propForm() {
+function propForm(lat, lng) {
   var z = Z();
-  return '<form class="bform" data-bform="propuesta"><h2>' + esc(z.propTitle) + '</h2><p class="muted">' + esc(z.propBody) + '</p>' +
+  // 5.8: la nota lleva su punto sola (el del toque sostenido o tu último punto del GPS).
+  if (!(isFinite(lat) && isFinite(lng)) && MV.yo && MV.yo.gps && isFinite(MV.yo.lat)) { lat = MV.yo.lat; lng = MV.yo.lng; }
+  var hay = isFinite(lat) && isFinite(lng);
+  return '<form class="bform" data-bform="propuesta"' + (hay ? ' data-lat="' + (+lat).toFixed(6) + '" data-lng="' + (+lng).toFixed(6) + '"' : '') + '><h2>' + esc(z.propTitle) + '</h2><p class="muted">' + esc(z.propBody) + '</p>' + (hay ? '<p class="note" data-prop-punto>' + esc(Q8().pinPunto) + '</p>' : '') +
     '<label>' + esc(z.propNombre) + '<input type="text" name="nombre" maxlength="80" required></label>' +
     '<label>' + esc(z.propTexto) + '<textarea name="texto" maxlength="400" required></textarea></label>' +
     '<label>' + esc(X().postMaps) + '<input type="url" name="maps" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/…"></label>' +
@@ -3172,7 +3216,7 @@ function pinSave(form, estado) {
   PIN.cat = cat; try { localStorage.setItem('naihual.pin.cat', cat); } catch (e) {}
   var item = { tipo: 'pin', nombre: nombre.slice(0, 80), categoria: cat, nota: String(f.nota.value || '').trim().slice(0, 300), lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, maps: maps.slice(0, 500), estado: pub ? 'publicado' : 'borrador', pub: pub ? 1 : 0 };
   form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-  betaAdd(item, '', function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); HOME.centro = [item.lat, item.lng]; toast(true, pub ? z.pinPublicado : z.pinGuardado); });
+  betaAdd(item, '', function () { var dl = document.getElementById('dlg'); if (dl.open) dl.close(); HOME.centro = [item.lat, item.lng]; toast(true, pub ? z.pinPublicado : z.pinGuardado); if (enPrueba()) setTimeout(function () { logroContar('pin'); pinSeguido(item.lat, item.lng); }, 1200); });
 }
 function pinPublicar(id) {
   var z = Z(), data = { estado: 'publicado', pub: 1 };
@@ -3673,7 +3717,7 @@ function dibujoTermina() {
   DIBUJO.push(c); if (DIBUJO.length > 200) DIBUJO.shift(); dibujoGuardar();
   if (enPrueba()) {
     SOLIC.push({ ref: c.id, pts: c.pts, fecha: c.fecha, enviada: false }); if (SOLIC.length > 100) SOLIC.shift(); solicitudesGuardar();
-    solicitudesMandar(); tick(); render({ keep: true }); toast(true, navigator.onLine ? Q().dibujoEspera : Q().dibujoPendiente); return;
+    solicitudesMandar(); tick(); render({ keep: true }); toast(true, navigator.onLine ? Q().dibujoEspera : Q().dibujoPendiente); setTimeout(function () { logroContar('calle'); }, 1500); return;
   }
   if (BETA_ON) {
     colaPoner({ k: nuevaK(), doc: { tipo: 'tramo', caminata: c.id, n: 0, origen: 'dibujo', pts: c.pts.map(function (p) { return [p[0], p[1], 25]; }), desde: c.fecha, hasta: c.fecha, de: AG.alias || '' } }).then(colaSubir);
@@ -3736,6 +3780,7 @@ function juegoPinta() {
   }
   var ruta = document.getElementById('mv-juego'); if (ruta) ruta.setAttribute('d', juegoTrayectoria());
   var mk = document.getElementById('mv-pinta'); if (mk) mk.innerHTML = pintaMask();
+  var cp = document.getElementById('mv-pintadas'); if (cp) { cp.setAttribute('d', callesPintadas().d); if (JUEGO.jugando && MV.yo) calleCambio(MV.yo); }
   var cc = document.getElementById('mv-casa-capa'); if (cc) cc.innerHTML = casaCapa();
   if (enPrueba() && MV.casaVer) { var np = paradas(salidaPuntos()).length; if (np !== MV.nParadas) { MV.nParadas = np; render({ keep: true }); return; } }
   casaPinta();
@@ -3757,7 +3802,7 @@ function juegoLectura(p) {
     JUEGO.pts.push([+r.lat.toFixed(6), +r.lng.toFixed(6), r.t, corte, r.acc]);
     if (JUEGO.pts.length > 20000) JUEGO.pts.shift();
     c.lectura = r; if (!corte) c.metros += distancia;
-    var cambio = juegoPunto(q); juegoGuardar(); casaLlegada(q);
+    var cambio = juegoPunto(q); juegoGuardar(); casaLlegada(q); logrosRevisar();
     if (cambio && enJuego() && S.view === 'inicio') render({ keep: true });
   }
   if (S.view === 'inicio') juegoPinta();
@@ -3776,6 +3821,7 @@ function juegoEmpezar() {
     else { JUEGO.flojo = true; juegoPinta(); }
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
   pantallaEncendida(true); render({ keep: true });
+  if (!BETA_ON && DATA_ON && !LIBRE) toast(true, Q8().visitante);
 }
 function juegoParar(resumen) {
   var c = JUEGO.sesion;
@@ -3794,7 +3840,8 @@ function juegoParar(resumen) {
 function juegoResumen() {
   var c = JUEGO.ultima, z = Z(); if (!c) return;
   var n = segmentosCaminata(c).length;
-  openDialog('<h2>' + esc(z.cmResumen) + '</h2><p>' + esc(z.mapaResumen(c.metros)) + '</p>' +
+  openDialog('<h2>' + esc(z.cmResumen) + '</h2><p>' + esc(z.mapaResumen(c.metros)) + '</p><p data-resumen-tiempo>' + esc(Q8().resumen(Math.max(0, (c.hasta - c.desde) / 60000), c.metros)) + '</p>' +
+    (!BETA_ON && !LIBRE && DATA_ON && n > 0 ? '<p class="note">' + esc(Q8().mandarNota) + '</p><button type="button" class="btn anil" data-recorrido-mandar>' + esc(Q8().mandar) + '</button>' : '') +
     (BETA_ON && n > 0 && !c.revision ? '<p class="note">' + esc(z.mapaRevisionAyuda) + '</p><button type="button" class="btn anil" data-juego-revisar>' + esc(z.mapaEnviarRevision) + '</button>' : '') +
     '<button type="button" class="btn" data-close>' + esc(T().close) + '</button>');
 }
@@ -4258,8 +4305,10 @@ function mvSVG(ctx, sinZoom) {
       // Todo lo de arriba va en blanco y negro; encima, la misma capa a color, visible solo donde estuviste.
       s = '<defs><filter id="mv-bn"><feColorMatrix type="saturate" values="0"/></filter><mask id="mv-pinta" maskUnits="userSpaceOnUse" x="-40000" y="-40000" width="80000" height="80000">' + pintaMask() + '</mask></defs>' +
         '<g filter="url(#mv-bn)"><g id="mv-capa">' + s + '</g></g><use href="#mv-capa" mask="url(#mv-pinta)" class="mv-color" pointer-events="none"/>' +
+        '<rect class="mv-tinte" x="-40000" y="-40000" width="80000" height="80000" mask="url(#mv-pinta)" pointer-events="none"/>' +
         '<path class="mv-juego" id="mv-juego" d="' + juegoTrayectoria() + '"/>';
     }
+    if (enPrueba()) s += pintadasSVG();
     s += solVerSVG() + casaSVG(inicio) + trazoSVG() + toqueSVG();
   } else {
     campoTodos().forEach(function (it) {
@@ -4348,7 +4397,7 @@ function mvTocar(e) {
   return false;
 }
 // El arrastre, el pellizco y el lápiz se turnan sobre el mismo SVG.
-var GESTO = { dedos: new Map(), svg: null, arrastre: null, pinza: null, tap: null, movio: false, omite: 0, giro: null, renderPendiente: false };
+var GESTO = { sost: null, dedos: new Map(), svg: null, arrastre: null, pinza: null, tap: null, movio: false, omite: 0, giro: null, renderPendiente: false };
 function mvZoomEn(sv, ctx, z, px, py, ancla) {
   if (!ancla) return;
   var q = mvPuntoSVG(sv, { clientX: px, clientY: py }); if (!q) return;
@@ -4392,7 +4441,14 @@ function mvInicioGesto(e) {
     }
     if (MV.dibujando && mvCtx(sv) === 'inicio') dibujoEmpieza(sv, e);
     else if (mvCtx(sv) === 'inicio' || mvCtx(sv) === 'campo') GESTO.arrastre = { origen: e, ancla: mvPuntoSVG(sv, e) };
+    // 5.8 · En prueba: toque y, enseguida, toque sostenido = pin en ese punto (el recorrido sigue grabando).
+    var t0 = GESTO.tap;
+    if (enPrueba() && mvCtx(sv) === 'inicio' && !MV.dibujando && t0 && Date.now() - t0.t < 350 && Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 30) {
+      var ev = { clientX: e.clientX, clientY: e.clientY };
+      GESTO.sost = { hecho: false, timer: setTimeout(function () { if (!GESTO.sost) return; GESTO.sost.hecho = true; GESTO.arrastre = null; gestoPin(ev); }, 450) };
+    }
   } else if (GESTO.dedos.size === 2) {
+    if (GESTO.sost) { clearTimeout(GESTO.sost.timer); GESTO.sost = null; }
     dibujoCancela();
     var m = mvDosDedos();
     GESTO.pinza = { ancla: mvPuntoSVG(sv, m), distancia: m.distancia, zoom: MV.zoom };
@@ -4413,6 +4469,7 @@ function mvMueveGesto(e) {
     var a = GESTO.arrastre;
     if (!GESTO.movio && Math.hypot(e.clientX - a.origen.clientX, e.clientY - a.origen.clientY) <= 4) return;
     GESTO.movio = true; GESTO.tap = null;
+    if (GESTO.sost && !GESTO.sost.hecho) { clearTimeout(GESTO.sost.timer); GESTO.sost = null; }
     mvZoomEn(sv, mvCtx(sv), MV.zoom, e.clientX, e.clientY, a.ancla);
   }
 }
@@ -4430,8 +4487,9 @@ function mvSuelta(e) {
     GESTO.pinza = { ancla: mvPuntoSVG(sv, m), distancia: m.distancia, zoom: MV.zoom };
   }
   if (GESTO.dedos.size) return;
-  var movimiento = GESTO.movio, dibujo = !!DIB, ahora = Date.now();
+  var movimiento = GESTO.movio, dibujo = !!DIB, ahora = Date.now(), so = GESTO.sost;
   mvFinGesto();
+  if (so) { clearTimeout(so.timer); GESTO.sost = null; if (so.hecho) { GESTO.tap = null; GESTO.omite = ahora; return; } }
   if (giro && giro.isConnected) brAplicar(false);
   if (dibujo) { if (cancelado) dibujoCancela(); else dibujoTermina(); return; }
   if (cancelado || movimiento || !sv.isConnected) { GESTO.tap = null; GESTO.omite = ahora; return; }
@@ -4440,6 +4498,8 @@ function mvSuelta(e) {
   var t0 = GESTO.tap;
   if (t0 && t0.ctx === mvCtx(sv) && ahora - t0.t < 320 && Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 30) {
     GESTO.tap = null; GESTO.omite = ahora;
+    // 5.8 · En prueba: el doble toque marca esa esquina («Estoy aquí»); para acercar quedan los dos dedos y el «+».
+    if (enPrueba() && mvCtx(sv) === 'inicio' && !MV.dibujando) { gestoEsquina(e); return; }
     mvZoomEn(sv, mvCtx(sv), MV.zoom * 1.8, e.clientX, e.clientY, mvPuntoSVG(sv, e)); return;
   }
   GESTO.tap = { t: ahora, ctx: mvCtx(sv), x: e.clientX, y: e.clientY };
@@ -4465,8 +4525,8 @@ function toqueAqui() {
   var t = MV.toque; if (!t) return;
   MV.yo = Object.assign(t, { tipo: 'manual', txt: textoPunto(t), manual: true });
   TRAZO.push([+t.lat.toFixed(6), +t.lng.toFixed(6), Date.now(), true]); if (TRAZO.length > 500) TRAZO.shift(); trazoGuardar();
-  if (enPrueba()) { abrirCerca(t); if (JUEGO.jugando) { JUEGO.pts.push([+t.lat.toFixed(6), +t.lng.toFixed(6), Date.now(), true, 30]); juegoGuardar(); } casaLlegada(t); }
-  MV.toque = null; MV.msg = ''; tick(); render({ keep: true });
+  if (enPrueba()) { abrirCerca(t); if (JUEGO.jugando) { JUEGO.pts.push([+t.lat.toFixed(6), +t.lng.toFixed(6), Date.now(), true, 30]); juegoGuardar(); } casaLlegada(t); LOGRO.c.esquina = (LOGRO.c.esquina || 0) + 1; logrosGuardar(); }
+  MV.toque = null; MV.msg = ''; tick(); render({ keep: true }); logrosRevisar();
 }
 // ---------- Brújula de volcanes (5.0): «Fijar» apuntando al Volcán de Agua; «Bloquear» deja el mapa quieto, con transición suave ----------
 var BR = { activo: false, crudo: null, off: 0, up: 0, lock: false };
@@ -4499,14 +4559,288 @@ function brFijar() {
   BR.off = meta - BR.crudo; BR.lock = false; BR.up += brNorm(meta - BR.up); brAplicar(true); brBotones(); toast(true, Z().brFijado);
 }
 function brBloquear() { BR.lock = !BR.lock; if (!BR.lock && BR.crudo != null) BR.up += brNorm(BR.crudo + BR.off - BR.up); brAplicar(true); brBotones(); }
-function brBotones() { var b = document.querySelector('[data-br-bloquear]'); if (b) { b.setAttribute('aria-pressed', String(BR.lock)); b.textContent = BR.lock ? Z().brDesbloq : Z().brBloq; } var t = document.querySelector('[data-br-estado]'); if (t) t.textContent = BR.lock ? Z().brBloqueado : BR.activo ? '' : Z().brApaga; }
+function brBotones() { var b = document.querySelector('[data-br-bloquear]'); if (b) { b.setAttribute('aria-pressed', String(BR.lock)); b.textContent = BR.lock ? Z().brDesbloq : Z().brBloq; } var t = !enPrueba() && document.querySelector('[data-br-estado]'); if (t) t.textContent = BR.lock ? Z().brBloqueado : BR.activo ? '' : Z().brApaga; }
 function horizonteHTML() {
   var z = Z(), refs = REFS.filter(function (r) { return isFinite(r.rumbo) && (r.tipo === 'volcan' || r.tipo === 'cerro'); });
   return '<div class="horizonte" data-horizonte aria-label="' + esc(z.brujulaLbl || 'Brújula del paisaje') + '"><div class="hz-paisaje">' +
     refs.map(function (r) { var corto = r.nombre.replace(/^Volc[aá]n de /, '').replace(/^Cerro de la /, ''); return '<div class="hz-ref tipo-' + r.tipo + '" data-rumbo="' + r.rumbo + '"><svg width="' + (r.tipo === 'volcan' ? 39 : 34) + '" height="' + (r.tipo === 'volcan' ? 23 : 17) + '" viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L26 6 L32 2 L38 6 L64 34 Z"/></svg><span>' + esc(corto) + (r.aprox ? ' ≈' : '') + '</span></div>'; }).join('') +
-    '</div><span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
-    '<div class="hz-btns"><span class="hz-estado" data-br-estado>' + esc(BR.lock ? z.brBloqueado : BR.activo ? '' : z.brApaga) + '</span><button type="button" class="hz-btn" data-br-fijar>' + esc(z.brFijar) + '</button><button type="button" class="hz-btn" data-br-bloquear aria-pressed="' + BR.lock + '">' + esc(BR.lock ? z.brDesbloq : z.brBloq) + '</button></div></div>';
+    '</div>' + (enPrueba() ? '<div class="hz-btns hz-manual">' + dialHTML() + '</div></div>' : '<span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
+    '<div class="hz-btns"><span class="hz-estado" data-br-estado>' + esc(BR.lock ? z.brBloqueado : BR.activo ? '' : z.brApaga) + '</span><button type="button" class="hz-btn" data-br-fijar>' + esc(z.brFijar) + '</button><button type="button" class="hz-btn" data-br-bloquear aria-pressed="' + BR.lock + '">' + esc(BR.lock ? z.brDesbloq : z.brBloq) + '</button></div></div>');
 }
+// ===================== 5.8 · EN PRUEBA (A73): logros, calles que se pintan, brújula manual, gestos y recorrido que no se pierde =====================
+var Q58 = {
+  es: { pts: function (n) { return n + (n === 1 ? ' punto' : ' puntos'); }, nivel: function (n) { return 'Nivel ' + n; }, nivelSube: function (n) { return '¡Subiste al nivel ' + n + '!'; },
+    varios: function (n) { return n + ' logros'; }, conociste: function (n) { return 'Conociste ' + n; },
+    logTit: 'Tus logros', logFalta: function (n) { return 'Te faltan ' + n + ' para el siguiente nivel'; }, logLugar: function (a, b) { return 'Cada lugar nuevo: +' + a + ' (cultura y ruinas: +' + b + '). El tiempo cuenta solo caminando.'; },
+    logMeta: function (v, m) { return Math.floor(v) + ' de ' + m; },
+    dial: 'Girá la flecha hacia el Volcán de Agua', dialAyuda: 'Agua está hacia el sur', dialNorte: 'Norte arriba',
+    mandar: 'Mandar mi recorrido', mandarNota: 'Va a revisión, sin tu nombre. Nada se publica sin que lo apruebe un agente.',
+    mandado: 'Recorrido mandado para revisar', mandarNada: 'No hay recorrido nuevo para mandar', mandarFalla: 'No se pudo mandar ahora. Se intenta otra vez cuando haya señal.',
+    visitante: 'Estás como visitante: tu recorrido queda en este teléfono. Para aportarlo, entrá con «Soy agente» o mandalo al terminar.',
+    resumen: function (min, m) { return (min < 1 ? 'Menos de 1 minuto' : Math.round(min) + ' min') + ' caminando · ' + m + ' m'; },
+    esquina: 'Esquina marcada', pinPunto: 'Punto tomado del mapa', pinSeguido: 'Pin en un lugar que visitás seguido', pinSeguidoNota: function (n, d) { return 'Pin en un lugar cerca que visitaste en ' + d + ' días distintos: +' + n + '.'; } },
+  en: { pts: function (n) { return n + (n === 1 ? ' point' : ' points'); }, nivel: function (n) { return 'Level ' + n; }, nivelSube: function (n) { return 'You reached level ' + n + '!'; },
+    varios: function (n) { return n + ' achievements'; }, conociste: function (n) { return 'You visited ' + n; },
+    logTit: 'Your achievements', logFalta: function (n) { return n + ' to the next level'; }, logLugar: function (a, b) { return 'Each new place: +' + a + ' (culture and ruins: +' + b + '). Time counts only while walking.'; },
+    logMeta: function (v, m) { return Math.floor(v) + ' of ' + m; },
+    dial: 'Turn the arrow toward Volcán de Agua', dialAyuda: 'Agua is to the south', dialNorte: 'North up',
+    mandar: 'Send my walk', mandarNota: 'It goes to review, without your name. Nothing is published until an agent approves it.',
+    mandado: 'Walk sent for review', mandarNada: 'No new walk to send', mandarFalla: 'Couldn’t send it now. It retries when there is signal.',
+    visitante: 'You are a visitor: your walk stays on this phone. To share it, sign in with “I’m an agent” or send it when you finish.',
+    resumen: function (min, m) { return (min < 1 ? 'Under 1 minute' : Math.round(min) + ' min') + ' walking · ' + m + ' m'; },
+    esquina: 'Corner marked', pinPunto: 'Point taken from the map', pinSeguido: 'Pin at a place you visit often', pinSeguidoNota: function (n, d) { return 'Pin at a nearby place you visited on ' + d + ' different days: +' + n + '.'; } }
+};
+function Q8() { return Q58[S.lang] || Q58.es; }
+
+// ---------- Logros: cada uno se gana una sola vez; niveles de 100 puntos ----------
+var LOG_REGLAS = Object.assign({ puntosNivel: 100, porLugar: 20, culturaVale: 2, topeMinutosDia: 60, pinSeguido: 5, diasSeguido: 2 }, window.NAIHUAL_LOGROS_REGLAS || {});
+var LOGROS_DEF = (Array.isArray(window.NAIHUAL_LOGROS) ? window.NAIHUAL_LOGROS : []).filter(function (l) { return l && typeof l.id === 'string' && typeof l.tipo === 'string' && isFinite(l.puntos) && typeof l.titulo === 'string'; });
+var LOGROS_LS = pk('naihual.logros');
+var LOGRO = lsLeer(LOGROS_LS, null) || {};
+['hechos', 'pts', 'c'].forEach(function (k) { if (!LOGRO[k] || typeof LOGRO[k] !== 'object') LOGRO[k] = {}; });
+function logrosGuardar() { lsPoner(LOGROS_LS, LOGRO); }
+function logroContar(k) { LOGRO.c[k] = (LOGRO.c[k] || 0) + 1; logrosGuardar(); logrosRevisar(); }
+function puntosTotal() { return Object.keys(LOGRO.pts).reduce(function (s, k) { return s + (+LOGRO.pts[k] || 0); }, 0); }
+function esCultura(id) { var g = P[id] && GRUPO_DE[P[id].cat]; return !!(g && g.k === 'cultura'); }
+function lugaresConocidos() { return Object.keys(JUEGO.desc).filter(function (id) { return P[id] && visible(P[id]); }); }
+// Metros y minutos caminados con «Caminar» (los saltos del GPS y los huecos de más de un minuto no cuentan). Minutos con tope por día.
+function caminadoStats() {
+  var m = 0, dias = {};
+  juegoPartes(JUEGO.pts).forEach(function (parte) {
+    for (var i = 1; i < parte.length; i++) {
+      var a = parte[i - 1], b = parte[i], dt = (b[2] - a[2]) / 1000;
+      m += metros(a[0], a[1], b[0], b[1]);
+      if (dt > 0 && dt <= 60) { var d = new Date(b[2]).toDateString(); dias[d] = (dias[d] || 0) + dt; }
+    }
+  });
+  var min = Object.keys(dias).reduce(function (s, d) { return s + Math.min(LOG_REGLAS.topeMinutosDia, dias[d] / 60); }, 0);
+  return { metros: m, minutos: min };
+}
+function logroValor(l, st) {
+  if (l.tipo === 'metros') return st.metros;
+  if (l.tipo === 'minutos') return st.minutos;
+  if (l.tipo === 'lugares') return lugaresConocidos().length;
+  if (l.tipo === 'cultura') return lugaresConocidos().filter(esCultura).length;
+  if (l.tipo === 'lugar') return JUEGO.desc[l.lugar] ? 1 : 0;
+  if (l.tipo === 'calles') return callesPintadas().lineas;
+  return LOGRO.c[l.tipo] || 0;
+}
+function logroTitulo(l) { return S.lang === 'en' && l.en ? l.en : l.titulo; }
+function logrosRevisar() {
+  if (!enPrueba()) return;
+  var st = caminadoStats(), nuevos = [], antes = puntosTotal();
+  LOGROS_DEF.forEach(function (l) {
+    if (LOGRO.hechos[l.id] || logroValor(l, st) < (l.meta || 1)) return;
+    LOGRO.hechos[l.id] = Date.now(); LOGRO.pts[l.id] = +l.puntos; nuevos.push({ t: logroTitulo(l), p: +l.puntos });
+  });
+  lugaresConocidos().forEach(function (id) {
+    var k = 'lugar:' + id; if (LOGRO.hechos[k] || LOGROS_DEF.some(function (l) { return l.tipo === 'lugar' && l.lugar === id; })) return;
+    var p = LOG_REGLAS.porLugar * (esCultura(id) ? LOG_REGLAS.culturaVale : 1);
+    LOGRO.hechos[k] = Date.now(); LOGRO.pts[k] = p; nuevos.push({ t: Q8().conociste(P[id].name), p: p });
+  });
+  if (!nuevos.length) return;
+  logrosGuardar(); celebrar(nuevos, antes);
+}
+// El «+2» que sube sobre el mapa, un aviso corto y una vibración suave. Si llegan muchos juntos, uno solo con el total.
+function celebrar(lista, antes) {
+  var z = Q8(), suma = lista.reduce(function (s, x) { return s + x.p; }, 0), n = LOG_REGLAS.puntosNivel;
+  var nivelAntes = Math.floor(antes / n) + 1, nivelAhora = Math.floor((antes + suma) / n) + 1;
+  var txt = (lista.length === 1 ? lista[0].t : z.varios(lista.length)) + ' · +' + z.pts(suma) + (nivelAhora > nivelAntes ? ' · ' + z.nivelSube(nivelAhora) : '');
+  var cont = document.querySelector('.mapa-app') || document.getElementById('main');
+  if (cont) {
+    var el = document.createElement('div'); el.className = 'logro-mas'; el.setAttribute('aria-hidden', 'true'); el.textContent = '+' + suma;
+    cont.appendChild(el); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1900);
+  }
+  toast(true, '★ ' + txt); nivelPintar();
+  try { if (navigator.vibrate) navigator.vibrate(lista.length > 1 ? [20, 60, 20] : 25); } catch (e) {}
+  if (S.view === 'guardados') render({ keep: true });
+}
+function logrosHTML() {
+  if (!enPrueba()) return '';
+  var z = Q8(), n = LOG_REGLAS.puntosNivel, tot = puntosTotal(), niv = Math.floor(tot / n) + 1, resto = tot % n, st = caminadoStats();
+  return '<section class="sec logros" data-logros><h2>' + esc(z.logTit) + '</h2>' +
+    '<p class="logro-nivel"><b data-logro-nivel>' + esc(z.nivel(niv)) + '</b> · <span data-logro-puntos>' + esc(z.pts(tot)) + '</span></p>' +
+    '<div class="logro-barra" aria-hidden="true"><i style="width:' + Math.round(resto / n * 100) + '%"></i></div><p class="muted">' + esc(z.logFalta(n - resto)) + '</p>' +
+    '<ul class="logro-lista">' + LOGROS_DEF.map(function (l) {
+      var h = !!LOGRO.hechos[l.id], v = Math.min(logroValor(l, st), l.meta || 1);
+      return '<li class="' + (h ? 'hecho' : '') + '" data-logro="' + esc(l.id) + '"><span aria-hidden="true">' + (h ? '★' : '○') + '</span><b>' + esc(logroTitulo(l)) + '</b><em>+' + (+l.puntos) + '</em>' +
+        (!h && (l.meta || 1) > 1 ? '<small>' + esc(z.logMeta(v, l.meta)) + '</small>' : '') + '</li>';
+    }).join('') + '</ul><p class="muted">' + esc(z.logLugar(LOG_REGLAS.porLugar, LOG_REGLAS.porLugar * LOG_REGLAS.culturaVale)) + ' ' + esc(z.pinSeguidoNota(LOG_REGLAS.pinSeguido, LOG_REGLAS.diasSeguido)) + '</p></section>';
+}
+
+// Pin en un lugar cerca que visitaste seguido (a menos de 40 m, en 2 días distintos): +5, una vez por lugar.
+function pinSeguido(lat, lng) {
+  if (!enPrueba() || !isFinite(lat) || !isFinite(lng)) return;
+  var dias = {};
+  JUEGO.pts.forEach(function (p) { if (metros(p[0], p[1], lat, lng) <= 40) dias[new Date(p[2]).toDateString()] = 1; });
+  TRAZO.forEach(function (p) { if (p[3] === true && metros(p[0], p[1], lat, lng) <= 40) dias[new Date(p[2]).toDateString()] = 1; });
+  if (Object.keys(dias).length < LOG_REGLAS.diasSeguido) return;
+  var k = 'pinseg:' + Math.round(lat * 2500) + ',' + Math.round(lng * 2500); if (LOGRO.hechos[k]) return;
+  var antes = puntosTotal(); LOGRO.hechos[k] = Date.now(); LOGRO.pts[k] = +LOG_REGLAS.pinSeguido; logrosGuardar();
+  celebrar([{ t: Q8().pinSeguido, p: +LOG_REGLAS.pinSeguido }], antes);
+}
+// El nivel, chiquito, en un rombo bajo tu perfil. Al subir de rango (5, 10, 25, 50, 100) cambian el aro y el cintillo.
+function rangoDe(n) { return n >= 100 ? 5 : n >= 50 ? 4 : n >= 25 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; }
+function nivelPintar() {
+  var pb = document.getElementById('perfil-btn'), de = document.documentElement; if (!pb) return;
+  var viejo = pb.querySelector('.nivel-rombo'); if (viejo) viejo.parentNode.removeChild(viejo);
+  if (!enPrueba()) { de.removeAttribute('data-rango'); return; }
+  var niv = Math.floor(puntosTotal() / LOG_REGLAS.puntosNivel) + 1, b = document.createElement('span');
+  b.className = 'nivel-rombo'; b.setAttribute('data-nivel', String(niv)); b.innerHTML = '<i>' + niv + '</i>'; b.setAttribute('aria-hidden', 'true');
+  pb.appendChild(b); pb.setAttribute('aria-label', String(pb.getAttribute('aria-label') || '').split(' · ')[0] + ' · ' + Q8().nivel(niv));
+  de.setAttribute('data-rango', String(rangoDe(niv)));
+}
+// ---------- Calles que se pintan: el recorrido se pega a la calle de referencia y la pinta de esquina a esquina ----------
+var PIEZA_M = 10, REF_P = null, PINTADAS = null, PINTADAS_N = -1;
+function refPiezas() {
+  if (REF_P) return REF_P;
+  var grid = {}, porLinea = [];
+  (Array.isArray(window.NAIHUAL_CALLES_REFERENCIA) ? window.NAIHUAL_CALLES_REFERENCIA : []).forEach(function (linea, li) {
+    var pts = linea.map(function (p) { return puntoMapa(p[0], p[1]); }).filter(Boolean), lista = [];
+    for (var k = 1; k < pts.length; k++) {
+      var a = pts[k - 1], b = pts[k], n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / PIEZA_M));
+      for (var j = 0; j < n; j++) {
+        var pz = { l: li, i: lista.length, x1: a.x + (b.x - a.x) * j / n, y1: a.y + (b.y - a.y) * j / n, x2: a.x + (b.x - a.x) * (j + 1) / n, y2: a.y + (b.y - a.y) * (j + 1) / n };
+        pz.cx = (pz.x1 + pz.x2) / 2; pz.cy = (pz.y1 + pz.y2) / 2; lista.push(pz);
+        var key = Math.floor(pz.cx / 30) + ',' + Math.floor(pz.cy / 30); (grid[key] || (grid[key] = [])).push(pz);
+      }
+    }
+    porLinea[li] = lista;
+  });
+  REF_P = { grid: grid, porLinea: porLinea };
+  return REF_P;
+}
+function piezasCerca(x, y, r) {
+  var R = refPiezas(), out = [], gx = Math.floor(x / 30), gy = Math.floor(y / 30), c = Math.ceil(r / 30);
+  for (var i = -c; i <= c; i++) for (var j = -c; j <= c; j++) (R.grid[(gx + i) + ',' + (gy + j)] || []).forEach(function (p) { if (Math.hypot(p.cx - x, p.cy - y) <= r) out.push(p); });
+  return out;
+}
+function pintaFuente() {
+  var out = [];
+  JUEGO.pts.forEach(function (p) { var q = puntoMapa(p[0], p[1]); if (q) out.push(q); });
+  TRAZO.forEach(function (p) { if (p[3] === true) { var q = puntoMapa(p[0], p[1]); if (q) out.push(q); } });
+  return out;
+}
+// Ancho de reconocimiento: 18 m a cada lado (la calle, no el lado de la calle). Huecos de hasta 60 m en la misma calle se rellenan,
+// y si faltan 30 m o menos para el final del trazo, se pinta hasta ahí (así queda de esquina a esquina).
+function callesPintadas() {
+  var fuente = pintaFuente();
+  if (PINTADAS && PINTADAS_N === fuente.length) return PINTADAS;
+  var R = refPiezas(), marca = {};
+  fuente.forEach(function (q) { piezasCerca(q.x, q.y, 18).forEach(function (p) { (marca[p.l] || (marca[p.l] = {}))[p.i] = 1; }); });
+  var d = '', lineas = 0;
+  Object.keys(marca).forEach(function (l) {
+    var lista = R.porLinea[l], m = marca[l], idx = Object.keys(m).map(Number).sort(function (a, b) { return a - b; });
+    if (!lista || !idx.length) return;
+    var ini = idx[0] <= 3 ? 0 : idx[0], fin = idx[idx.length - 1] >= lista.length - 4 ? lista.length - 1 : idx[idx.length - 1];
+    for (var k = 1; k < idx.length; k++) if (idx[k] - idx[k - 1] <= 7) for (var j = idx[k - 1]; j <= idx[k]; j++) m[j] = 1;
+    for (var a = 0; a <= idx[0]; a++) if (a >= ini) m[a] = 1;
+    for (var b = idx[idx.length - 1]; b <= fin; b++) m[b] = 1;
+    var en = false;
+    lista.forEach(function (p) {
+      if (m[p.i]) { d += (en ? ' L' : ' M') + p.x1.toFixed(1) + ',' + p.y1.toFixed(1) + ' L' + p.x2.toFixed(1) + ',' + p.y2.toFixed(1); en = true; }
+      else en = false;
+    });
+    if (idx.length >= 3) lineas++;
+  });
+  PINTADAS = { d: d.trim(), lineas: lineas }; PINTADAS_N = fuente.length;
+  return PINTADAS;
+}
+function pintadasSVG() { return '<path class="mv-pintada" id="mv-pintadas" aria-hidden="true" d="' + callesPintadas().d + '"/>'; }
+// Un cambio suave (sin notificación) cuando entrás a otra calle: la calle pintada brilla un momento.
+var CALLE_ACTUAL = null;
+function calleCambio(q) {
+  var ps = piezasCerca(q.x, q.y, 18); if (!ps.length) return;
+  ps.sort(function (a, b) { return Math.hypot(a.cx - q.x, a.cy - q.y) - Math.hypot(b.cx - q.x, b.cy - q.y); });
+  var l = ps[0].l; if (CALLE_ACTUAL === l) return;
+  var habia = CALLE_ACTUAL !== null; CALLE_ACTUAL = l;
+  var el = document.getElementById('mv-pintadas');
+  if (habia && el) { el.classList.remove('brilla'); void el.getBoundingClientRect(); el.classList.add('brilla'); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+}
+
+// ---------- Brújula manual: una flecha que se gira con el dedo hacia el Volcán de Agua (sin la brújula del teléfono) ----------
+var RUMBO_LS = pk('naihual.rumbo');
+(function () { var r = lsLeer(RUMBO_LS, null); if (typeof r === 'number' && isFinite(r)) BR.up = r; })();
+function aguaRumbo() { var a = REFS.filter(function (r) { return r.id === 'agua'; })[0]; return a && isFinite(a.rumbo) ? a.rumbo : 185.6; }
+function dialHTML() {
+  var z = Q8();
+  return '<button type="button" class="hz-dial" data-br-dial aria-label="' + esc(z.dial + '. ' + z.dialAyuda) + '" title="' + esc(z.dial) + '">' +
+    '<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="21" class="hz-dial-aro"/><g class="hz-flecha" data-br-flecha style="transform: rotate(' + brNorm(aguaRumbo() - BR.up).toFixed(1) + 'deg)"><path d="M0-19 L7-5 L2-6 L2 8 L-2 8 L-2-6 L-7-5Z"/><path class="hz-mini" d="M-6 15 L0 9 L6 15Z"/></g><circle r="3" class="hz-dial-centro"/></svg></button>' +
+    '<span class="hz-estado" data-br-estado>' + esc(z.dialAyuda) + '</span>';
+}
+function dialPintar() { var f = document.querySelector('[data-br-flecha]'); if (f) f.style.transform = 'rotate(' + brNorm(aguaRumbo() - BR.up).toFixed(1) + 'deg)'; }
+var DIAL = null;
+document.addEventListener('pointerdown', function (e) {
+  var b = e.target.closest && e.target.closest('[data-br-dial]'); if (!b) return;
+  e.preventDefault(); var r = b.getBoundingClientRect();
+  DIAL = { id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2, x: e.clientX, y: e.clientY, movio: false };
+  try { b.setPointerCapture(e.pointerId); } catch (er) {}
+});
+document.addEventListener('pointermove', function (e) {
+  if (!DIAL || e.pointerId !== DIAL.id) return;
+  if (!DIAL.movio && Math.hypot(e.clientX - DIAL.x, e.clientY - DIAL.y) < 6) return;
+  DIAL.movio = true;
+  var ang = Math.atan2(e.clientX - DIAL.cx, -(e.clientY - DIAL.cy)) * 180 / Math.PI;   // 0 = arriba, sentido del reloj
+  BR.up = brNorm(aguaRumbo() - ang); brAplicar(false); dialPintar();
+});
+function dialSuelta(e) {
+  if (!DIAL || e.pointerId !== DIAL.id) return;
+  var movio = DIAL.movio; DIAL = null;
+  if (!movio && e.type !== 'pointercancel') { BR.up = 0; brAplicar(true); dialPintar(); toast(true, Q8().dialNorte); }
+  lsPoner(RUMBO_LS, BR.up);
+}
+document.addEventListener('pointerup', dialSuelta);
+document.addEventListener('pointercancel', dialSuelta);
+
+// ---------- Mandar mi recorrido: que nada quede atrapado en el teléfono ----------
+function recorridoPendiente() { var desde = +LOGRO.enviadoHasta || 0; return juegoPartes(JUEGO.pts.filter(function (p) { return p[2] > desde; })).filter(function (p) { return p.length > 1; }); }
+function adelgazar(pts, max) { if (pts.length <= max) return pts; var out = [], paso = (pts.length - 1) / (max - 1); for (var i = 0; i < max; i++) out.push(pts[Math.round(i * paso)]); return out; }
+function recorridoMandar() {
+  var z = Q8(), partes = recorridoPendiente();
+  if (!partes.length) { toast(false, z.mandarNada); return; }
+  var hasta = Math.max.apply(null, partes.map(function (p) { return p[p.length - 1][2]; }));
+  var listo = function () { LOGRO.enviadoHasta = hasta; logrosGuardar(); closeDialog(); toast(true, z.mandado); if (enPrueba()) logroContar('recorrido'); render({ keep: true }); };
+  if (BETA_ON) {
+    var cola = [];
+    partes.forEach(function (parte, i) {
+      var id = 'rec-' + parte[0][2].toString(36) + '-' + i;
+      for (var j = 0; j < parte.length - 1; j += 299) {
+        var pts = parte.slice(j, j + 300), key = id + '-' + j;
+        cola.push(colaPoner({ k: key, id: key, doc: { tipo: 'tramo', caminata: id, n: j, pts: pts.map(function (p) { return [p[0], p[1], p[4] || 10]; }),
+          desde: new Date(pts[0][2]).toISOString(), hasta: new Date(pts[pts.length - 1][2]).toISOString(), de: AG.alias || '' } }));
+      }
+    });
+    Promise.all(cola).then(function () { colaSubir(); listo(); }, function () { toast(false, z.mandarFalla); });
+    return;
+  }
+  if (!SERVER_BASE || LIBRE) { toast(false, z.mandarFalla); return; }
+  partes.reduce(function (pr, parte) {
+    return pr.then(function () {
+      var pts = adelgazar(parte, 300).map(function (p) { return [p[0], p[1]]; });
+      return fetch(SERVER_BASE + 'buzon/entrada', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ doc: { tipo: 'calle', ref: 'rec-' + parte[0][2].toString(36), pts: pts, aparato: aparatoId() } }) })
+        .then(function (r) { return r.json(); }).then(function (d) { if (!d || !d.id || d.error) throw new Error('no'); });
+    });
+  }, Promise.resolve()).then(listo, function () { toast(false, z.mandarFalla); });
+}
+function mandarHTML() {
+  if (LIBRE || !DATA_ON || !recorridoPendiente().length) return '';
+  var z = Q8();
+  return '<section class="sec mandar-rec"><button type="button" class="btn anil block" data-recorrido-mandar>' + icon('nav', 'sm') + esc(z.mandar) + '</button><p class="muted">' + esc(z.mandarNota) + '</p></section>';
+}
+// ---------- Toque y toque sostenido: pin en ese punto (el recorrido sigue grabando). Doble toque: «Estoy aquí» en esa esquina ----------
+function mvSvgInicio() { return document.querySelector('[data-mv-wrap="inicio"] svg'); }
+function gestoPin(e) {
+  var sv = mvSvgInicio(), q = sv && mvPuntoSVG(sv, e); if (!q) return;
+  var g = deXY(q.x, -q.y);
+  try { if (navigator.vibrate) navigator.vibrate(30); } catch (er) {}
+  openDialog(BETA_ON ? pinForm(g.lat, g.lng) : propForm(g.lat, g.lng));
+}
+function gestoEsquina(e) {
+  var sv = mvSvgInicio(), q = sv && mvPuntoSVG(sv, e); if (!q) return;
+  var g = deXY(q.x, -q.y);
+  MV.toque = Object.assign(g, { x: q.x, y: q.y }); toqueAqui(); toast(true, Q8().esquina);
+}
+
 // ---------- Perfiles de prueba (5.0) ----------
 function perfilesHTML() {
   var z = Z(), pa = perfilActual();
@@ -4563,7 +4897,9 @@ function inicioHTML() {
   var lapiz = MV.dibujando ? '<div class="mv-dibujo-bar" data-dibujo-bar role="status"><span>' + esc(z.dbAyuda) + '</span><div class="row">' + (DIBUJO.length ? '<button type="button" class="btn sm" data-dibujo-deshacer>' + esc(z.dbDeshacer) + '</button>' : '') + '<button type="button" class="btn sm primary" data-dibujar aria-pressed="true">' + esc(z.dbListo) + '</button></div></div>'
     : '<button type="button" class="mv-lapiz" data-dibujar aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>' + esc(z.dbBtn) + '</button>';
   if (prueba && !MV.dibujando) lapiz += '<div class="mv-prueba-btns"><button type="button" class="mv-lapiz mv-casa-btn" data-casa aria-pressed="' + !!MV.casaVer + '"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/></svg>' + esc(q56.casa) + '</button>' +
-    (REVISAR.length && navigator.onLine ? '<button type="button" class="mv-lapiz mv-actualizar" data-revisar>' + esc(q56.actualizar(REVISAR.length)) + '</button>' : '') + '</div>';
+    (REVISAR.length && navigator.onLine ? '<button type="button" class="mv-lapiz mv-actualizar" data-revisar>' + esc(q56.actualizar(REVISAR.length)) + '</button>' : '') +
+    '<button type="button" class="mv-lapiz mv-agente-ok" data-go="agente">★ ' + esc(Z().agComo(AG.alias || '')) + '</button></div>';
+  else if (!MV.dibujando && DATA_ON && !LIBRE && !BETA_ON) lapiz += '<div class="mv-prueba-btns"><button type="button" class="mv-lapiz mv-agente-chip" data-go="agente" data-ag-mapa>' + icon('user', 'sm') + esc(Z().agSoy) + '</button></div>';
   return '<section class="mapa-app' + (MV.dibujando ? ' dibujando' : '') + (cerradoActivo(true) ? ' cerrado' : '') + '" aria-label="' + esc(z.mvLabel) + '">' + hoja +
     '<div class="mapa-zona"><div class="mv-giro" style="transform: rotate(' + (-BR.up).toFixed(2) + 'deg)">' + mvSVG('inicio', true) + '</div>' + zoomHTML() + lapiz + '<span class="mapa-escala" data-mapa-escala aria-hidden="true"></span>' +
       (CALLES_REFERENCIA ? callesFuenteHTML('mapa-cobertura') : !CALLES_MAPA.length && !JUEGO.jugando && !DIBUJO.length && !JUEGO.pts.length ? '<span class="mapa-cobertura">' + esc(z.mapaSinCalles) + '</span>' : '') + '</div>' +
@@ -4640,7 +4976,7 @@ function planIds() {
 // 5.7: en el mapa el dedo mueve el mapa y no deja bajar la página; por eso «Soy agente» también va arriba en «Mío».
 function agMioHTML() { return DATA_ON && !LIBRE ? '<section class="sec ag-mio"><button type="button" class="btn anil block" data-go="agente" data-soy-agente>' + icon('user', 'sm') + esc(BETA_ON ? Z().agComo(AG.alias) : Z().agSoy) + '</button></section>' : ''; }
 function guardadosHTML() {
-  var t = T(), keys = savedShown(), h = '<div class="pagehead"><h1>' + esc(t.savedTitle) + '</h1><p>' + esc(t.savedSub) + '</p></div><section class="sec" data-mio-perfil><h2 style="font-size:17px">' + esc(t.perfilQ) + '</h2>' + perfilHTML() + localCtaHTML() + '</section>' + agMioHTML();
+  var t = T(), keys = savedShown(), h = '<div class="pagehead"><h1>' + esc(t.savedTitle) + '</h1><p>' + esc(t.savedSub) + '</p></div><section class="sec" data-mio-perfil><h2 style="font-size:17px">' + esc(t.perfilQ) + '</h2>' + perfilHTML() + localCtaHTML() + '</section>' + agMioHTML() + logrosHTML() + mandarHTML();
   if (!keys.length) return h + empty(t.emptySaved, t.emptySavedBody, '<button type="button" class="btn primary" data-go="explorar">' + icon('grid', 'sm') + esc(t.exploreTitle) + '</button>');
   var ids = planIds();
   h += ids.length >= 2 ? '<section class="sec"><h2>' + esc(t.yourPlan) + '</h2><p class="muted">' + esc(t.planBody(ids.length)) + '</p><div class="minimap map">' + mapSVG({ stops: ids, crop: cropFor(ids, 110), label: t.yourPlan }) + '<span class="note">' + esc(t.mapNote) + '</span></div>' +
@@ -4863,6 +5199,7 @@ function render(opts) {
   if (SOLO_AGENTE[v] && !BETA_ON) v = S.view = 'inicio';
   var sos = document.getElementById('sos'); sos.hidden = !PREVIEW; sos.innerHTML = icon('alert', 'sm') + '<span class="sos-txt">' + esc(t.sos) + '</span>';
   var pb = document.getElementById('perfil-btn'); if (pb) { var pa = perfilActual(); pb.textContent = pa.nombre.charAt(0).toUpperCase(); pb.setAttribute('aria-label', Z().pfAbrir(pa.nombre)); pb.title = pa.nombre; }
+  nivelPintar();
   var tbs = document.getElementById('tabs'); if (tbs) document.documentElement.style.setProperty('--tabs-h', tbs.offsetHeight + 'px');
   var ver = document.getElementById('ver'); ver.textContent = VERSION.replace(/^nAIhual ([0-9.]+).*$/, '$1'); ver.setAttribute('aria-label', (S.lang === 'en' ? 'Version ' : 'Versión ') + ver.textContent);
   var onGuia = v === 'guia';
@@ -5039,6 +5376,7 @@ var ACTIONS = [
   ['data-pin-modo', function () { pinPoner(!PIN.poniendo); }],
   ['data-pin-aqui', function () { pinPoner(false); pinAqui(); }],
   ['data-pin-enlace', function () { pinPoner(false); openDialog(pinForm()); }],
+  ['data-recorrido-mandar', function () { recorridoMandar(); }],
   ['data-pin-save', function (v, e, el) { var fm = el.closest('form'); if (fm) pinSave(fm, v === 'publicado' ? 'publicado' : 'borrador'); }],
   ['data-pin-pub', function (v) { pinPublicar(v); }],
   ['data-pin-ver', function (v) { pinIr(v); }],
@@ -5111,6 +5449,7 @@ abrirHash();
 window.addEventListener('hashchange', function () { var antes = S.view; abrirHash(); if (S.view !== antes) { render({}); window.scrollTo(0, 0); } });
 S.msgs.push({ from: ORDER[0], kind: 'welcome' });
 render({});
+setTimeout(logrosRevisar, 2000);
 // Instalable y sin señal: solo cuando la app está sola en su sitio (no dentro del visor de Claude).
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
 })();
