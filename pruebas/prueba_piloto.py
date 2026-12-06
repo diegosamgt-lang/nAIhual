@@ -1537,6 +1537,66 @@ def main():
         check(A_ + ' En el teléfono de quien la dibujó deja de estar «en espera»', pa.locator('.mv-dibujo.aprobada').count() == 1 and pa.locator('.mv-dibujo.espera').count() == 0)
         check(A_ + ' Consola sin errores (los tres agentes)', not ea and not eb and not ec2, [ea, eb, ec2])
         cb.close(); cc2.close()
+        # --- 5.8 · En prueba: brújula manual, calles que se pintan, logros, gestos y «Mandar mi recorrido» ---
+        G_ = '[5.8]'
+        check(G_ + ' El visitante ve «Soy agente» en la pantalla del mapa y lo lleva a entrar', pv.locator('[data-ag-mapa]').is_visible() and (pv.click('[data-ag-mapa]') or True) and pv.locator('[data-bform="agente"]').count() == 1)
+        pv.click('[data-tab="inicio"]')
+        # Un visitante que caminó (recorrido guardado en su teléfono) lo puede mandar desde «Mío», sin nombre.
+        ahora_ms = pv.evaluate('Date.now()')
+        pv.evaluate("pts => localStorage.setItem('naihual.juego', JSON.stringify({ pts: pts, desc: {}, tramos: {} }))", [[14.5572, -90.7342, ahora_ms - 20000, True, 5], [14.5571, -90.7342, ahora_ms - 15000, False, 5], [14.5570, -90.7342, ahora_ms - 10000, False, 5]])
+        pv.goto(url + '?v58v'); pv.wait_for_selector('main > *'); pv.click('[data-tab="guardados"]'); pv.wait_for_selector('[data-recorrido-mandar]')
+        pv.click('[data-recorrido-mandar]'); pv.wait_for_timeout(1200)
+        rv = [x for x in kv().get('col:entrada', []) if x.get('tipo') == 'calle' and str(x.get('ref', '')).startswith('rec-')]
+        check(G_ + ' El visitante manda su recorrido desde «Mío»: llega a «Por revisar» como calle en espera, sin nombre', len(rv) == 1 and len(rv[0].get('pts', [])) == 3 and pv.locator('[data-recorrido-mandar]').count() == 0, rv)
+        pv.click('[data-tab="inicio"]')
+        cd8, pd8, ed8 = otro_agente('Dani')
+        check(G_ + ' Agente: la brújula es una flecha que se gira con el dedo (sin «Fijar» ni «Bloquear») y dice hacia dónde está el Agua', pd8.locator('[data-horizonte] [data-br-dial]').count() == 1 and pd8.locator('[data-br-fijar], [data-br-bloquear]').count() == 0 and 'sur' in pd8.inner_text('[data-br-estado]'))
+        check(G_ + ' Agente: arriba del mapa dice que entraste como agente', 'Dani' in pd8.inner_text('.mv-agente-ok'))
+        giro = pd8.evaluate("""() => { const b = document.querySelector('[data-br-dial]'), r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const ev = (t, x, y) => b.dispatchEvent(new PointerEvent(t, { pointerId: 41, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
+          ev('pointerdown', cx, cy - 20); ev('pointermove', cx - 10, cy - 15); ev('pointermove', cx - 20, cy); ev('pointerup', cx - 20, cy);
+          return [document.querySelector('.mv-giro').style.transform, localStorage.getItem('naihual.rumbo'), document.querySelector('[data-br-flecha]').style.transform]; }""")
+        check(G_ + ' Girar la flecha hacia el volcán gira el mapa y se recuerda', '84.4' in giro[0] and abs(float(giro[1]) + 84.4) < 0.2 and '-90' in giro[2], giro)
+        pd8.evaluate("""() => { const b = document.querySelector('[data-br-dial]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          b.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 42, clientX: x, clientY: y, bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 42, clientX: x, clientY: y, bubbles: true })); }""")
+        check(G_ + ' Un toque en el centro vuelve al norte arriba', abs(float(pd8.evaluate("localStorage.getItem('naihual.rumbo')"))) < 0.01)
+        # Caminar ~100 m por una calle de referencia: se pinta esa calle y saltan los logros.
+        cd8.grant_permissions(['geolocation']); pd8.clock.install(); cd8.set_geolocation({'latitude': 14.557281, 'longitude': -90.734217, 'accuracy': 5})
+        pd8.goto(url + '?v58'); pd8.wait_for_selector('[data-mv-wrap="inicio"]'); pd8.wait_for_timeout(600)
+        pd8.click('[data-juego-ini]'); pd8.clock.run_for(1500); pd8.wait_for_timeout(300)
+        for k in range(1, 8):
+            pd8.clock.fast_forward('00:05'); cd8.set_geolocation({'latitude': 14.557281 - k * 0.00014, 'longitude': -90.734212, 'accuracy': 5}); pd8.wait_for_timeout(350)
+        lg = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
+        d_pint = pd8.locator('#mv-pintadas').get_attribute('d') or ''
+        check(G_ + ' Al caminar se pinta la calle de referencia (de esquina a esquina)', d_pint.count('M') >= 1 and len(d_pint) > 40, d_pint[:80])
+        check(G_ + ' Logros: primeros 10, 25 y 50 metros, con «+puntos» sobre el mapa y aviso', all(k in (lg.get('hechos') or {}) for k in ('m10', 'm25', 'm50')) and pd8.locator('#toast').count() == 1 and '★' in pd8.locator('#toast').inner_text(timeout=3000), lg)
+        # Toque y toque sostenido: pin en ese punto, sin cortar el recorrido.
+        toques = """(modo) => { const sv = document.querySelector('[data-mv-wrap="inicio"] svg'), r = sv.getBoundingClientRect(), x = r.left + r.width * 0.42, y = r.top + r.height * 0.4;
+          const ev = (t, id) => sv.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
+          ev('pointerdown', 51); ev('pointerup', 51); ev('pointerdown', 52); if (modo === 'doble') ev('pointerup', 52); return true; }"""
+        pd8.evaluate(toques, 'sostenido'); pd8.clock.run_for(700); pd8.wait_for_timeout(200)
+        pin_ok = pd8.locator('#dlg [data-bform="pin"][data-lat]').count() == 1
+        pd8.evaluate("document.querySelector('[data-mv-wrap=\"inicio\"] svg').dispatchEvent(new PointerEvent('pointerup', { pointerId: 52, bubbles: true }))")
+        check(G_ + ' Toque y toque sostenido abren un pin en ese punto, con categoría, y el recorrido sigue grabando', pin_ok and pd8.locator('#dlg select[name="categoria"]').count() == 1 and pd8.locator('[data-juego-fin]').count() >= 1)
+        pd8.click('#dlg [data-close]') if pd8.locator('#dlg [data-close]').count() else pd8.keyboard.press('Escape')
+        pd8.clock.run_for(1000)
+        pd8.evaluate(toques, 'doble'); pd8.wait_for_timeout(300)
+        lg2 = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
+        check(G_ + ' Cada logro se gana una sola vez (no infinitos): seguir caminando no lo repite', (lg2.get('hechos') or {}).get('m10') == (lg.get('hechos') or {}).get('m10') and (lg2.get('pts') or {}).get('m10') == 2)
+        check(G_ + ' Doble toque marca la esquina («Estoy aquí») y da su logro', (lg2.get('c') or {}).get('esquina', 0) >= 1 and 'esquina1' in (lg2.get('hechos') or {}), lg2.get('c'))
+        pd8.click('[data-juego-fin]') if pd8.locator('[data-juego-fin]').count() else None
+        pd8.wait_for_timeout(300)
+        tiempo = pd8.inner_text('[data-resumen-tiempo]') if pd8.locator('[data-resumen-tiempo]').count() else ''
+        check(G_ + ' El resumen dice el tiempo caminado y los metros', 'min' in tiempo and ' m' in tiempo, tiempo)
+        if pd8.locator('#dlg [data-close]').count(): pd8.click('#dlg [data-close]')
+        pd8.click('[data-tab="guardados"]'); pd8.wait_for_selector('[data-logros]')
+        check(G_ + ' «Mío» muestra el nivel, los puntos y la lista de logros (hechos con ★)', 'Nivel 1' in pd8.inner_text('[data-logros]') and pd8.locator('.logro-lista li.hecho').count() >= 4 and pd8.locator('.logro-lista li').count() >= 15)
+        n_campo = len(kv().get('col:campo', []))
+        pd8.click('[data-recorrido-mandar]'); pd8.clock.run_for(3000); pd8.wait_for_timeout(1500)
+        rec = [x for x in kv().get('col:campo', []) if str(x.get('caminata', '')).startswith('rec-')]
+        check(G_ + ' «Mandar mi recorrido» lo sube al buzón privado (nada queda atrapado en el teléfono)', len(rec) >= 1 and len(kv().get('col:campo', [])) > n_campo, len(rec))
+        check(G_ + ' Consola sin errores', not ed8, ed8)
+        cd8.close()
         # --- Cambian la palabra: el teléfono con la palabra vieja deja de poder escribir ---
         urllib.request.urlopen(urllib.request.Request(LOCAL + 'buzon-clave', data=json.dumps({'nueva': 'otra-palabra-nueva', 'actual': 'palabra-secreta-1'}).encode('utf-8'), method='POST', headers={'Origin': origen, 'Content-Type': 'text/plain'}), timeout=10).read()
         pa.goto(url); pa.reload(); pa.wait_for_selector('main > *'); pa.wait_for_timeout(700)
