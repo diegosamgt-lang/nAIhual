@@ -1550,16 +1550,15 @@ def main():
         check(G_ + ' El visitante manda su recorrido desde «Mío»: llega a «Por revisar» como calle en espera, sin nombre', len(rv) == 1 and len(rv[0].get('pts', [])) == 3 and pv.locator('[data-recorrido-mandar]').count() == 0, rv)
         pv.click('[data-tab="inicio"]')
         cd8, pd8, ed8 = otro_agente('Dani')
-        check(G_ + ' Agente: la brújula es una flecha que se gira con el dedo (sin «Fijar» ni «Bloquear») y dice hacia dónde está el Agua', pd8.locator('[data-horizonte] [data-br-dial]').count() == 1 and pd8.locator('[data-br-fijar], [data-br-bloquear]').count() == 0 and 'sur' in pd8.inner_text('[data-br-estado]'))
+        check(G_ + ' 5.11 Agente: la brújula es la franja de arriba, que se desliza (sin círculo, sin «Fijar» ni «Bloquear»)', pd8.locator('[data-hz-cinta]').count() == 1 and pd8.locator('[data-br-dial], [data-br-fijar], [data-br-bloquear]').count() == 0 and pd8.locator('[data-hz-ayuda]').count() == 1)
         check(G_ + ' Agente: arriba del mapa dice que entraste como agente', 'Dani' in pd8.inner_text('.mv-agente-ok'))
-        giro = pd8.evaluate("""() => { const b = document.querySelector('[data-br-dial]'), r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          const ev = (t, x, y) => b.dispatchEvent(new PointerEvent(t, { pointerId: 41, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
-          ev('pointerdown', cx, cy - 20); ev('pointermove', cx - 10, cy - 15); ev('pointermove', cx - 20, cy); ev('pointerup', cx - 20, cy);
-          return [document.querySelector('.mv-giro').style.transform, localStorage.getItem('naihual.rumbo'), document.querySelector('[data-br-flecha]').style.transform]; }""")
-        check(G_ + ' Girar la flecha hacia el volcán gira el mapa y se recuerda', '84.4' in giro[0] and abs(float(giro[1]) + 84.4) < 0.2 and '-90' in giro[2], giro)
-        pd8.evaluate("""() => { const b = document.querySelector('[data-br-dial]'), r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-          b.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 42, clientX: x, clientY: y, bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 42, clientX: x, clientY: y, bubbles: true })); }""")
-        check(G_ + ' Un toque en el centro vuelve al norte arriba', abs(float(pd8.evaluate("localStorage.getItem('naihual.rumbo')"))) < 0.01)
+        cinta = pd8.evaluate("""() => { const c = document.querySelector('[data-hz-cinta]'), r = c.getBoundingClientRect(), ppd = c.clientWidth / 140, y = r.top + 30, x0 = r.left + r.width * 0.8;
+          const ev = (t, x) => c.dispatchEvent(new PointerEvent(t, { pointerId: 41, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
+          ev('pointerdown', x0); for (let k = 1; k <= 10; k++) ev('pointermove', x0 - k * 18.56 * ppd); ev('pointerup', x0 - 185.6 * ppd);
+          const a = document.querySelector('.hz-movil [data-ref="agua"]').getBoundingClientRect();
+          return [document.querySelector('.mv-giro').style.transform, localStorage.getItem('naihual.rumbo'), Math.abs(a.left + a.width / 2 - (r.left + r.width / 2)), document.querySelectorAll('[data-hz-ayuda]').length]; }""")
+        check(G_ + ' 5.11 Deslizar la franja hasta poner el Agua en la raya del centro gira el mapa y se recuerda', abs(float(cinta[1]) + 174.4) < 0.5 and '174.4' in cinta[0] and cinta[2] < 4 and cinta[3] == 0, cinta)
+        pd8.evaluate("localStorage.setItem('naihual.rumbo', '0')")
         # Caminar ~100 m por una calle de referencia: se pinta esa calle y saltan los logros.
         cd8.grant_permissions(['geolocation']); pd8.clock.install(); cd8.set_geolocation({'latitude': 14.557281, 'longitude': -90.734217, 'accuracy': 5})
         pd8.goto(url + '?v58'); pd8.wait_for_selector('[data-mv-wrap="inicio"]'); pd8.wait_for_timeout(600)

@@ -904,14 +904,15 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .logro-lista li span { color: #c98d10; font-weight: 800; }
 .logro-lista li em { font: 800 13px var(--f-data); font-style: normal; color: #a06d06; }
 .logro-lista li small { grid-column: 2 / 4; color: var(--ink-3); }
-.hz-manual { gap: 6px; }
-.hz-dial { width: 52px; height: 52px; min-width: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--papel); box-shadow: var(--shadow-1); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
-.hz-dial svg { width: 100%; height: 100%; display: block; }
-.hz-dial-aro { fill: none; stroke: var(--line-2, #ccc); stroke-width: 2; }
-.hz-flecha { fill: #c94f2c; transform-origin: 0 0; transition: transform .15s linear; }
-.hz-flecha .hz-mini { fill: var(--ink-3); }
-.hz-dial-centro { fill: var(--basalto); }
-.hz-manual .hz-estado { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; max-width: 92px; font: 700 11px/1.2 var(--f-body); color: var(--hz-texto, var(--band-ink)); text-align: right; }
+/* 5.11 · Brújula de cinta: la franja de arriba se desliza con el dedo. Los nombres e íconos del mapa siguen derechos cuando el mapa gira */
+.mv-giro .mvi .geo-nombre, .mv-giro .mvi .glifo, .mv-giro .mvi .q { transform: rotate(var(--giro, 0deg)); transform-origin: 0 0; transform-box: view-box; }
+.hz-cinta { touch-action: none; cursor: ew-resize; -webkit-user-select: none; user-select: none; }
+.hz-movil { position: absolute; inset: 3px 0 6px; }
+.hz-movil .hz-ref, .hz-movil .hz-card { position: absolute; left: 0; bottom: 0; will-change: transform; }
+.hz-card { bottom: auto !important; top: 1px; font: 800 12px/1 var(--f-display); color: var(--hz-texto); opacity: .8; }
+.hz-centro { position: absolute; left: 50%; top: 0; bottom: 6px; width: 2px; margin-left: -1px; background: #f2b134; pointer-events: none; }
+.hz-centro::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top-color: #f2b134; }
+.hz-ayuda { position: absolute; left: 6px; right: 6px; top: 2px; text-align: center; font: 700 10px/1.2 var(--f-body); color: var(--hz-texto); pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .mv-agente-ok { background: #f2b134; color: #1d2125; border-color: #f2b134; }
 .mv-agente-chip .ico { width: 18px; height: 18px; }
 /* 5.10 · Más liviano: sin desenfoques ni filtros en la pantalla del mapa; líneas más delgadas; áreas caminadas en cuadros simples */
@@ -1043,7 +1044,7 @@ html:root[data-rango="5"] { --rango: #8b5cf6; --trama: repeating-linear-gradient
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.10 · 6-dic-2026';
+var VERSION = 'nAIhual 5.11 · 6-dic-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
 var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
 var USUARIO = 'p0';
@@ -4548,11 +4549,12 @@ function brLectura(e) {
 }
 function brAplicar(suave) {
   MV.rot = BR.up;
-  var g = document.querySelector('.mv-giro'); if (g) { g.classList.toggle('suave', !!suave); g.style.transform = 'rotate(' + (-BR.up).toFixed(2) + 'deg)'; }
+  var g = document.querySelector('.mv-giro'); if (g) { g.classList.toggle('suave', !!suave); g.style.transform = 'rotate(' + (-BR.up).toFixed(2) + 'deg)'; g.style.setProperty('--giro', BR.up.toFixed(2) + 'deg'); }
   brPintar();
 }
 function brPintar() {
   if (typeof casaPinta === 'function') casaPinta();
+  cintaPintar();
   var n = document.querySelector('[data-br-norte]');
   if (n) n.style.transform = 'rotate(' + (-BR.up).toFixed(1) + 'deg)';
 }
@@ -4572,10 +4574,11 @@ function brBloquear() { BR.lock = !BR.lock; if (!BR.lock && BR.crudo != null) BR
 function brBotones() { var b = document.querySelector('[data-br-bloquear]'); if (b) { b.setAttribute('aria-pressed', String(BR.lock)); b.textContent = BR.lock ? Z().brDesbloq : Z().brBloq; } var t = !enPrueba() && document.querySelector('[data-br-estado]'); if (t) t.textContent = BR.lock ? Z().brBloqueado : BR.activo ? '' : Z().brApaga; }
 function horizonteHTML() {
   var z = Z(), refs = REFS.filter(function (r) { return isFinite(r.rumbo) && (r.tipo === 'volcan' || r.tipo === 'cerro'); });
+  if (enPrueba()) return cintaHTML(refs);
   return '<div class="horizonte" data-horizonte aria-label="' + esc(z.brujulaLbl || 'Brújula del paisaje') + '"><div class="hz-paisaje">' +
     refs.map(function (r) { var corto = r.nombre.replace(/^Volc[aá]n de /, '').replace(/^Cerro de la /, ''); return '<div class="hz-ref tipo-' + r.tipo + '" data-rumbo="' + r.rumbo + '"><svg width="' + (r.tipo === 'volcan' ? 39 : 34) + '" height="' + (r.tipo === 'volcan' ? 23 : 17) + '" viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L26 6 L32 2 L38 6 L64 34 Z"/></svg><span>' + esc(corto) + (r.aprox ? ' ≈' : '') + '</span></div>'; }).join('') +
-    '</div>' + (enPrueba() ? '<div class="hz-btns hz-manual">' + dialHTML() + '</div></div>' : '<span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
-    '<div class="hz-btns"><span class="hz-estado" data-br-estado>' + esc(BR.lock ? z.brBloqueado : BR.activo ? '' : z.brApaga) + '</span><button type="button" class="hz-btn" data-br-fijar>' + esc(z.brFijar) + '</button><button type="button" class="hz-btn" data-br-bloquear aria-pressed="' + BR.lock + '">' + esc(BR.lock ? z.brDesbloq : z.brBloq) + '</button></div></div>');
+    '</div><span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
+    '<div class="hz-btns"><span class="hz-estado" data-br-estado>' + esc(BR.lock ? z.brBloqueado : BR.activo ? '' : z.brApaga) + '</span><button type="button" class="hz-btn" data-br-fijar>' + esc(z.brFijar) + '</button><button type="button" class="hz-btn" data-br-bloquear aria-pressed="' + BR.lock + '">' + esc(BR.lock ? z.brDesbloq : z.brBloq) + '</button></div></div>';
 }
 // ===================== 5.8 · EN PRUEBA (A73): logros, calles que se pintan, brújula manual, gestos y recorrido que no se pierde =====================
 var Q58 = {
@@ -4583,7 +4586,7 @@ var Q58 = {
     varios: function (n) { return n + ' logros'; }, conociste: function (n) { return 'Conociste ' + n; },
     logTit: 'Tus logros', logFalta: function (n) { return 'Te faltan ' + n + ' para el siguiente nivel'; }, logLugar: function (a, b) { return 'Cada lugar nuevo: +' + a + ' (cultura y ruinas: +' + b + '). El tiempo cuenta solo caminando.'; },
     logMeta: function (v, m) { return Math.floor(v) + ' de ' + m; },
-    dial: 'Girá la flecha hacia el Volcán de Agua', dialAyuda: 'Agua está hacia el sur', dialNorte: 'Norte arriba',
+    cinta: 'Brújula: deslizá la franja para girar el mapa', cintaAyuda: '← Deslizá: mirá al Volcán de Agua y ponelo en la raya →',
     mandar: 'Mandar mi recorrido', mandarNota: 'Va a revisión, sin tu nombre. Nada se publica sin que lo apruebe un agente.',
     mandado: 'Recorrido mandado para revisar', mandarNada: 'No hay recorrido nuevo para mandar', mandarFalla: 'No se pudo mandar ahora. Se intenta otra vez cuando haya señal.',
     visitante: 'Estás como visitante: tu recorrido queda en este teléfono. Para aportarlo, entrá con «Soy agente» o mandalo al terminar.',
@@ -4593,7 +4596,7 @@ var Q58 = {
     varios: function (n) { return n + ' achievements'; }, conociste: function (n) { return 'You visited ' + n; },
     logTit: 'Your achievements', logFalta: function (n) { return n + ' to the next level'; }, logLugar: function (a, b) { return 'Each new place: +' + a + ' (culture and ruins: +' + b + '). Time counts only while walking.'; },
     logMeta: function (v, m) { return Math.floor(v) + ' of ' + m; },
-    dial: 'Turn the arrow toward Volcán de Agua', dialAyuda: 'Agua is to the south', dialNorte: 'North up',
+    cinta: 'Compass: slide the strip to turn the map', cintaAyuda: '← Slide: face Volcán de Agua and put it on the line →',
     mandar: 'Send my walk', mandarNota: 'It goes to review, without your name. Nothing is published until an agent approves it.',
     mandado: 'Walk sent for review', mandarNada: 'No new walk to send', mandarFalla: 'Couldn’t send it now. It retries when there is signal.',
     visitante: 'You are a visitor: your walk stays on this phone. To share it, sign in with “I’m an agent” or send it when you finish.',
@@ -4768,39 +4771,49 @@ function calleCambio(q) {
   if (habia && el) { el.classList.remove('brilla'); void el.getBoundingClientRect(); el.classList.add('brilla'); try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
 }
 
-// ---------- Brújula manual: una flecha que se gira con el dedo hacia el Volcán de Agua (sin la brújula del teléfono) ----------
-var RUMBO_LS = pk('naihual.rumbo');
+// ---------- Brújula manual 5.11: la franja de arriba es una cinta que se desliza con el dedo (sin la brújula del teléfono) ----------
+// Mirás al Volcán de Agua y deslizás la franja hasta que «Agua» quede en la raya del centro: el mapa gira con ella.
+var RUMBO_LS = pk('naihual.rumbo'), CINTA_GRADOS = 140, CINTA_AYUDA_LS = pk('naihual.cinta.ok');
 (function () { var r = lsLeer(RUMBO_LS, null); if (typeof r === 'number' && isFinite(r)) BR.up = r; })();
-function aguaRumbo() { var a = REFS.filter(function (r) { return r.id === 'agua'; })[0]; return a && isFinite(a.rumbo) ? a.rumbo : 185.6; }
-function dialHTML() {
-  var z = Q8();
-  return '<button type="button" class="hz-dial" data-br-dial aria-label="' + esc(z.dial + '. ' + z.dialAyuda) + '" title="' + esc(z.dial) + '">' +
-    '<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="21" class="hz-dial-aro"/><g class="hz-flecha" data-br-flecha style="transform: rotate(' + brNorm(aguaRumbo() - BR.up).toFixed(1) + 'deg)"><path d="M0-19 L7-5 L2-6 L2 8 L-2 8 L-2-6 L-7-5Z"/><path class="hz-mini" d="M-6 15 L0 9 L6 15Z"/></g><circle r="3" class="hz-dial-centro"/></svg></button>' +
-    '<span class="hz-estado" data-br-estado>' + esc(z.dialAyuda) + '</span>';
+function cintaHTML(refs) {
+  var z = Q8(), puntos = [['N', 0], ['E', 90], ['S', 180], ['O', 270]];
+  return '<div class="horizonte hz-cinta" data-horizonte data-hz-cinta role="slider" aria-label="' + esc(z.cinta) + '" aria-valuemin="0" aria-valuemax="359" aria-valuenow="' + Math.round((BR.up + 360) % 360) + '"><div class="hz-movil">' +
+    refs.map(function (r) { var corto = r.nombre.replace(/^Volc[aá]n de /, '').replace(/^Cerro de la /, ''); return '<div class="hz-ref tipo-' + r.tipo + '" data-rumbo="' + r.rumbo + '"' + (r.id ? ' data-ref="' + esc(r.id) + '"' : '') + '><svg width="' + (r.tipo === 'volcan' ? 39 : 34) + '" height="' + (r.tipo === 'volcan' ? 23 : 17) + '" viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L26 6 L32 2 L38 6 L64 34 Z"/></svg><span>' + esc(corto) + (r.aprox ? ' ≈' : '') + '</span></div>'; }).join('') +
+    puntos.map(function (p) { return '<b class="hz-card" data-rumbo="' + p[1] + '" aria-hidden="true">' + p[0] + '</b>'; }).join('') +
+    '</div><span class="hz-centro" aria-hidden="true"></span>' + (lsLeer(CINTA_AYUDA_LS, 0) ? '' : '<span class="hz-ayuda" data-hz-ayuda>' + esc(z.cintaAyuda) + '</span>') + '</div>';
 }
-function dialPintar() { var f = document.querySelector('[data-br-flecha]'); if (f) f.style.transform = 'rotate(' + brNorm(aguaRumbo() - BR.up).toFixed(1) + 'deg)'; }
-var DIAL = null;
+function cintaPintar() {
+  var c = document.querySelector('[data-hz-cinta]'); if (!c) return;
+  var w = c.clientWidth || 1, ppd = w / CINTA_GRADOS;
+  [].forEach.call(c.querySelectorAll('.hz-movil [data-rumbo]'), function (el) {
+    var d = brNorm(+el.getAttribute('data-rumbo') - BR.up), x = w / 2 + d * ppd - (el.offsetWidth || 0) / 2;
+    el.style.transform = 'translateX(' + x.toFixed(1) + 'px)'; el.style.visibility = Math.abs(d) > CINTA_GRADOS / 2 + 8 ? 'hidden' : '';
+  });
+  c.setAttribute('aria-valuenow', String(Math.round((BR.up + 360) % 360)));
+}
+var CINTA = null;
 document.addEventListener('pointerdown', function (e) {
-  var b = e.target.closest && e.target.closest('[data-br-dial]'); if (!b) return;
-  e.preventDefault(); var r = b.getBoundingClientRect();
-  DIAL = { id: e.pointerId, cx: r.left + r.width / 2, cy: r.top + r.height / 2, x: e.clientX, y: e.clientY, movio: false };
-  try { b.setPointerCapture(e.pointerId); } catch (er) {}
+  var c = e.target.closest && e.target.closest('[data-hz-cinta]'); if (!c) return;
+  e.preventDefault();
+  CINTA = { id: e.pointerId, x: e.clientX, up: BR.up, ppd: (c.clientWidth || 1) / CINTA_GRADOS };
+  try { c.setPointerCapture(e.pointerId); } catch (er) {}
 });
 document.addEventListener('pointermove', function (e) {
-  if (!DIAL || e.pointerId !== DIAL.id) return;
-  if (!DIAL.movio && Math.hypot(e.clientX - DIAL.x, e.clientY - DIAL.y) < 6) return;
-  DIAL.movio = true;
-  var ang = Math.atan2(e.clientX - DIAL.cx, -(e.clientY - DIAL.cy)) * 180 / Math.PI;   // 0 = arriba, sentido del reloj
-  BR.up = brNorm(aguaRumbo() - ang); brAplicar(false); dialPintar();
+  if (!CINTA || e.pointerId !== CINTA.id) return;
+  BR.up = brNorm(CINTA.up - (e.clientX - CINTA.x) / CINTA.ppd); brAplicar(false);
 });
-function dialSuelta(e) {
-  if (!DIAL || e.pointerId !== DIAL.id) return;
-  var movio = DIAL.movio; DIAL = null;
-  if (!movio && e.type !== 'pointercancel') { BR.up = 0; brAplicar(true); dialPintar(); toast(true, Q8().dialNorte); }
-  lsPoner(RUMBO_LS, BR.up);
+function cintaSuelta(e) {
+  if (!CINTA || e.pointerId !== CINTA.id) return;
+  var movio = Math.abs(BR.up - CINTA.up) > 0.5; CINTA = null; lsPoner(RUMBO_LS, BR.up);
+  if (movio && !lsLeer(CINTA_AYUDA_LS, 0)) { lsPoner(CINTA_AYUDA_LS, 1); var a = document.querySelector('[data-hz-ayuda]'); if (a) a.parentNode.removeChild(a); }
 }
-document.addEventListener('pointerup', dialSuelta);
-document.addEventListener('pointercancel', dialSuelta);
+document.addEventListener('pointerup', cintaSuelta);
+document.addEventListener('pointercancel', cintaSuelta);
+document.addEventListener('keydown', function (e) {
+  if (!e.target.closest || !e.target.closest('[data-hz-cinta]')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); BR.up = brNorm(BR.up + (e.key === 'ArrowLeft' ? -5 : 5)); brAplicar(false); lsPoner(RUMBO_LS, BR.up); }
+});
+window.addEventListener('resize', cintaPintar);
 
 // ---------- Mandar mi recorrido: que nada quede atrapado en el teléfono ----------
 function recorridoPendiente() { var desde = +LOGRO.enviadoHasta || 0; return juegoPartes(JUEGO.pts.filter(function (p) { return p[2] > desde; })).filter(function (p) { return p.length > 1; }); }
@@ -4911,7 +4924,7 @@ function inicioHTML() {
     '<button type="button" class="mv-lapiz mv-agente-ok" data-go="agente">★ ' + esc(Z().agComo(AG.alias || '')) + '</button></div>';
   else if (!MV.dibujando && DATA_ON && !LIBRE && !BETA_ON) lapiz += '<div class="mv-prueba-btns"><button type="button" class="mv-lapiz mv-agente-chip" data-go="agente" data-ag-mapa>' + icon('user', 'sm') + esc(Z().agSoy) + '</button></div>';
   return '<section class="mapa-app' + (MV.dibujando ? ' dibujando' : '') + (cerradoActivo(true) ? ' cerrado' : '') + '" aria-label="' + esc(z.mvLabel) + '">' + hoja +
-    '<div class="mapa-zona"><div class="mv-giro" style="transform: rotate(' + (-BR.up).toFixed(2) + 'deg)">' + mvSVG('inicio', true) + '</div>' + zoomHTML() + lapiz + '<span class="mapa-escala" data-mapa-escala aria-hidden="true"></span>' +
+    '<div class="mapa-zona"><div class="mv-giro" style="transform: rotate(' + (-BR.up).toFixed(2) + 'deg); --giro: ' + BR.up.toFixed(2) + 'deg">' + mvSVG('inicio', true) + '</div>' + zoomHTML() + lapiz + '<span class="mapa-escala" data-mapa-escala aria-hidden="true"></span>' +
       (CALLES_REFERENCIA ? callesFuenteHTML('mapa-cobertura') : !CALLES_MAPA.length && !JUEGO.jugando && !DIBUJO.length && !JUEGO.pts.length ? '<span class="mapa-cobertura">' + esc(z.mapaSinCalles) + '</span>' : '') + '</div>' +
     horizonteHTML() + '</section>' +
     '<div data-mv-card-slot>' + mvCard() + '</div>';
@@ -5209,7 +5222,7 @@ function render(opts) {
   if (SOLO_AGENTE[v] && !BETA_ON) v = S.view = 'inicio';
   var sos = document.getElementById('sos'); sos.hidden = !PREVIEW; sos.innerHTML = icon('alert', 'sm') + '<span class="sos-txt">' + esc(t.sos) + '</span>';
   var pb = document.getElementById('perfil-btn'); if (pb) { var pa = perfilActual(); pb.textContent = pa.nombre.charAt(0).toUpperCase(); pb.setAttribute('aria-label', Z().pfAbrir(pa.nombre)); pb.title = pa.nombre; }
-  nivelPintar();
+  nivelPintar(); cintaPintar();
   var tbs = document.getElementById('tabs'); if (tbs) document.documentElement.style.setProperty('--tabs-h', tbs.offsetHeight + 'px');
   var ver = document.getElementById('ver'); ver.textContent = VERSION.replace(/^nAIhual ([0-9.]+).*$/, '$1'); ver.setAttribute('aria-label', (S.lang === 'en' ? 'Version ' : 'Versión ') + ver.textContent);
   var onGuia = v === 'guia';
