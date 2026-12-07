@@ -825,12 +825,6 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .hz-ref.tipo-cerro svg { fill: var(--hz-volcan-2); }
 .hz-ref span { margin: -1px 0 3px; font: 700 11px var(--f-body); color: var(--hz-texto); white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
 .hz-norte { position: absolute; left: 9px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--papel); color: var(--basalto); font: 800 12px var(--f-display); }
-.hz-btns { position: absolute; right: 8px; top: 5px; display: flex; align-items: center; gap: 5px; }
-.hz-estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hz-btn { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--papel); color: var(--basalto); font: 700 13px var(--f-display); cursor: pointer; box-shadow: var(--shadow-1); }
-.hz-btn[data-br-fijar] { width: 52px; padding: 0; }
-.hz-btn[data-br-bloquear] { width: 84px; padding: 0; }
-.hz-btn[aria-pressed="true"] { background: var(--anil); color: var(--on-anil); }
 .mapa-zona { order: 2; flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; background: var(--mz-calle); }
 .mv-giro { position: absolute; transition: transform .25s linear; will-change: transform; }
 .mv-giro.suave { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -838,8 +832,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 @media (prefers-reduced-motion: reduce) { .mv-giro, .mv-giro.suave { transition: none; } }
 @media (max-width: 359px) {
   .hz-paisaje { left: 39px; gap: 0; }
-  .hz-btn[data-br-bloquear] { width: 75px; }
-  .topbar { padding-inline: 8px; gap: 4px; }
+    .topbar { padding-inline: 8px; gap: 4px; }
   .top-actions { gap: 4px; }
   .wordmark { font-size: 18px; }
 }
@@ -1610,7 +1603,6 @@ var Z3 = {
     dTramo: function (n) { return n ? 'Estás sobre ' + n : 'Estás en una calle que ya caminó un agente'; }, jgContador2: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras y calles'; },
     pfAbrir: function (n) { return 'Perfil: ' + n + '. Cambiar de perfil'; }, pfTit: 'Perfiles de prueba', pfNota: 'Cada perfil guarda lo suyo solo en este teléfono (guardados, juego, tu camino). No son cuentas.', pfRenombrar: 'Nombre de este perfil', pfGuardar: 'Guardar nombre', pfUsar: 'Usar',
     hjTocaste: 'Tocaste esta esquina', hjEstas: 'Estás aquí', hjToca: 'Tocá una esquina del mapa para ubicarte', hjFuera: 'Ese punto está fuera del mapa', hjRuta: 'Ruta en vivo', hjParar: 'Parar ruta', hjGps: '¿Dónde estoy? (GPS)', hjMas: 'Ver más', hjMenos: 'Ver menos', hjMiUbicacion: 'Mi ubicación', hjCerca: 'Cerca', hjSinCobertura: 'Todavía faltan calles verificadas cerca de tu punto.', hjConocidos: 'Lugares conocidos', hjCamino: 'Tu camino de toques', hjBorrarCamino: 'Borrar mi camino', dbBtn: 'Dibujar calle', dbListo: 'Listo', dbDeshacer: 'Deshacer la última', dbAyuda: 'Trazá con un dedo la calle como la conocés. Con dos dedos acercás.', dbCorta: 'Muy corta: trazala un poco más larga', dbGuardada: 'Calle guardada en tu mapa', dbEnviada: 'Calle guardada y enviada para revisar', dbBorrar: function (n) { return 'Borrar mis calles (' + n + ')'; }, dbBorrarSeguro: '¿Borrar todas las calles que dibujaste en este teléfono?', dDibujada: 'Sobre una calle que dibujaste', niebla: 'por caminar',
-    brFijar: 'Fijar', brBloq: 'Bloquear', brDesbloq: 'Soltar', brApaga: 'Brújula apagada · tocá Fijar', brApunta: 'Apuntá el teléfono al Volcán de Agua y tocá Fijar otra vez', brFijado: 'Listo: el mapa gira con vos', brNo: 'Este teléfono no deja usar la brújula', brBloqueado: 'Mapa quieto', brMover: 'Mové un poco el teléfono y tocá Fijar',
     modoAbierto: 'Abierto', modoJuego: 'Juego', modoLabel: 'Versión del mapa', jgContador: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras'; }, jgIni: 'Jugar caminando', jgFin: 'Parar', jgGrabando: 'Grabando tu juego', jgAviso: 'Tu juego se guarda solo en este teléfono. Dejá la pantalla encendida mientras caminás.', jgPorDescubrir: 'Por descubrir', jgGpsNo: 'No se pudo usar el GPS para el juego. Revisá el permiso de ubicación.',
     mkTit: 'Mové el mapa hasta que el pin quede donde estás', mkAqui: 'Estoy aquí', mkCancelar: 'Cancelar', mkFuera: 'El pin está fuera del mapa', mkAyuda: 'Las calles van de oriente a poniente; las avenidas, de norte a sur.',
     cmAviso: 'Para grabar tu ruta, dejá la pantalla encendida y la app abierta: el iPhone no graba con la pantalla bloqueada. Gasta batería, así que llevá cargador. Abrí la app en Safari o desde el ícono de tu pantalla de inicio.',
@@ -1668,7 +1660,6 @@ var Z3 = {
     dTramo: function (n) { return n ? 'You’re on ' + n : 'You’re on a street an agent already walked'; }, jgContador2: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks and streets'; },
     pfAbrir: function (n) { return 'Profile: ' + n + '. Switch profile'; }, pfTit: 'Test profiles', pfNota: 'Each profile keeps its own things on this phone only (saved, game, your path). They are not accounts.', pfRenombrar: 'Name of this profile', pfGuardar: 'Save name', pfUsar: 'Use',
     hjMiUbicacion: 'My location', hjCerca: 'Nearby', hjSinCobertura: 'Streets near your location haven’t been verified yet.', hjTocaste: 'You tapped this corner', hjEstas: 'You are here', hjToca: 'Tap a corner on the map to find yourself', hjFuera: 'That spot is outside the map', hjRuta: 'Live route', hjParar: 'Stop route', hjGps: 'Where am I? (GPS)', hjMas: 'More', hjMenos: 'Less', hjConocidos: 'Places you know', hjCamino: 'Your path of taps', hjBorrarCamino: 'Clear my path', dbBtn: 'Draw street', dbListo: 'Done', dbDeshacer: 'Undo last', dbAyuda: 'Trace the street with one finger, the way you know it. Two fingers to zoom.', dbCorta: 'Too short: trace it a bit longer', dbGuardada: 'Street saved on your map', dbEnviada: 'Street saved and sent for review', dbBorrar: function (n) { return 'Clear my streets (' + n + ')'; }, dbBorrarSeguro: 'Clear every street you drew on this phone?', dDibujada: 'On a street you drew', niebla: 'not walked yet',
-    brFijar: 'Set', brBloq: 'Lock', brDesbloq: 'Release', brApaga: 'Compass off · tap Set', brApunta: 'Point your phone at Volcán de Agua and tap Set again', brFijado: 'Done: the map turns with you', brNo: 'This phone does not allow the compass', brBloqueado: 'Map still', brMover: 'Move the phone a little and tap Set',
     modoAbierto: 'Open', modoJuego: 'Game', modoLabel: 'Map version', jgContador: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks'; }, jgIni: 'Play while walking', jgFin: 'Stop', jgGrabando: 'Recording your game', jgAviso: 'Your game is saved only on this phone. Keep the screen on while you walk.', jgPorDescubrir: 'To discover', jgGpsNo: 'Couldn’t use GPS for the game. Check the location permission.',
     mkTit: 'Move the map until the pin is where you are', mkAqui: 'I’m here', mkCancelar: 'Cancel', mkFuera: 'The pin is outside the map', mkAyuda: 'Calles run east–west; avenidas run north–south.',
     cmAviso: 'To record your route, keep the screen on and the app open: iPhone does not record with the screen locked. It uses battery, so bring a charger. Open the app in Safari or from its home-screen icon.',
@@ -2399,12 +2390,6 @@ function resultsMap(ids) {
 function resultsHTML(ids, cls, extra) {
   return '<div class="cards results' + (cls ? ' ' + cls : '') + '"' + (cls === 'pilot' ? ' data-count="' + ids.length + '"' : '') + '>' + resultsMap(ids) + ids.map(function (id) { return compactCard(P[id]); }).join('') + (extra || '') + '</div>';
 }
-function iaPlaceCard(o) {
-  var t = T(), x = X(), q = encodeURIComponent(o.nombre + ', Antigua Guatemala');
-  return '<article class="lcard ia" data-ia-place="' + esc(o.nombre) + '"><span class="thumb">' + photoArt('cultura', 'kej') + '</span><span><b>' + esc(o.nombre) + '</b><span class="sub">' + esc(x.iaTag) + '</span>' + (o.porque ? '<span class="sub">' + esc(o.porque) + '</span>' : '') + '</span>' +
-    '<span class="go"><a class="btn primary" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener" data-vamos-name="' + esc(o.nombre) + '" aria-label="' + esc(t.mapsAria(o.nombre)) + '">' + icon('pin', 'sm') + esc(t.maps) + '</a>' +
-    '<a class="btn" href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">' + esc(t.info) + '</a></span></article>';
-}
 // Cero inventos (B6 paso 2): lo que no está cargado se busca en Google Maps, sin nombres puestos por la IA.
 function searchCard(q) {
   var x = X(), url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ', Antigua Guatemala');
@@ -3042,12 +3027,6 @@ function footHTML() {
     (DATA_ON && !BETA_ON && AG.aprender !== null ? '<button type="button" class="linkbtn" data-aprender="otra">' + esc(Z().permisoCambiar) + '</button>' : '') +
     (PREVIEW && BETA_ON ? '<button type="button" class="linkbtn" data-go="taller">' + esc(t.internal) + '</button>' : '') + '</footer>';
 }
-function guardStrip(current) {
-  var t = T(), lang = L();
-  return '<div class="guard-strip" role="group" aria-label="' + esc(t.todayGuide) + '">' + ORDER.map(function (id) {
-    return '<button type="button" class="gbtn" data-guide="' + id + '" aria-current="' + (id === current) + '" aria-label="' + esc(t.talk + ' ' + G[id].name) + '">' + portrait(id, 52) + '<b>' + esc(G[id].name) + '</b><small>' + esc(G[id].tag[lang]) + '</small></button>';
-  }).join('') + '</div>';
-}
 // Widgets del Inicio: cada uno se contrae y el teléfono lo recuerda.
 // Los cerrados se guardan junto con lo demás del teléfono (S.closed en naihual.app1).
 var CLOSED = S.closed;
@@ -3176,7 +3155,6 @@ function permisoSet(v) {
 // ===================== INICIO · «¿Qué hay?» (B17, FIJA 10-nov) =====================
 // Feed tipo Instagram (playlists, lugares con su porqué, lo que publica la gente) y un mapa real con la misma importancia.
 var HOME = { modo: 'feed', cat: 'all', centro: null, zoom: 16, n: 12, h: Math.floor(Date.now() / 3600000) };
-function homeSave() {}
 function postLugar(it) { var o = it.orden || {}, id = P[it.lugar] ? it.lugar : P[o.lugar] ? o.lugar : ''; return id && visible(P[id]) ? id : ''; }
 // La foto de un lugar: la del catálogo, la de la galería o la última que un agente publicó de ese lugar. Así la app se llena sola al publicar.
 function fotoLugar(p) {
@@ -3335,14 +3313,6 @@ function pinPoner(on) {
   if (on !== antes && S.view === 'inicio') render({ keep: true });
 }
 // Barra del mapa para agentes, y la lista «Mis pines» del taller.
-function pinBarHTML() {
-  if (!BETA_ON) return '';
-  var z = Z(), nb = pinesList().filter(function (x) { return x.estado !== 'publicado'; }).length;
-  return '<div class="pin-bar" data-pin-bar><button type="button" class="btn sm" data-go="campo" data-ir-campo>' + icon('nav', 'sm') + esc(Z().cmTitulo) + '</button><button type="button" class="btn primary sm" data-pin-modo aria-pressed="false">' + icon('plus', 'sm') + esc(z.pinPoner) + '</button>' +
-    '<button type="button" class="btn sm" data-pin-aqui>' + icon('pin', 'sm') + esc(z.pinEstoy) + '</button><button type="button" class="btn sm" data-pin-enlace>' + esc(z.pinEnlace) + '</button>' +
-    (nb ? '<button type="button" class="linkish" data-go="beta" data-pin-borradores>' + esc(z.pinBorradores(nb)) + '</button>' : '') + '</div>' +
-    '<p class="note pin-hint" data-pin-hint hidden role="status">' + esc(z.pinToca) + '</p>';
-}
 function pinesHTML() {
   var z = Z(), list = pinesList().slice().sort(function (a, b) { return (a.estado === 'publicado') - (b.estado === 'publicado') || byDate(a, b); });
   return '<section class="sec" data-pines><div class="sec-head"><h2>' + esc(z.pinesTitle) + ' · ' + list.length + '</h2><button type="button" class="btn primary sm" data-pin-ir-mapa>' + icon('map', 'sm') + esc(z.pinPoner) + '</button></div>' +
@@ -4036,11 +4006,6 @@ function cuadras(m) { return m < 60 ? 0 : Math.max(1, Math.round(m / 100)); }
 
 // ---------- Mapa cerrado: todo en blanco y negro; se pinta de color donde estuviste y un poco alrededor ----------
 var PINTA_R = 45;
-function pintaPuntos() {
-  var out = JUEGO.pts.map(function (p) { return [p[0], p[1]]; });
-  TRAZO.forEach(function (p) { var g = p[3] === true ? { lat: p[0], lng: p[1] } : gridAGeo(p[0], p[1]); if (g) out.push([g.lat, g.lng]); });
-  return out;
-}
 // Cuadros de 40 m donde estuviste (y alrededor de lo que descubriste): un solo trazo, rápido de dibujar.
 var AREA_M = 40, AREAS = null, AREAS_N = -1;
 function areasD() {
@@ -4666,14 +4631,9 @@ function toqueAqui() {
   if (enPrueba()) { esquinaMandar(t); abrirCerca(t); if (JUEGO.jugando) { JUEGO.pts.push([+t.lat.toFixed(6), +t.lng.toFixed(6), Date.now(), true, 30]); juegoGuardar(); } casaLlegada(t); LOGRO.c.esquina = (LOGRO.c.esquina || 0) + 1; logrosGuardar(); }
   MV.toque = null; MV.msg = ''; tick(); render({ keep: true }); logrosRevisar();
 }
-// ---------- Brújula de volcanes (5.0): «Fijar» apuntando al Volcán de Agua; «Bloquear» deja el mapa quieto, con transición suave ----------
-var BR = { activo: false, crudo: null, off: 0, up: 0, lock: false };
+// ---------- Brújula: desde 5.13 solo queda la cinta que se desliza (5.11); la brújula vieja con «Fijar» y «Bloquear» se quitó ----------
+var BR = { up: 0 };
 function brNorm(a) { return ((a % 360) + 540) % 360 - 180; }
-function brLectura(e) {
-  var h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null);
-  if (h == null || !isFinite(h)) return; BR.crudo = h; if (BR.lock || GESTO.dedos.size) return;
-  BR.up += brNorm(h + BR.off - BR.up) * 0.3; brAplicar(false);
-}
 function brAplicar(suave) {
   MV.rot = BR.up;
   var g = document.querySelector('.mv-giro'); if (g) { g.classList.toggle('suave', !!suave); g.style.transform = 'rotate(' + (-BR.up).toFixed(2) + 'deg)'; g.style.setProperty('--giro', BR.up.toFixed(2) + 'deg'); }
@@ -4685,27 +4645,9 @@ function brPintar() {
   var n = document.querySelector('[data-br-norte]');
   if (n) n.style.transform = 'rotate(' + (-BR.up).toFixed(1) + 'deg)';
 }
-function brEncender(luego) {
-  var go = function () { window.addEventListener('deviceorientationabsolute', brLectura); window.addEventListener('deviceorientation', brLectura); BR.activo = true; if (luego) luego(); };
-  var D = window.DeviceOrientationEvent;
-  if (D && typeof D.requestPermission === 'function') D.requestPermission().then(function (st) { if (st === 'granted') go(); else toast(false, Z().brNo); }, function () { toast(false, Z().brNo); });
-  else if (D) go(); else toast(false, Z().brNo);
-}
-function brFijar() {
-  if (!BR.activo) { brEncender(function () { toast(true, Z().brApunta); }); return; }
-  if (BR.crudo == null) { toast(false, Z().brMover); return; }
-  var agua = REFS.filter(function (r) { return r.id === 'agua'; })[0], meta = agua ? agua.rumbo : 0;
-  BR.off = meta - BR.crudo; BR.lock = false; BR.up += brNorm(meta - BR.up); brAplicar(true); brBotones(); toast(true, Z().brFijado);
-}
-function brBloquear() { BR.lock = !BR.lock; if (!BR.lock && BR.crudo != null) BR.up += brNorm(BR.crudo + BR.off - BR.up); brAplicar(true); brBotones(); }
-function brBotones() { var b = document.querySelector('[data-br-bloquear]'); if (b) { b.setAttribute('aria-pressed', String(BR.lock)); b.textContent = BR.lock ? Z().brDesbloq : Z().brBloq; } var t = !enPrueba() && document.querySelector('[data-br-estado]'); if (t) t.textContent = BR.lock ? Z().brBloqueado : BR.activo ? '' : Z().brApaga; }
 function horizonteHTML() {
-  var z = Z(), refs = REFS.filter(function (r) { return isFinite(r.rumbo) && (r.tipo === 'volcan' || r.tipo === 'cerro'); });
-  if (enPrueba()) return cintaHTML(refs);
-  return '<div class="horizonte" data-horizonte aria-label="' + esc(z.brujulaLbl || 'Brújula del paisaje') + '"><div class="hz-paisaje">' +
-    refs.map(function (r) { var corto = r.nombre.replace(/^Volc[aá]n de /, '').replace(/^Cerro de la /, ''); return '<div class="hz-ref tipo-' + r.tipo + '" data-rumbo="' + r.rumbo + '"><svg width="' + (r.tipo === 'volcan' ? 39 : 34) + '" height="' + (r.tipo === 'volcan' ? 23 : 17) + '" viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L26 6 L32 2 L38 6 L64 34 Z"/></svg><span>' + esc(corto) + (r.aprox ? ' ≈' : '') + '</span></div>'; }).join('') +
-    '</div><span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
-    '<div class="hz-btns"><span class="hz-estado" data-br-estado>' + esc(BR.lock ? z.brBloqueado : BR.activo ? '' : z.brApaga) + '</span><button type="button" class="hz-btn" data-br-fijar>' + esc(z.brFijar) + '</button><button type="button" class="hz-btn" data-br-bloquear aria-pressed="' + BR.lock + '">' + esc(BR.lock ? z.brDesbloq : z.brBloq) + '</button></div></div>';
+  var refs = REFS.filter(function (r) { return isFinite(r.rumbo) && (r.tipo === 'volcan' || r.tipo === 'cerro'); });
+  return cintaHTML(refs);
 }
 // ===================== 5.8 · EN PRUEBA (A73): logros, calles que se pintan, brújula manual, gestos y recorrido que no se pierde =====================
 var Q58 = {
@@ -5733,7 +5675,7 @@ function render(opts) {
   if (hojaScroll) main.querySelector('.hoja-mas').scrollTop = hojaScroll;
   document.body.classList.toggle('en-mapa', v === 'inicio');
   var tb = document.querySelector('.topbar'); if (tb) document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px');
-  if (v === 'inicio') { mvAjusta(); requestAnimationFrame(mvAjusta); brBotones(); }
+  if (v === 'inicio') { mvAjusta(); requestAnimationFrame(mvAjusta); }
   if (v === 'campo') { mountCampo(); if (CAMPO.caminata) pantallaEncendida(true); } else gpsApagar();
   if (onGuia && opts.scroll) { var msgs = main.querySelectorAll('.msg'); var target = msgs[Math.max(0, msgs.length - 2)]; if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   fuiBar();
@@ -5843,7 +5785,6 @@ var ACTIONS = [
   ['data-dibujar', function () { MV.dibujando = !MV.dibujando; MV.toque = null; MV.sel = ''; DIB = null; MV.lista = false; tick(); render({ keep: true }); }],
   ['data-dibujo-deshacer', function () { DIBUJO.pop(); dibujoGuardar(); render({ keep: true }); }],
   ['data-dibujo-borrar', function () { if (window.confirm(Z().dbBorrarSeguro)) { DIBUJO = []; dibujoGuardar(); render({ keep: true }); } }],
-  ['data-br-fijar', function () { brFijar(); }],
   ['data-casa', function () { if (!CASA) { casaDialogo(); return; } MV.casaVer = !MV.casaVer; tick(); render({ keep: true }); }],
   ['data-casa-gps', function () { casaGps(); }],
   ['data-casa-tocar', function () { casaTocarModo(); }],
@@ -5857,7 +5798,6 @@ var ACTIONS = [
   ['data-sol-abrir', function () { solDialogo(); }],
   ['data-sol-ok', function (v) { solAprobar(v); }],
   ['data-sol-ver', function (v) { var it = ENTRADA.items.filter(function (x) { return x._id === v; })[0]; closeDialog(); if (!it) return; MV.solVer = v; MV.agente = false; var m = it.pts[Math.floor(it.pts.length / 2)], q = puntoMapa(m[0], m[1]); if (q) centrarMapa(q, 2.4); if (S.view !== 'inicio') nav('inicio', { tab: true }); else render({ keep: true }); }],
-  ['data-br-bloquear', function () { brBloquear(); }],
   ['data-perfil-abrir', function () { openDialog(menuPerfilHTML()); }],
   ['data-pf-perfiles', function () { openDialog(perfilesHTML()); }],
   ['data-bienv-otra', function () { closeDialog(); bienvAbrir(0); }],

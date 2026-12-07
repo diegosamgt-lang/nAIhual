@@ -387,10 +387,7 @@ def main():
         page.click('[data-marca-aqui]'); page.wait_for_timeout(200)
         traz = page.evaluate("JSON.parse(localStorage.getItem('naihual.trazo') || '[]').length")
         check(M + ' 5.0 «Estoy aquí» deja tu punto ahí y lo suma a tu camino (guardado solo en el teléfono)', page.inner_text('[data-donde-txt]') == m1 and page.locator('#mv-yo').count() == 1 and traz == 1 and page.locator('.mv-trazo-p').count() == 1, [page.inner_text('[data-donde-txt]'), traz])
-        check(M + ' 5.0 La brújula de volcanes está arriba con «Fijar» y «Bloquear», y Agua y Fuego en su rumbo', page.locator('[data-horizonte] [data-br-fijar]').count() == 1 and page.locator('[data-br-bloquear]').count() == 1 and page.locator('[data-horizonte] [data-rumbo]').count() >= 2)
-        page.click('[data-br-bloquear]')
-        check(M + ' 5.0 «Bloquear» deja el mapa quieto y se puede soltar (con transición suave)', page.locator('[data-br-bloquear][aria-pressed="true"]').count() == 1 and page.locator('.mv-giro.suave').count() == 1)
-        page.click('[data-br-bloquear]')
+        check(M + ' 5.13 Limpieza: en el visor también la brújula es la cinta (sin «Fijar» ni «Bloquear» viejos)', page.locator('[data-hz-cinta]').count() == 1 and page.locator('[data-br-fijar], [data-br-bloquear]').count() == 0)
         # --- 5.1: el mapa sin caja cerrada y «Dibujar calle» con el dedo ---
         check(M + ' 5.3 El fondo no dibuja calles sin datos', page.locator('.mapa-app .mv-niebla, .mapa-app .mv-tramo').count() == 0 and page.locator('.mapa-cobertura').is_visible())
         page.click('[data-dibujar]'); page.wait_for_timeout(150)
@@ -512,19 +509,6 @@ def main():
         pm.wait_for_timeout(350)
         pm.locator('[data-donde]').tap(); pm.wait_for_function("() => !document.querySelector('[data-donde][aria-busy]')")
         check(M + ' 5.2 Después de explorar, volvés a tu punto con un toque', punto_visible())
-        pm.evaluate("() => { Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: () => Promise.resolve('granted')}); }")
-        pm.click('[data-br-fijar]')
-        rumbo = """grados => {
-            const e = new Event('deviceorientation');
-            Object.defineProperty(e, 'webkitCompassHeading', {value: grados});
-            window.dispatchEvent(e);
-        }"""
-        pm.evaluate(rumbo, 145)
-        antes = pm.locator('[data-rumbo]').evaluate_all('refs => refs.map(e => e.getBoundingClientRect().left)')
-        giro = pm.locator('.mv-giro').evaluate('e => e.style.transform')
-        pm.evaluate(rumbo, 225)
-        despues = pm.locator('[data-rumbo]').evaluate_all('refs => refs.map(e => e.getBoundingClientRect().left)')
-        check(M + ' 5.2 Al usar la brújula, el mapa gira y el paisaje queda fijo', antes == despues and giro != pm.locator('.mv-giro').evaluate('e => e.style.transform'))
         cm.close()
         # --- Descubrir: las fotos grandes, lo que hay y las playlists ---
         page.click('[data-tab="descubrir"]')
