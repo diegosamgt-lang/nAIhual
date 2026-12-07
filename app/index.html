@@ -5402,16 +5402,17 @@ var FAQ = [
   ['futuro', { es: ['¿Qué viene después?', 'Poco a poco, servicios de la misma comunidad: sastres, catadores de vino, agricultores y pequeños emprendedores. Siempre verificados por gente de aquí.'],
     en: ['What comes next?', 'Little by little, services from the community itself: tailors, wine tasters, farmers and small entrepreneurs. Always verified by people from here.'] }]
 ];
+var FAQ_ABIERTO = false;
 function faqDe(id) { var f = FAQ.filter(function (x) { return x[0] === id; })[0]; return f ? (f[1][S.lang] || f[1].es) : null; }
 function faqHTML() {
   var q = Q13();
   return '<div class="ia-nota" data-ia-nota role="note">' + esc(q.iaNota) + '</div>' +
-    '<details class="faq" data-faq><summary>' + esc(q.faqTit) + ' · ' + FAQ.length + '</summary><div class="chips">' + FAQ.map(function (f) { return '<button type="button" class="chip" data-faq-q="' + f[0] + '">' + esc((f[1][S.lang] || f[1].es)[0]) + '</button>'; }).join('') + '</div></details>';
+    '<details class="faq" data-faq' + (FAQ_ABIERTO ? ' open' : '') + '><summary>' + esc(q.faqTit) + ' · ' + FAQ.length + '</summary><div class="chips">' + FAQ.map(function (f) { return '<button type="button" class="chip" data-faq-q="' + f[0] + '">' + esc((f[1][S.lang] || f[1].es)[0]) + '</button>'; }).join('') + '</div></details>';
 }
 function faqPreguntar(id) {
   var f = faqDe(id); if (!f) return;
   if (S.view !== 'guia') nav('guia', { silent: true });
-  S.msgs.push({ user: f[0] }); S.msgs.push({ from: S.guide, kind: 'faq', faq: id }); render({ scroll: true });
+  FAQ_ABIERTO = true; S.msgs.push({ user: f[0] }); S.msgs.push({ from: S.guide, kind: 'faq', faq: id }); render({ scroll: true });
 }
 function guiaHTML(scrollNew) {
   var t = T(), g = G[S.guide], lang = L();
