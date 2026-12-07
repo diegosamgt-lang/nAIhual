@@ -895,8 +895,26 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .bv-puntos { display: flex; gap: 6px; justify-content: center; } .bv-puntos i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); } .bv-puntos i.on { background: var(--anil); }
 .tuto { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); background: var(--basalto); color: var(--papel); border-radius: 16px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); display: grid; gap: 6px; }
 .tuto.arriba { bottom: auto; top: 128px; }
+.bv-kaq { opacity: .7; cursor: default; font-size: 12px; } .bv-puente { font-weight: 700; color: var(--anil); }
+.bv-vision { display: grid; gap: 10px; } .bv-vision > div { border-left: 3px solid var(--anil); padding-left: 10px; } .bv-vision b { display: block; font-size: 15px; } .bv-vision p { font-size: 14px; }
+.figuras { display: grid; gap: 8px; margin-top: 10px; } .fig-fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fig { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--line); opacity: .55; }
+.fig svg { width: 30px; height: 30px; } .fig small { font-weight: 600; font-size: 11px; line-height: 1.2; } .fig em { font-style: normal; font-size: 10px; opacity: .75; }
+.fig.ya { opacity: 1; } .fig.on { border: 2px solid var(--anil); background: var(--anil-soft); }
+.ia-nota { margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: var(--anil-soft); color: var(--basalto); font-size: 13px; }
+.faq { margin: 0 0 10px; } .faq summary { cursor: pointer; font-weight: 700; padding: 6px 0; } .faq .chips { margin-top: 6px; }
+/* 5.13 · Transiciones simples: ventanas, bienvenida, tutorial y la figura del aro. Se apagan si el teléfono pide menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: dlgEntra .22s ease-out both; } dialog[open]::backdrop { animation: fundido .22s ease-out both; }
+  .bienv > * { animation: rise .3s ease-out both; } .bienv > *:nth-child(2) { animation-delay: .04s; } .bienv > *:nth-child(n+3) { animation-delay: .08s; }
+  .tuto { animation: tutoEntra .28s ease-out both; } .nivel-fig { animation: figPop .35s ease-out both; } .faq .chips { animation: fundido .2s ease-out both; }
+  @keyframes dlgEntra { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tutoEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes figPop { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+}
 .tuto p { margin: 0; font-weight: 600; } .tuto small { opacity: .75; } .tuto .btn.ghost { color: var(--papel); }
-html[data-tuto="1"] [data-donde], html[data-tuto="3"] [data-juego-ini], html[data-tuto="4"] [data-tab="guia"] { outline: 3px solid #f2b134; outline-offset: 3px; animation: tutoLate 1.2s ease-in-out infinite; }
+html[data-tuto="1"] [data-donde], html[data-tuto="3"] [data-juego-ini], html[data-tuto="4"] #sos, html[data-tuto="5"] [data-tab="guia"] { outline: 3px solid #f2b134; outline-offset: 3px; box-shadow: 0 0 0 8px rgba(242,177,52,.35); animation: tutoLate 1.2s ease-in-out infinite; }
 html[data-tuto="2"] .mvi.mayor .aro { opacity: 1; stroke: #f2b134 !important; stroke-width: 3; }
 @keyframes tutoLate { 50% { outline-color: transparent; } }
 .menu-perfil { display: grid; gap: 12px; } .mp-fila { display: grid; gap: 6px; border-bottom: 1px solid var(--line-2); padding-bottom: 10px; }
@@ -967,17 +985,23 @@ html[data-tuto="2"] .mvi.mayor .aro { opacity: 1; stroke: #f2b134 !important; st
 .mv-formas { fill: rgba(120,124,130,.16); stroke: rgba(120,124,130,.45); stroke-width: .6; pointer-events: none; }
 .mv-formas-on { fill: rgba(242,177,52,.5); stroke: #c98a12; stroke-width: .8; pointer-events: none; }
 .mv-giro { will-change: auto; }
-/* 5.9 · En prueba: el nivel en un rombo bajo el perfil; el aro y el cintillo cambian de rango en los niveles 5, 10, 25, 50 y 100 (lo gráfico se afina después) */
-.perfil-btn { position: relative; overflow: visible; }
-.nivel-rombo { position: absolute; left: 50%; bottom: -9px; width: 17px; height: 17px; margin-left: -8.5px; transform: rotate(45deg); background: var(--basalto); border: 1.5px solid var(--rango, #f2b134); border-radius: 3px; display: grid; place-items: center; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
-.nivel-rombo i { transform: rotate(-45deg); font: 800 9px/1 var(--f-data); font-style: normal; color: #fff; }
+/* 5.13 · El aro del perfil cambia de figura cada 20 niveles (contar de 20 en 20, sin darle significado): rombo jade, óvalo cacao, trébol monja blanca, triángulo maíz, maíz con borde de oro, y en 100 el sol de oro. */
+.perfil-btn { position: relative; overflow: visible; transition: box-shadow .4s ease; }
+.nivel-fig { position: absolute; left: 50%; bottom: -11px; width: 22px; height: 22px; margin-left: -11px; display: grid; place-items: center; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.nivel-fig svg { position: absolute; inset: 0; width: 22px; height: 22px; }
+.nivel-fig i { position: relative; font: 800 8px/1 var(--f-data); font-style: normal; color: var(--fig-ink, #fff); }
+.nivel-fig[data-fig="maiz"] i, .nivel-fig[data-fig="maiz-oro"] i { margin-top: 5px; }
 html[data-rango] .perfil-btn { box-shadow: 0 0 0 3px var(--rango, #f2b134); }
-html:root[data-rango="0"] { --rango: #9aa3ad; }
-html:root[data-rango="1"] { --rango: #cd7f32; --trama: repeating-linear-gradient(90deg, #cd7f32 0 14px, #182036 14px 20px, #f0c08a 20px 30px, #182036 30px 36px); }
-html:root[data-rango="2"] { --rango: #c0c7d0; --trama: repeating-linear-gradient(90deg, #c0c7d0 0 14px, #182036 14px 20px, #ffffff 20px 30px, #182036 30px 36px); }
-html:root[data-rango="3"] { --rango: #f2b134; --trama: repeating-linear-gradient(90deg, #f2b134 0 14px, #182036 14px 20px, #ffe08a 20px 30px, #182036 30px 36px); }
-html:root[data-rango="4"] { --rango: #1f9e7a; --trama: repeating-linear-gradient(90deg, #1f9e7a 0 14px, #182036 14px 20px, #7cf0c8 20px 30px, #182036 30px 36px); }
-html:root[data-rango="5"] { --rango: #8b5cf6; --trama: repeating-linear-gradient(90deg, #8b5cf6 0 14px, #182036 14px 20px, #f2b134 20px 30px, #182036 30px 36px); }
+html:root[data-rango="1"] { --rango: #1f7a4d; --fig-ink: #fff; }
+html:root[data-rango="2"] { --rango: #7b3f22; --fig-ink: #fff; }
+html:root[data-rango="3"] { --rango: #a48fe0; --fig-ink: #1e1a2e; }
+html:root[data-rango="3"] .perfil-btn { box-shadow: 0 0 0 2px #f3eefb, 0 0 0 4px #a48fe0; }
+.nivel-fig[data-nivel="100"] i { font-size: 6.5px; }
+html:root[data-rango="4"] { --rango: #f2b705; --fig-ink: #1e1a2e; }
+html:root[data-rango="5"] { --rango: #f2b705; --fig-ink: #1e1a2e; }
+html:root[data-rango="5"] .perfil-btn { box-shadow: 0 0 0 2px #f2b705, 0 0 0 4px #b07d00; }
+html:root[data-rango="6"] { --rango: #f2b134; --fig-ink: #1e1a2e; }
+html:root[data-rango="6"] .perfil-btn { box-shadow: 0 0 0 3px #f2b134, 0 0 10px 2px rgba(242,177,52,.7); }
 .mv-actualizar { background: var(--basalto); color: var(--papel); }
 .mv-casa circle { fill: var(--papel); stroke: var(--anil); stroke-width: 3; }
 .mv-casa path { fill: none; stroke: var(--anil); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -2960,6 +2984,7 @@ function msgHTML(m, isNew) {
   var t = T(), lang = L(), g = G[m.from], paras = [], cards = '', after = '';
   if (m.kind === 'welcome') paras.push(t.welcome);
   else if (m.kind === 'takeover') paras.push(t.takeover);
+  else if (m.kind === 'faq') { var fq = faqDe(m.faq); paras.push(esc(fq ? fq[1] : '')); }
   else if (m.kind === 'thinking') paras.push('<span class="thinking" aria-label="' + esc(t.aiThinking) + '"><i></i><i></i><i></i></span>');
   else if (m.kind === 'r' && m.intent === 'cafe') {
     var ids = pilotCafes();
@@ -3848,6 +3873,7 @@ function juegoPinta() {
   var ruta = document.getElementById('mv-juego'); if (ruta) ruta.setAttribute('d', juegoTrayectoria());
   var mk = document.getElementById('mv-areas'); if (mk) mk.setAttribute('d', areasD());
   var fo = document.getElementById('mv-formas-on'); if (fo) fo.setAttribute('d', formasOnD());
+  var cv = document.getElementById('mv-pintadas-viejas'); if (cv) cv.innerHTML = pintadasViejas();
   var cp = document.getElementById('mv-pintadas'); if (cp) { cp.setAttribute('d', callesPintadas().d); if (JUEGO.jugando && MV.yo) calleCambio(MV.yo); }
   var cc = document.getElementById('mv-casa-capa'); if (cc) cc.innerHTML = casaCapa();
   if (enPrueba() && MV.casaVer) { var np = paradas(salidaPuntos()).length; if (np !== MV.nParadas) { MV.nParadas = np; render({ keep: true }); return; } }
@@ -4025,11 +4051,21 @@ function areasD() {
 }
 // 5.12 · En prueba: formas de casas y manzanas (OpenStreetMap, ODbL) para saber más o menos qué hay. Grises; se llenan de color donde caminaste.
 var FORMAS = null, FORMAS_D = '', FORMAS_ON = null, FORMAS_N = -1;
+// formas.js viene en letras para pesar menos: cada letra lleva 5 bits; MAYÚSCULAS y 0-5 cierran un número (con signo en zigzag).
+function formasLeer(txt) {
+  var T = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ012345', C = 'abcdefghijklmnopqrstuvwxyz6789+.';
+  return txt.split(' ').map(function (w) {
+    var out = [], z = 0, m = 1;
+    for (var i = 0; i < w.length; i++) { var v = T.indexOf(w[i]); if (v >= 0) { z += v * m; out.push(z % 2 ? -(z + 1) / 2 : z / 2); z = 0; m = 1; } else { z += C.indexOf(w[i]) * m; m *= 32; } }
+    return out;
+  });
+}
 function formasCargar() {
   if (FORMAS) return FORMAS;
   var src = window.NAIHUAL_FORMAS; FORMAS = [];
-  if (!src || !Array.isArray(src.f)) return FORMAS;
-  src.f.forEach(function (a) {
+  var lista = src && typeof src.s === 'string' ? formasLeer(src.s) : src && Array.isArray(src.f) ? src.f : null;
+  if (!lista) return FORMAS;
+  lista.forEach(function (a) {
     var pts = [], cx = 0, cy = 0;
     var la = 0, ln = 0;
     for (var i = 0; i + 1 < a.length; i += 2) { la += a[i]; ln += a[i + 1]; var q = puntoMapa(14.5 + la / 1e5, -90.8 + ln / 1e5); if (q) { pts.push(q); cx += q.x; cy += q.y; } }
@@ -4744,7 +4780,7 @@ function logrosRevisar() {
 // El «+2» que sube sobre el mapa, un aviso corto y una vibración suave. Si llegan muchos juntos, uno solo con el total.
 function celebrar(lista, antes) {
   var z = Q8(), suma = lista.reduce(function (s, x) { return s + x.p; }, 0), n = LOG_REGLAS.puntosNivel;
-  var nivelAntes = Math.floor(antes / n) + 1, nivelAhora = Math.floor((antes + suma) / n) + 1;
+  var nivelAntes = nivelDe(antes), nivelAhora = nivelDe(antes + suma);
   var txt = (lista.length === 1 ? lista[0].t : z.varios(lista.length)) + ' · +' + z.pts(suma) + (nivelAhora > nivelAntes ? ' · ' + z.nivelSube(nivelAhora) : '');
   var cont = document.querySelector('.mapa-app') || document.getElementById('main');
   if (cont) {
@@ -4757,10 +4793,10 @@ function celebrar(lista, antes) {
 }
 function logrosHTML() {
   if (!enPrueba()) return '';
-  var z = Q8(), n = LOG_REGLAS.puntosNivel, tot = puntosTotal(), niv = Math.floor(tot / n) + 1, resto = tot % n, st = caminadoStats();
+  var z = Q8(), n = LOG_REGLAS.puntosNivel, tot = puntosTotal(), niv = nivelDe(tot), resto = niv >= NIVEL_MAX ? n : tot % n, st = caminadoStats();
   return '<section class="sec logros" data-logros><h2>' + esc(z.logTit) + '</h2>' +
     '<p class="logro-nivel"><b data-logro-nivel>' + esc(z.nivel(niv)) + '</b> · <span data-logro-puntos>' + esc(z.pts(tot)) + '</span></p>' +
-    '<div class="logro-barra" aria-hidden="true"><i style="width:' + Math.round(resto / n * 100) + '%"></i></div><p class="muted">' + esc(z.logFalta(n - resto)) + '</p>' +
+    '<div class="logro-barra" aria-hidden="true"><i style="width:' + Math.round(resto / n * 100) + '%"></i></div><p class="muted">' + esc(niv >= NIVEL_MAX ? Q13().figTope : z.logFalta(n - resto)) + '</p>' + figurasHTML(niv) +
     '<ul class="logro-lista">' + LOGROS_DEF.map(function (l) {
       var h = !!LOGRO.hechos[l.id], v = Math.min(logroValor(l, st), l.meta || 1);
       return '<li class="' + (h ? 'hecho' : '') + '" data-logro="' + esc(l.id) + '"><span aria-hidden="true">' + (h ? '★' : '○') + '</span><b>' + esc(logroTitulo(l)) + '</b><em>+' + (+l.puntos) + '</em>' +
@@ -4779,15 +4815,33 @@ function pinSeguido(lat, lng) {
   var antes = puntosTotal(); LOGRO.hechos[k] = Date.now(); LOGRO.pts[k] = +LOG_REGLAS.pinSeguido; logrosGuardar();
   celebrar([{ t: Q8().pinSeguido, p: +LOG_REGLAS.pinSeguido }], antes);
 }
-// El nivel, chiquito, en un rombo bajo tu perfil. Al subir de rango (5, 10, 25, 50, 100) cambian el aro y el cintillo.
-function rangoDe(n) { return n >= 100 ? 5 : n >= 50 ? 4 : n >= 25 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; }
+// 5.13 · El nivel, chiquito, dentro de una figura bajo tu perfil. Tope por pueblo: 100 (el sol de oro). Cada 20 niveles cambia la figura y el aro.
+var NIVEL_MAX = 100;
+var FIGURAS = [
+  null,
+  { k: 'jade', c: '#1f7a4d', es: 'Rombo de jade', en: 'Jade rhombus', svg: '<polygon points="11,1 21,11 11,21 1,11" fill="#1f7a4d" stroke="#fff" stroke-width="1.2"/>' },
+  { k: 'cacao', c: '#7b3f22', es: 'Óvalo de cacao', en: 'Cacao oval', svg: '<ellipse cx="11" cy="11" rx="7.5" ry="10" fill="#7b3f22" stroke="#fff" stroke-width="1.2"/>' },
+  { k: 'monja', c: '#f3eefb', es: 'Trébol de monja blanca', en: 'White nun clover', svg: '<g fill="#f3eefb" stroke="#6a3fa0" stroke-width="1"><circle cx="11" cy="6.5" r="5.3"/><circle cx="6" cy="14.5" r="5.3"/><circle cx="16" cy="14.5" r="5.3"/></g><circle cx="11" cy="11.5" r="4.6" fill="#f3eefb"/>' },
+  { k: 'maiz', c: '#f2b705', es: 'Triángulo de maíz', en: 'Corn triangle', svg: '<polygon points="11,1 21.5,20 0.5,20" fill="#f2b705" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>' },
+  { k: 'maiz-oro', c: '#f2b705', es: 'Maíz con borde de oro', en: 'Corn with a gold rim', svg: '<polygon points="11,1 21.5,20 0.5,20" fill="#f2b705" stroke="#b07d00" stroke-width="2.2" stroke-linejoin="round"/>' },
+  { k: 'sol', c: '#f2b134', es: 'Sol de oro', en: 'Golden sun', svg: '<g stroke="#f2b134" stroke-width="2" stroke-linecap="round"><path d="M11 0.8v3M11 18.2v3M0.8 11h3M18.2 11h3M3.8 3.8l2.1 2.1M16.1 16.1l2.1 2.1M3.8 18.2l2.1-2.1M16.1 5.9l2.1-2.1"/></g><circle cx="11" cy="11" r="6.4" fill="#f2b134" stroke="#fff" stroke-width="1"/>' }
+];
+function nivelDe(pts) { return Math.min(NIVEL_MAX, Math.floor(pts / LOG_REGLAS.puntosNivel) + 1); }
+function rangoDe(n) { return n >= NIVEL_MAX ? 6 : n >= 81 ? 5 : n >= 61 ? 4 : n >= 41 ? 3 : n >= 21 ? 2 : 1; }
+function figuraHTML(niv, cls) { var f = FIGURAS[rangoDe(niv)]; return '<span class="' + (cls || 'nivel-fig') + '" data-fig="' + f.k + '" data-nivel="' + niv + '" aria-hidden="true"><svg viewBox="0 0 22 22">' + f.svg + '</svg><i>' + niv + '</i></span>'; }
+function figurasHTML(niv) {
+  var q = Q13(), rangos = [null, [1, 20], [21, 40], [41, 60], [61, 80], [81, 99], [100, 100]], lang = L();
+  return '<div class="figuras" data-figuras><b>' + esc(q.figTit) + '</b><div class="fig-fila">' + FIGURAS.slice(1).map(function (f, i) {
+    var r = rangos[i + 1], on = rangoDe(niv) === i + 1;
+    return '<div class="fig' + (on ? ' on' : '') + (niv >= r[0] ? ' ya' : '') + '" data-fig-k="' + f.k + '"><svg viewBox="0 0 22 22" aria-hidden="true">' + f.svg + '</svg><small>' + esc(f[lang] || f.es) + '</small><em>' + esc(q.figRango(r[0], r[1])) + '</em></div>';
+  }).join('') + '</div><p class="muted">' + esc(q.figNota) + '</p></div>';
+}
 function nivelPintar() {
   var pb = document.getElementById('perfil-btn'), de = document.documentElement; if (!pb) return;
-  var viejo = pb.querySelector('.nivel-rombo'); if (viejo) viejo.parentNode.removeChild(viejo);
+  var viejo = pb.querySelector('.nivel-fig'); if (viejo) viejo.parentNode.removeChild(viejo);
   if (!enPrueba()) { de.removeAttribute('data-rango'); return; }
-  var niv = Math.floor(puntosTotal() / LOG_REGLAS.puntosNivel) + 1, b = document.createElement('span');
-  b.className = 'nivel-rombo'; b.setAttribute('data-nivel', String(niv)); b.innerHTML = '<i>' + niv + '</i>'; b.setAttribute('aria-hidden', 'true');
-  pb.appendChild(b); pb.setAttribute('aria-label', String(pb.getAttribute('aria-label') || '').split(' · ')[0] + ' · ' + Q8().nivel(niv));
+  var niv = nivelDe(puntosTotal()), tmp = document.createElement('div'); tmp.innerHTML = figuraHTML(niv);
+  pb.appendChild(tmp.firstChild); pb.setAttribute('aria-label', String(pb.getAttribute('aria-label') || '').split(' · ')[0] + ' · ' + Q8().nivel(niv));
   de.setAttribute('data-rango', String(rangoDe(niv)));
 }
 // ---------- Calles que se pintan: el recorrido se pega a la calle de referencia y la pinta de esquina a esquina ----------
@@ -4817,8 +4871,8 @@ function piezasCerca(x, y, r) {
 }
 function pintaFuente() {
   var out = [];
-  JUEGO.pts.forEach(function (p) { var q = puntoMapa(p[0], p[1]); if (q) out.push(q); });
-  TRAZO.forEach(function (p) { if (p[3] === true) { var q = puntoMapa(p[0], p[1]); if (q) out.push(q); } });
+  JUEGO.pts.forEach(function (p) { var q = puntoMapa(p[0], p[1]); if (q) out.push({ x: q.x, y: q.y, t: +p[2] || 0 }); });
+  TRAZO.forEach(function (p) { if (p[3] === true) { var q = puntoMapa(p[0], p[1]); if (q) out.push({ x: q.x, y: q.y, t: +p[2] || 0 }); } });
   return out;
 }
 // Ancho de reconocimiento: 18 m a cada lado (la calle, no el lado de la calle). Huecos de hasta 60 m en la misma calle se rellenan,
@@ -4826,9 +4880,9 @@ function pintaFuente() {
 function callesPintadas() {
   var fuente = pintaFuente();
   if (PINTADAS && PINTADAS_N === fuente.length) return PINTADAS;
-  var R = refPiezas(), marca = {};
-  fuente.forEach(function (q) { piezasCerca(q.x, q.y, 18).forEach(function (p) { (marca[p.l] || (marca[p.l] = {}))[p.i] = 1; }); });
-  var d = '', lineas = 0;
+  var R = refPiezas(), marca = {}, ultima = {}, ahora = Date.now();
+  fuente.forEach(function (q) { piezasCerca(q.x, q.y, 18).forEach(function (p) { (marca[p.l] || (marca[p.l] = {}))[p.i] = 1; if (!(ultima[p.l] >= q.t)) ultima[p.l] = q.t; }); });
+  var capas = ['', '', '', '', '', ''], lineas = 0;
   Object.keys(marca).forEach(function (l) {
     var lista = R.porLinea[l], m = marca[l], idx = Object.keys(m).map(Number).sort(function (a, b) { return a - b; });
     if (!lista || !idx.length) return;
@@ -4836,17 +4890,24 @@ function callesPintadas() {
     for (var k = 1; k < idx.length; k++) if (idx[k] - idx[k - 1] <= 7) for (var j = idx[k - 1]; j <= idx[k]; j++) m[j] = 1;
     for (var a = 0; a <= idx[0]; a++) if (a >= ini) m[a] = 1;
     for (var b = idx[idx.length - 1]; b <= fin; b++) m[b] = 1;
-    var en = false;
+    var en = false, k = calleMeses(ultima[l], ahora), d = '';
     lista.forEach(function (p) {
       if (m[p.i]) { d += (en ? ' L' : ' M') + p.x1.toFixed(1) + ',' + p.y1.toFixed(1) + ' L' + p.x2.toFixed(1) + ',' + p.y2.toFixed(1); en = true; }
       else en = false;
     });
+    capas[k] += d;
     if (idx.length >= 3) lineas++;
   });
-  PINTADAS = { d: d.trim(), lineas: lineas }; PINTADAS_N = fuente.length;
+  PINTADAS = { d: capas[0].trim(), capas: capas, lineas: lineas }; PINTADAS_N = fuente.length;
   return PINTADAS;
 }
-function pintadasSVG() { return '<path class="mv-pintada" id="mv-pintadas" aria-hidden="true" d="' + callesPintadas().d + '"/>'; }
+// 5.13 · Las calles no se quedan para siempre: después de un mes sin caminarlas bajan 35 % cada mes (65 %, 42 %, 27 %…, mínimo 12 %).
+// Al volver a caminarlas brillan otra vez. El nivel y la figura del aro no bajan.
+var MES_MS = 30 * 864e5;
+function calleMeses(t, ahora) { if (!(t > 0)) return 0; return Math.max(0, Math.min(5, Math.floor((ahora - t) / MES_MS))); }
+function calleBrillo(k) { return Math.max(0.12, Math.pow(0.65, k)); }
+function pintadasViejas() { var c = callesPintadas().capas; return c.slice(1).map(function (d, i) { return d ? '<path class="mv-pintada vieja" data-meses="' + (i + 1) + '" style="opacity:' + calleBrillo(i + 1).toFixed(2) + '" d="' + d.trim() + '"/>' : ''; }).join(''); }
+function pintadasSVG() { return '<g id="mv-pintadas-viejas" aria-hidden="true">' + pintadasViejas() + '</g><path class="mv-pintada" id="mv-pintadas" aria-hidden="true" d="' + callesPintadas().d + '"/>'; }
 // Un cambio suave (sin notificación) cuando entrás a otra calle: la calle pintada brilla un momento.
 var CALLE_ACTUAL = null;
 function calleCambio(q) {
@@ -5072,29 +5133,51 @@ var Q513 = {
     b1Tit: 'Viajá directo a la raíz.', b1a: 'Antigua es hogar antes que destino. Aquí viven familias con sus costumbres, su comida, sus oficios y una cultura ancestral que sigue viva.',
     b1b: 'nAIhual es un puente consciente entre esa cultura y quien la visita: lugares probados por gente de aquí, para que tu paso respete la tierra y ayude a quienes la cuidan.',
     b1c: ['Comé y comprá local', 'Respetá costumbres y ceremonias', 'Preguntá antes de fotografiar a alguien'],
+    b1d: 'Por eso nAIhual es el puente: está en español e inglés, y pronto en kaqchikel*, el idioma maya de esta región.', kaq: 'Kaqchikel* · pronto',
+    bvTit: 'Una IA para tejer comunidad.', bvLista: [
+      ['La IA, con respeto', 'La Guía es una IA, pero no inventa: responde con lo que gente de aquí verificó y te avisa cuando algo no está confirmado. Lo maya lleva * hasta que lo revise un tata (guía espiritual maya).'],
+      ['Lo local primero', 'Cada pin, nota y caminata ayuda a que familias, artesanos y negocios pequeños sean encontrados. Un pago nunca cambia lo que se recomienda.'],
+      ['Lo que viene', 'Poco a poco, servicios de la misma comunidad: sastres, catadores de vino, agricultores y pequeños emprendedores.'],
+      ['Para cuidarte', 'Arriba, el botón rojo con el triángulo ⚠ («Emergencias») tiene los números de Guatemala (policía, bomberos y asistencia al turista).']],
+    seguir: 'Seguir',
     empezar: 'Empezar', saltar: 'Saltar', atras: 'Atrás', b2Tit: '¿Cómo estás en Antigua?', visita: 'Estoy de visita', vivo: 'Vivo aquí', noDecir: 'Prefiero no decir',
     privado: 'Solo sirve para mostrarte primero lo que te conviene. Se queda en tu teléfono, no lleva tu nombre y no lo compartimos con nadie; la Guía lo usa para recomendarte mejor. Lo podés cambiar cuando querás.',
     b3Tit: '¿Dónde te quedás?', b3: 'Marcá tu hostal, hotel o casa y la app te ayuda a volver caminando. Queda solo en tu teléfono.', b3Si: 'Marcarlo en el mapa', b3No: 'Ahora no',
-    tuto: ['Tocá «Mi ubicación»: aquí estás.', 'Tocá un ícono: es un lugar probado por gente de aquí. De lejos ves lo importante; acercá con dos dedos para ver todo.', 'Tocá «Caminar»: al caminar se descubren calles y casas, y ganás puntos.',
-      'La Guía es la IA que vive en nAIhual. Responde con lo verificado (investigaciones y documentos aprobados) y te avisa cuando algo no está confirmado. Te ayuda a armar tu día, entender costumbres y encontrar lugares cerca.'],
+    tuto: ['Tocá «Mi ubicación»: aquí estás.', 'Tocá un ícono: es un lugar probado por gente de aquí. De lejos ves lo importante; acercá con dos dedos para ver todo.', 'Tocá «Caminar»: al caminar se descubren calles y casas, y ganás puntos. Tu aro cambia de figura cada 20 niveles, hasta el sol de oro.',
+      'Arriba, el botón rojo con el triángulo ⚠ («Emergencias»): los números de Guatemala (110 policía, 122 y 123 bomberos y ambulancia, 1500 asistencia al turista). Se llama desde cualquier teléfono.',
+      'La Guía es la IA que vive en nAIhual. Responde con lo verificado (investigaciones y documentos aprobados) y te avisa cuando algo no está confirmado. Te ayuda a armar tu día, entender costumbres y encontrar lugares cerca. Todavía no está conectada al 100 %: tiene preguntas con respuesta guardada que funcionan siempre.'],
     siguiente: 'Siguiente', listo: 'Listo', pasoDe: function (a, b) { return a + ' de ' + b; },
     menuTit: 'Tu perfil', como: 'Cómo estás en Antigua', sinDecir: 'Sin decir', cambiar: 'Cambiar', tema: 'Colores', temaAuto: 'Como el teléfono', temaClaro: 'Claro (arena)', temaOscuro: 'Oscuro',
     agenteQue: 'Los agentes son gente de aquí que verifica y comparte lugares. Lo que proponés como visitante lo revisa un agente.', agenteEntrar: 'Soy agente', agenteHerr: 'Herramientas de agente',
-    otraVez: 'Ver la bienvenida y el tutorial', perfilesTel: 'Perfiles de este teléfono' },
+    otraVez: 'Ver la bienvenida y el tutorial', perfilesTel: 'Perfiles de este teléfono',
+    figTit: 'Tu aro', figTope: 'Llegaste al nivel más alto de Antigua: el sol de oro. Seguí caminando para que tus calles no se apaguen.', figRango: function (a, b) { return a === b ? 'Nivel ' + a : 'Niveles ' + a + '–' + b; },
+    figNota: 'Las figuras cambian cada 20 niveles. Las calles que no caminás en un mes bajan su brillo 35 % cada mes; tu nivel y tu figura no bajan.',
+    iaNota: 'Actualización: la Guía todavía no está conectada al 100 %. Mientras tanto, estas preguntas tienen respuesta guardada y funcionan aun sin internet.', faqTit: 'Preguntas con respuesta guardada' },
   en: { dentroDe: function (n) { return 'Another place, inside or next to ' + n; }, estuve: function (n) { return 'I was here: ' + n; }, fui: 'I went (if not, I recommend it without having gone)',
     estuveBtn: 'I was here', otroBtn: 'Another place here',
     b1Tit: 'Travel straight to the root.', b1a: 'Antigua is a home before it is a destination. Families live here with their customs, their food, their crafts and an ancestral culture that is still alive.',
     b1b: 'nAIhual is a conscious bridge between that culture and its visitors: places tried by people from here, so your visit respects the land and helps those who care for it.',
     b1c: ['Eat and buy local', 'Respect customs and ceremonies', 'Ask before photographing someone'],
+    b1d: 'That is why nAIhual is the bridge: it comes in Spanish and English, and soon in Kaqchikel*, the Maya language of this region.', kaq: 'Kaqchikel* · soon',
+    bvTit: 'An AI to weave community.', bvLista: [
+      ['AI, with respect', 'The Guide is an AI, but it does not make things up: it answers with what people from here verified and tells you when something is not confirmed. Maya content carries * until a tata (Maya spiritual guide) reviews it.'],
+      ['Local first', 'Every pin, note and walk helps families, artisans and small businesses be found. Payment never changes what is recommended.'],
+      ['What is coming', 'Little by little, services from the community itself: tailors, wine tasters, farmers and small entrepreneurs.'],
+      ['To keep you safe', 'At the top, the red button with the ⚠ triangle (“Emergency”) has Guatemala’s numbers (police, firefighters and tourist assistance).']],
+    seguir: 'Continue',
     empezar: 'Start', saltar: 'Skip', atras: 'Back', b2Tit: 'How are you in Antigua?', visita: 'I’m visiting', vivo: 'I live here', noDecir: 'I’d rather not say',
     privado: 'It only helps us show you first what suits you. It stays on your phone, has no name and we share it with no one; the Guide uses it to recommend better. You can change it anytime.',
     b3Tit: 'Where are you staying?', b3: 'Mark your hostel, hotel or home and the app helps you walk back. It stays on your phone only.', b3Si: 'Mark it on the map', b3No: 'Not now',
-    tuto: ['Tap “My location”: you are here.', 'Tap an icon: a place tried by people from here. From afar you see the main ones; zoom in with two fingers to see everything.', 'Tap “Walk”: walking uncovers streets and houses, and you earn points.',
-      'The Guide is the AI that lives in nAIhual. It answers with what is verified (research and approved documents) and tells you when something is not confirmed. It helps you plan your day, understand customs and find places nearby.'],
+    tuto: ['Tap “My location”: you are here.', 'Tap an icon: a place tried by people from here. From afar you see the main ones; zoom in with two fingers to see everything.', 'Tap “Walk”: walking uncovers streets and houses, and you earn points. Your ring changes shape every 20 levels, up to the golden sun.',
+      'At the top, the red button with the ⚠ triangle (“Emergency”): Guatemala’s numbers (110 police, 122 and 123 firefighters and ambulance, 1500 tourist assistance). Call from any phone.',
+      'The Guide is the AI that lives in nAIhual. It answers with what is verified (research and approved documents) and tells you when something is not confirmed. It helps you plan your day, understand customs and find places nearby. It is not 100% connected yet: it has questions with saved answers that always work.'],
     siguiente: 'Next', listo: 'Done', pasoDe: function (a, b) { return a + ' of ' + b; },
     menuTit: 'Your profile', como: 'How you are in Antigua', sinDecir: 'Not said', cambiar: 'Change', tema: 'Colors', temaAuto: 'Like the phone', temaClaro: 'Light (sand)', temaOscuro: 'Dark',
     agenteQue: 'Agents are people from here who check and share places. What you propose as a visitor is reviewed by an agent.', agenteEntrar: 'I’m an agent', agenteHerr: 'Agent tools',
-    otraVez: 'See the welcome and tutorial', perfilesTel: 'Profiles on this phone' }
+    otraVez: 'See the welcome and tutorial', perfilesTel: 'Profiles on this phone',
+    figTit: 'Your ring', figTope: 'You reached Antigua’s highest level: the golden sun. Keep walking so your streets don’t fade.', figRango: function (a, b) { return a === b ? 'Level ' + a : 'Levels ' + a + '–' + b; },
+    figNota: 'Shapes change every 20 levels. Streets you don’t walk for a month lose 35% of their glow each month; your level and shape never go down.',
+    iaNota: 'Update: the Guide is not 100% connected yet. Meanwhile, these questions have saved answers and work even offline.', faqTit: 'Questions with saved answers' }
 };
 function Q13() { return Q513[S.lang] || Q513.es; }
 // De lejos solo lo importante (cultura, parques y lo histórico); de cerca, todo. Más grande = más gente de nAIhual estuvo ahí (notas y corazones), no Google.
@@ -5116,7 +5199,7 @@ function menuPerfilHTML() {
   var q = Q13(), pa = perfilActual(), tm = 'auto'; try { tm = localStorage.getItem('naihual.tema') || 'auto'; } catch (e) {}
   var como = S.perfiles.length ? S.perfiles.map(function (id) { return PERFIL[id] ? PERFIL[id].label[L()] : ''; }).filter(Boolean).join(' · ') : q.sinDecir;
   return '<div class="menu-perfil" data-menu-perfil><h2>' + esc(BETA_ON && !LIBRE ? '★ ' + AG.alias : pa.nombre) + '</h2>' +
-    '<div class="mp-fila"><div><small>' + esc(q.como) + '</small><b data-mp-como>' + esc(como) + '</b></div><button type="button" class="btn sm" data-bienv-sig="1">' + esc(q.cambiar) + '</button></div>' +
+    '<div class="mp-fila"><div><small>' + esc(q.como) + '</small><b data-mp-como>' + esc(como) + '</b></div><button type="button" class="btn sm" data-bienv-sig="2">' + esc(q.cambiar) + '</button></div>' +
     '<div class="mp-fila"><small>' + esc(q.tema) + '</small><div class="row">' + [['auto', q.temaAuto], ['light', q.temaClaro], ['dark', q.temaOscuro]].map(function (o) { return '<button type="button" class="chip" data-tema-usar="' + o[0] + '" aria-pressed="' + (tm === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>' +
     (DATA_ON && !LIBRE ? '<div class="mp-agente">' + (BETA_ON ? '<button type="button" class="btn anil block" data-pf-agente>★ ' + esc(q.agenteHerr) + '</button>' : '<p class="note">' + esc(q.agenteQue) + '</p><button type="button" class="btn block" data-pf-agente data-soy-agente>' + icon('user', 'sm') + esc(q.agenteEntrar) + '</button>') + '</div>' : '') +
     '<div class="row mp-mas"><button type="button" class="btn ghost sm" data-bienv-otra>' + esc(q.otraVez) + '</button><button type="button" class="btn ghost sm" data-pf-perfiles>' + esc(q.perfilesTel) + '</button></div>' +
@@ -5127,17 +5210,21 @@ var BIENV = { paso: 0, grupo: '' };
 function bienvAbrir(paso) {
   var q = Q13(), lang = L(); BIENV.paso = paso; var h = '';
   var langs = '<div class="bv-lang" role="group">' + ['es', 'en'].map(function (l) { return '<button type="button" class="chip" data-bienv-lang="' + l + '" aria-pressed="' + (S.lang === l) + '">' + l.toUpperCase() + '</button>'; }).join('') + '</div>';
-  var puntos = '<p class="bv-puntos" aria-hidden="true">' + [0, 1, 2].map(function (i) { return '<i' + (i === paso ? ' class="on"' : '') + '></i>'; }).join('') + '</p>';
-  if (paso === 0) h = langs + '<h2>' + esc(q.b1Tit) + '</h2><p>' + esc(q.b1a) + '</p><p>' + esc(q.b1b) + '</p><ul class="bv-lista">' + q.b1c.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+  langs = langs.replace('</div>', '<span class="chip bv-kaq" aria-disabled="true">' + esc(q.kaq) + '</span></div>');
+  var puntos = '<p class="bv-puntos" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) { return '<i' + (i === paso ? ' class="on"' : '') + '></i>'; }).join('') + '</p>';
+  if (paso === 0) h = langs + '<h2>' + esc(q.b1Tit) + '</h2><p>' + esc(q.b1a) + '</p><p>' + esc(q.b1b) + '</p><ul class="bv-lista">' + q.b1c.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="bv-puente">' + esc(q.b1d) + '</p>' +
     '<div class="row"><button type="button" class="btn primary" data-bienv-sig="1">' + esc(q.empezar) + '</button><button type="button" class="btn ghost" data-bienv-saltar>' + esc(q.saltar) + '</button></div>';
-  else if (paso === 1) {
+  else if (paso === 1) h = '<h2>' + esc(q.bvTit) + '</h2><div class="bv-vision">' + q.bvLista.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' +
+    '<div class="row"><button type="button" class="btn primary" data-bienv-sig="2">' + esc(q.seguir) + '</button><button type="button" class="btn ghost sm" data-bienv-sig="0">' + esc(q.atras) + '</button></div>';
+  else if (paso === 2) {
     var ops = BIENV.grupo ? PERFILES.filter(function (p) { return PERFIL_GRUPO[p[0]] === BIENV.grupo; }) : [];
     h = '<h2>' + esc(q.b2Tit) + '</h2>' + (BIENV.grupo ?
       '<div class="bv-ops">' + ops.map(function (p) { return '<button type="button" class="btn block" data-bienv-perfil="' + p[0] + '"><b>' + esc(p[1][lang]) + '</b><small>' + esc(p[2][lang]) + '</small></button>'; }).join('') + '</div><div class="row"><button type="button" class="btn ghost sm" data-bienv-grupo="">' + esc(q.atras) + '</button></div>' :
       '<div class="bv-ops"><button type="button" class="btn block" data-bienv-grupo="visita">' + esc(q.visita) + '</button><button type="button" class="btn block" data-bienv-grupo="vivo">' + esc(q.vivo) + '</button><button type="button" class="btn ghost block" data-bienv-perfil="">' + esc(q.noDecir) + '</button></div>') +
       '<p class="note">' + esc(q.privado) + '</p>';
   } else h = '<h2>' + esc(q.b3Tit) + '</h2><p>' + esc(q.b3) + '</p><div class="row"><button type="button" class="btn primary" data-bienv-casa>' + esc(q.b3Si) + '</button><button type="button" class="btn ghost" data-bienv-saltar>' + esc(q.b3No) + '</button></div>';
-  openDialog('<div class="bienv" data-bienv="' + paso + '">' + h + puntos + '</div>');
+  if (document.getElementById('dlg').open && document.querySelector('#dlg [data-bienv]')) document.getElementById('dlg-body').innerHTML = '<div class="bienv" data-bienv="' + paso + '">' + h + puntos + '</div>';
+  else openDialog('<div class="bienv" data-bienv="' + paso + '">' + h + puntos + '</div>');
 }
 function bienvFin(casa) {
   try { localStorage.setItem('naihual.bienvenida', '1'); } catch (e) {}
@@ -5151,7 +5238,7 @@ function tutoPaso(n) {
   var q = Q13(), viejo = document.querySelector('body > .tuto'); if (viejo) viejo.remove();
   if (n >= q.tuto.length) { TUTO.paso = -1; document.documentElement.removeAttribute('data-tuto'); try { localStorage.setItem('naihual.tuto', '1'); } catch (e) {} return; }
   TUTO.paso = n; document.documentElement.setAttribute('data-tuto', String(n + 1));
-  if (n < 3 && S.view !== 'inicio') nav('inicio', { tab: true });
+  if (n < 4 && S.view !== 'inicio') nav('inicio', { tab: true });
   var d = document.createElement('div'); d.className = 'tuto' + (n === 0 || n === 2 ? ' arriba' : ''); d.setAttribute('data-tuto', String(n + 1)); d.setAttribute('role', 'status');
   d.innerHTML = '<small>' + esc(q.pasoDe(n + 1, q.tuto.length)) + '</small><p>' + esc(q.tuto[n]) + '</p><div class="row"><button type="button" class="btn primary sm" ' + (n === q.tuto.length - 1 ? 'data-tuto-fin>' + esc(q.listo) : 'data-tuto-sig>' + esc(q.siguiente)) + '</button>' + (n < q.tuto.length - 1 ? '<button type="button" class="btn ghost sm" data-tuto-fin>' + esc(q.saltar) + '</button>' : '') + '</div>';
   document.body.appendChild(d);
@@ -5277,11 +5364,60 @@ function rutasHTML() {
       '<button type="button" class="btn" data-toggle="r:' + sel + '" aria-pressed="' + isSaved('r:' + sel) + '">' + icon('heart', 'sm fill') + esc(isSaved('r:' + sel) ? t.saved : t.save) + '</button></div></section>' +
     (postsOfPlaylist(sel).length ? '<section class="sec" data-pl-posts><h2 style="font-size:17px">' + esc(Z().plPosts) + '</h2><div class="feed">' + postsOfPlaylist(sel).map(feedPost).join('') + '</div></section>' : '');
 }
+// 5.13 · Preguntas con respuesta guardada: la Guía todavía no está conectada al 100 %. Solo dicen lo que ya está comprobado en la app
+// (reglas de la casa, números de emergencia con su fuente, cómo se usa). Nunca horarios, precios ni «abre hoy». Si cambia algo, se cambia aquí.
+var FAQ = [
+  ['que', { es: ['¿Qué es nAIhual?', 'Un modelo de turismo consciente y comunitario en Antigua: un mapa con lugares probados por gente de aquí y una Guía con IA, para que tu visita respete la tierra y ayude a familias, artesanos y negocios pequeños.'],
+    en: ['What is nAIhual?', 'A model of conscious, community tourism in Antigua: a map with places tried by people from here and an AI Guide, so your visit respects the land and helps families, artisans and small businesses.'] }],
+  ['guia', { es: ['¿Quién es la Guía?', 'Es la IA que vive en nAIhual. Responde con lo verificado y te avisa cuando algo no está confirmado. Todavía no está conectada al 100 %: por eso estas respuestas están guardadas.'],
+    en: ['Who is the Guide?', 'The AI that lives in nAIhual. It answers with what is verified and tells you when something is not confirmed. It is not 100% connected yet, so these answers are saved.'] }],
+  ['sos', { es: ['¿Qué hago en una emergencia?', 'Llamá desde cualquier teléfono: 110 Policía Nacional Civil · 122 y 123 bomberos y ambulancia · 1500 asistencia al turista (INGUAT). También están arriba, en el botón rojo con el triángulo ⚠. Fuente: INGUAT y Agencia Guatemalteca de Noticias, consultado el 16-nov-2026.'],
+    en: ['What do I do in an emergency?', 'Call from any phone: 110 National Civil Police · 122 and 123 firefighters and ambulance · 1500 tourist assistance (INGUAT). They are also at the top, on the red button with the ⚠ triangle. Source: INGUAT and Agencia Guatemalteca de Noticias, checked Nov 16, 2026.'] }],
+  ['respeto', { es: ['¿Cómo respeto a la comunidad?', 'Comé y comprá local, respetá costumbres y ceremonias, y preguntá antes de fotografiar a alguien. Antigua es hogar antes que destino.'],
+    en: ['How do I respect the community?', 'Eat and buy local, respect customs and ceremonies, and ask before photographing someone. Antigua is a home before it is a destination.'] }],
+  ['ceremonia', { es: ['¿Puedo ir a una ceremonia maya?', 'Una ceremonia no es un espectáculo. Entrá solo si te invitan y preguntá antes de tomar fotos. Lo que la app dice de lo maya lleva * hasta que lo revise un tata (guía espiritual maya).'],
+    en: ['Can I attend a Maya ceremony?', 'A ceremony is not a show. Go only if you are invited and ask before taking photos. What the app says about Maya culture carries * until a tata (Maya spiritual guide) reviews it.'] }],
+  ['marcas', { es: ['¿Qué significan el * y la †?', '* = algo de la cultura maya que todavía no revisó un tata. † = un dato de historia que todavía no tiene fuente oficial. Los dejamos a la vista para no presentar nada como seguro antes de tiempo.'],
+    en: ['What do * and † mean?', '* = something about Maya culture a tata has not reviewed yet. † = a history fact without an official source yet. We keep them visible so nothing is presented as certain too early.'] }],
+  ['horarios', { es: ['¿Por qué no me dicen horarios ni precios?', 'Porque cambian y no queremos inventar. La app nunca afirma horarios, precios ni si algo abre hoy sin fuente del día. En cada lugar tenés «Ver horario en Google Maps» para confirmarlo.'],
+    en: ['Why no opening hours or prices?', 'Because they change and we will not make them up. The app never states hours, prices or whether something is open today without a same-day source. Each place has “See hours on Google Maps” to check.'] }],
+  ['comer', { es: ['¿Dónde como local?', 'En el mapa, tocá el filtro de comida: son lugares probados por gente de aquí. Elegí negocios de familia y mercados; así lo que pagás se queda en la comunidad.'],
+    en: ['Where do I eat local?', 'On the map, tap the food filter: places tried by people from here. Choose family businesses and markets, so what you pay stays in the community.'] }],
+  ['pin', { es: ['¿Cómo recomiendo un lugar?', 'Dejá el dedo apretado sobre el punto del mapa (no hace falta estar ahí). Si no fuiste, desmarcá «Fui» y queda como recomendado sin haber ido. Lo revisa un agente antes de publicarse.'],
+    en: ['How do I recommend a place?', 'Press and hold the spot on the map (you don’t need to be there). If you didn’t go, untick “I went” and it is marked as recommended without having gone. An agent reviews it before it is published.'] }],
+  ['caminar', { es: ['¿Cómo funcionan los puntos?', 'Tocá «Caminar»: las calles que recorrés se pintan y ganás puntos por lugares y logros. Cada 100 puntos subís un nivel, hasta 100 por pueblo. Las calles que no caminás en un mes bajan su brillo 35 % cada mes.'],
+    en: ['How do points work?', 'Tap “Walk”: the streets you walk get painted and you earn points for places and achievements. Every 100 points is a level, up to 100 per town. Streets you don’t walk for a month lose 35% of their glow each month.'] }],
+  ['aro', { es: ['¿Qué son las figuras del aro?', 'Tu aro cambia cada 20 niveles: rombo de jade (1–20), óvalo de cacao (21–40), trébol de monja blanca (41–60), triángulo de maíz (61–80), maíz con borde de oro (81–99) y el sol de oro en el nivel 100. Tu nivel y tu figura no bajan.'],
+    en: ['What are the ring shapes?', 'Your ring changes every 20 levels: jade rhombus (1–20), cacao oval (21–40), white nun clover (41–60), corn triangle (61–80), corn with a gold rim (81–99) and the golden sun at level 100. Your level and shape never go down.'] }],
+  ['casa', { es: ['¿Cómo vuelvo a mi hospedaje?', 'Marcá tu hostal, hotel o casa con «Volver a casa» en el mapa. La app te muestra el camino a pie. Queda solo en tu teléfono.'],
+    en: ['How do I get back to where I’m staying?', 'Mark your hostel, hotel or home with “Back home” on the map. The app shows you the way on foot. It stays on your phone only.'] }],
+  ['datos', { es: ['¿Qué pasa con mis datos?', 'Tu perfil, tus caminatas y tu casa se quedan en tu teléfono y no llevan tu nombre. No compartimos tus datos con nadie. Solo lo que vos mandás (un pin, una nota) llega a nAIhual para revisarlo.'],
+    en: ['What happens with my data?', 'Your profile, walks and home stay on your phone and carry no name. We share your data with no one. Only what you send (a pin, a note) reaches nAIhual to be reviewed.'] }],
+  ['agente', { es: ['¿Qué es un agente?', 'Gente de aquí que verifica y comparte lugares. Lo que proponés como visitante lo revisa un agente antes de publicarse. Se entra desde el círculo del perfil.'],
+    en: ['What is an agent?', 'People from here who check and share places. What you propose as a visitor is reviewed by an agent before it is published. You enter from the profile circle.'] }],
+  ['internet', { es: ['¿Funciona sin internet?', 'Sí, después de abrirla una vez: el mapa, los lugares, tu caminata y estas respuestas quedan en el teléfono. La Guía con IA, Google Maps y mandar pines necesitan internet; lo que mandés sin señal se envía al volver.'],
+    en: ['Does it work offline?', 'Yes, after opening it once: the map, places, your walk and these answers stay on the phone. The AI Guide, Google Maps and sending pins need internet; what you send without signal goes out when you are back online.'] }],
+  ['idiomas', { es: ['¿En qué idiomas está?', 'En español e inglés. Pronto en kaqchikel*, el idioma maya de esta región, cuando un hablante revise las palabras.'],
+    en: ['Which languages?', 'Spanish and English. Soon in Kaqchikel*, the Maya language of this region, once a speaker reviews the words.'] }],
+  ['futuro', { es: ['¿Qué viene después?', 'Poco a poco, servicios de la misma comunidad: sastres, catadores de vino, agricultores y pequeños emprendedores. Siempre verificados por gente de aquí.'],
+    en: ['What comes next?', 'Little by little, services from the community itself: tailors, wine tasters, farmers and small entrepreneurs. Always verified by people from here.'] }]
+];
+function faqDe(id) { var f = FAQ.filter(function (x) { return x[0] === id; })[0]; return f ? (f[1][S.lang] || f[1].es) : null; }
+function faqHTML() {
+  var q = Q13();
+  return '<div class="ia-nota" data-ia-nota role="note">' + esc(q.iaNota) + '</div>' +
+    '<details class="faq" data-faq><summary>' + esc(q.faqTit) + ' · ' + FAQ.length + '</summary><div class="chips">' + FAQ.map(function (f) { return '<button type="button" class="chip" data-faq-q="' + f[0] + '">' + esc((f[1][S.lang] || f[1].es)[0]) + '</button>'; }).join('') + '</div></details>';
+}
+function faqPreguntar(id) {
+  var f = faqDe(id); if (!f) return;
+  if (S.view !== 'guia') nav('guia', { silent: true });
+  S.msgs.push({ user: f[0] }); S.msgs.push({ from: S.guide, kind: 'faq', faq: id }); render({ scroll: true });
+}
 function guiaHTML(scrollNew) {
   var t = T(), g = G[S.guide], lang = L();
   return '<div class="guide-head g-' + S.guide + '">' + portrait(S.guide, 44) + '<div class="who"><b>' + esc(g.name) + '</b><small>' + esc(g.tag[lang]) + '</small></div>' +
     '<div class="minis" role="group" aria-label="' + esc(t.todayGuide) + '">' + ORDER.map(function (id) { return '<button type="button" data-g="' + id + '" aria-current="' + (id === S.guide) + '" aria-label="' + esc(t.talk + ' ' + G[id].name) + '">' + portrait(id, 28) + '</button>'; }).join('') + '</div></div>' +
-    '<div class="conoce" data-conoce><span class="eyebrow">' + esc(Z().conoceTit) + '</span><div class="chips">' + [['guardianes', t.tiles.guardianes[0]], ['cultura', t.tiles.cultura[0]], ['costumbres', t.tiles.costumbres[0]], ['frases', Z().frasesTitle], ['brujula', X().compass], ['quees', X().introKicker], ['explorar', t.tiles.lugares[0]]].map(function (c) { return '<button type="button" class="chip" data-go="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') + '</div></div>' +
+    '<div class="conoce" data-conoce><span class="eyebrow">' + esc(Z().conoceTit) + '</span><div class="chips">' + [['guardianes', t.tiles.guardianes[0]], ['cultura', t.tiles.cultura[0]], ['costumbres', t.tiles.costumbres[0]], ['frases', Z().frasesTitle], ['brujula', X().compass], ['quees', X().introKicker], ['explorar', t.tiles.lugares[0]]].map(function (c) { return '<button type="button" class="chip" data-go="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') + '</div></div>' + faqHTML() +
     S.msgs.map(function (m, i) { return msgHTML(m, scrollNew && i >= S.msgs.length - 2); }).join('') + permisoHTML() + footHTML();
 }
 function planIds() {
@@ -5674,10 +5810,11 @@ var ACTIONS = [
   ['data-bienv-otra', function () { closeDialog(); bienvAbrir(0); }],
   ['data-bienv-sig', function (v) { bienvAbrir(+v); }],
   ['data-bienv-saltar', function () { bienvFin(false); }],
-  ['data-bienv-grupo', function (v) { BIENV.grupo = v; bienvAbrir(1); }],
-  ['data-bienv-perfil', function (v) { S.perfiles = v ? [v] : []; persist(); var ya = null; try { ya = localStorage.getItem('naihual.bienvenida'); } catch (e) {} if (ya) { closeDialog(); render({ keep: true }); } else bienvAbrir(2); }],
+  ['data-bienv-grupo', function (v) { BIENV.grupo = v; bienvAbrir(2); }],
+  ['data-bienv-perfil', function (v) { S.perfiles = v ? [v] : []; persist(); var ya = null; try { ya = localStorage.getItem('naihual.bienvenida'); } catch (e) {} if (ya) { closeDialog(); render({ keep: true }); } else bienvAbrir(3); }],
   ['data-bienv-casa', function () { bienvFin(true); }],
   ['data-bienv-lang', function (v) { S.lang = v === 'en' ? 'en' : 'es'; persist(); bienvAbrir(BIENV.paso); }],
+  ['data-faq-q', function (v) { faqPreguntar(v); }],
   ['data-tuto-sig', function () { tutoPaso(TUTO.paso + 1); }],
   ['data-tuto-fin', function () { tutoPaso(99); }],
   ['data-tema-usar', function (v) { temaUsar(v); }],
