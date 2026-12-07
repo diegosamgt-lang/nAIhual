@@ -1737,7 +1737,7 @@ def main():
             pasos.append([pw13.inner_text('.tuto'), pw13.evaluate("document.documentElement.getAttribute('data-tuto')")])
             pw13.click('.tuto [data-tuto-fin]' if i == 4 else '.tuto [data-tuto-sig]'); pw13.wait_for_timeout(250)
         st = pw13.evaluate("JSON.parse(localStorage.getItem('naihual.app1') || '{}').perfiles")
-        check(B_ + ' Tutorial de 5 pasos: ubicación, íconos, caminar (aro), emergencias y la Guía (IA con lo verificado, aún no al 100 %)', len(pasos) == 5 and 'Mi ubicación' in pasos[0][0] and pasos[0][1] == '1' and 'Caminar' in pasos[2][0] and 'sol de oro' in pasos[2][0] and '1500' in pasos[3][0] and pasos[3][1] == '4' and 'IA' in pasos[4][0] and 'verificado' in pasos[4][0] and '100 %' in pasos[4][0] and pw13.locator('.tuto').count() == 0 and pw13.evaluate("document.documentElement.getAttribute('data-tuto')") is None, pasos)
+        check(B_ + ' Tutorial de 5 pasos: ubicación, íconos, caminar (aro), emergencias y la Guía (IA con lo verificado, aún no al 100 %)', len(pasos) == 5 and 'Mi ubicación' in pasos[0][0] and pasos[0][1] == '1' and 'Caminar' in pasos[2][0] and 'círculo de oro' in pasos[2][0] and '1500' in pasos[3][0] and pasos[3][1] == '4' and 'IA' in pasos[4][0] and 'verificado' in pasos[4][0] and '100 %' in pasos[4][0] and pw13.locator('.tuto').count() == 0 and pw13.evaluate("document.documentElement.getAttribute('data-tuto')") is None, pasos)
         check(B_ + ' El perfil elegido queda guardado (solo en el teléfono) y se ve en «Mío»', st == ['residente_gt'] and (pw13.click('[data-tab="guardados"]') or True) and pw13.locator('[data-perfil="residente_gt"][aria-checked="true"]').count() == 1, st)
         pw13.reload(); pw13.wait_for_selector('main > *'); pw13.wait_for_timeout(1200)
         check(B_ + ' No vuelve a salir; se puede ver otra vez desde el círculo del perfil', pw13.locator('#dlg [data-bienv]').count() == 0 and (pw13.click('[data-perfil-abrir]') or True) and (pw13.click('[data-bienv-otra]') or True) and pw13.locator('#dlg [data-bienv="0"]').count() == 1)
@@ -1749,7 +1749,7 @@ def main():
         check(B_ + ' 5.13 Guía: nota «no conectada al 100 %» y 10–20 preguntas con respuesta guardada (emergencias con fuente; nunca horarios)', 'no está conectada al 100 %' in nota and 10 <= nfaq <= 20 and '1500' in rsos and 'INGUAT' in rsos and 'nunca afirma horarios' in rhor, [nfaq, rsos[:80], rhor[:80]])
         check(B_ + ' Consola sin errores', not ew, ew)
         cw.close()
-        # 5.13 · Las calles sin caminar bajan 35 % al mes; el nivel no baja; tope 100 con el sol de oro
+        # 5.13 · Las calles sin caminar bajan 35 % al mes; el nivel no baja; tope 100 con el círculo de oro
         cz = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}); pz = cz.new_page()
         pz.route('**/data/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=js('NAIHUAL_CONFIG', dict(PREV, servidor_ia='https://ia.example.test/'))))
         pz.route('https://ia.example.test/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'v': 2, 'candado': True, 'agente': False, 'cols': {}})))
@@ -1760,7 +1760,14 @@ def main():
         pz.reload(); pz.wait_for_selector('#mv-pintadas-viejas', state='attached'); pz.wait_for_timeout(500)
         vj = pz.evaluate("[...document.querySelectorAll('#mv-pintadas-viejas path')].map(e => [e.getAttribute('data-meses'), e.style.opacity, (e.getAttribute('d') || '').length > 10])")
         fz = pz.evaluate("[document.querySelector('#perfil-btn .nivel-fig') && document.querySelector('#perfil-btn .nivel-fig').getAttribute('data-fig'), document.querySelector('#perfil-btn .nivel-fig') && document.querySelector('#perfil-btn .nivel-fig').getAttribute('data-nivel'), document.documentElement.getAttribute('data-rango')]")
-        check(G_ + ' 5.13 Calles de hace 2 meses se ven al 42 %; el nivel tope es 100 con el sol de oro (no baja)', vj == [['2', '0.42', True]] and (pz.locator('#mv-pintadas').get_attribute('d') or '') == '' and fz == ['sol', '100', '6'], [vj, fz])
+        check(G_ + ' 5.13 Calles de hace 2 meses se ven al 42 %; el nivel tope es 100 con el círculo de oro (no baja)', vj == [['2', '0.42', True]] and (pz.locator('#mv-pintadas').get_attribute('d') or '') == '' and fz == ['sol', '100', '6'], [vj, fz])
+        # 5.13 · «¿Sigue siendo este lugar?»: un lugar conocido sin visitar hace 2 meses pide confirmación; «Sí, sigue» lo quita y la calle vuelve a brillar
+        pz.evaluate("""() => { const J = JSON.parse(localStorage.getItem('naihual.juego')); J.desc = { parque: 1 }; J.pts.push([14.556786, -90.734022, Date.now() - 65 * 864e5, true, 5]); localStorage.setItem('naihual.juego', JSON.stringify(J)); }""")
+        pz.reload(); pz.wait_for_selector('main > *'); pz.click('[data-tab="guardados"]'); pz.wait_for_timeout(400)
+        rv = pz.locator('[data-revisar]').count() and pz.inner_text('[data-revisar]') or ''
+        if rv: pz.click('[data-rev^="si:"]'); pz.wait_for_timeout(300)
+        rv2 = pz.locator('[data-revisar]').count(); rvs = pz.evaluate("JSON.parse(localStorage.getItem('naihual.revisa') || '{}')")
+        check(G_ + ' 5.13 «¿Sigue siendo este lugar?» sale en Mío con Sí, sigue · Cambió · No sé; al confirmar se quita y queda guardado', '¿Sigue siendo este lugar?' in rv and 'Sí, sigue' in rv and 'Cambió' in rv and rv2 == 0 and any(v.get('r') == 'si' for v in rvs.values()), [rv[:120], rv2, rvs])
         cz.close()
 
         # =============== E. Beta con la base de datos del visor (simulada) ===============
