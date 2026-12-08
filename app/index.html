@@ -825,12 +825,6 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .hz-ref.tipo-cerro svg { fill: var(--hz-volcan-2); }
 .hz-ref span { margin: -1px 0 3px; font: 700 11px var(--f-body); color: var(--hz-texto); white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
 .hz-norte { position: absolute; left: 9px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--papel); color: var(--basalto); font: 800 12px var(--f-display); }
-.hz-btns { position: absolute; right: 8px; top: 5px; display: flex; align-items: center; gap: 5px; }
-.hz-estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hz-btn { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--papel); color: var(--basalto); font: 700 13px var(--f-display); cursor: pointer; box-shadow: var(--shadow-1); }
-.hz-btn[data-br-fijar] { width: 52px; padding: 0; }
-.hz-btn[data-br-bloquear] { width: 84px; padding: 0; }
-.hz-btn[aria-pressed="true"] { background: var(--anil); color: var(--on-anil); }
 .mapa-zona { order: 2; flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; background: var(--mz-calle); }
 .mv-giro { position: absolute; transition: transform .25s linear; will-change: transform; }
 .mv-giro.suave { transition: transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -838,8 +832,7 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 @media (prefers-reduced-motion: reduce) { .mv-giro, .mv-giro.suave { transition: none; } }
 @media (max-width: 359px) {
   .hz-paisaje { left: 39px; gap: 0; }
-  .hz-btn[data-br-bloquear] { width: 75px; }
-  .topbar { padding-inline: 8px; gap: 4px; }
+    .topbar { padding-inline: 8px; gap: 4px; }
   .top-actions { gap: 4px; }
   .wordmark { font-size: 18px; }
 }
@@ -887,6 +880,46 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mv-fondo { fill: var(--mz-calle); }
 .mv-prueba-btns { position: absolute; z-index: 2; left: 10px; top: 62px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .mv-prueba-btns .mv-lapiz { position: static; }
+
+/* 5.13 · bienvenida, tutorial, menú del perfil, importancia en el mapa */
+.bienv { display: grid; gap: 10px; } .bienv h2 { font-size: 24px; margin: 0; } .bienv p { margin: 0; }
+.bv-lang { display: flex; gap: 6px; justify-content: flex-end; } .bv-lista { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-weight: 600; }
+.bv-ops { display: grid; gap: 8px; } .bv-ops .btn { display: grid; justify-items: start; text-align: left; gap: 2px; min-height: 52px; } .bv-ops small { font-weight: 400; opacity: .8; }
+.bv-puntos { display: flex; gap: 6px; justify-content: center; } .bv-puntos i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); } .bv-puntos i.on { background: var(--anil); }
+.tuto { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); background: var(--basalto); color: var(--papel); border-radius: 16px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); display: grid; gap: 6px; }
+.tuto.arriba { bottom: auto; top: 128px; }
+.bv-kaq { opacity: .7; cursor: default; font-size: 12px; } .bv-puente { font-weight: 700; color: var(--anil); }
+.bv-vision { display: grid; gap: 10px; } .bv-vision > div { border-left: 3px solid var(--anil); padding-left: 10px; } .bv-vision b { display: block; font-size: 15px; } .bv-vision p { font-size: 14px; }
+.figuras { display: grid; gap: 8px; margin-top: 10px; } .fig-fila { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fig { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--line); opacity: .55; }
+.fig svg { width: 30px; height: 30px; } .fig small { font-weight: 600; font-size: 11px; line-height: 1.2; } .fig em { font-style: normal; font-size: 10px; opacity: .75; }
+.fig.ya { opacity: 1; } .fig.on { border: 2px solid var(--anil); background: var(--anil-soft); }
+.ia-nota { margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: var(--anil-soft); color: var(--basalto); font-size: 13px; }
+.rev-fila { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); } .rev-fila .row { flex-wrap: wrap; }
+.faq { margin: 0 0 10px; } .faq summary { cursor: pointer; font-weight: 700; padding: 6px 0; min-height: 44px; display: flex; align-items: center; } .faq .chips { margin-top: 6px; }
+/* 5.13 · Transiciones simples: ventanas, bienvenida, tutorial y la figura del aro. Se apagan si el teléfono pide menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: dlgEntra .22s ease-out both; } dialog[open]::backdrop { animation: fundido .22s ease-out both; }
+  .bienv > * { animation: rise .3s ease-out both; } .bienv > *:nth-child(2) { animation-delay: .04s; } .bienv > *:nth-child(n+3) { animation-delay: .08s; }
+  .tuto { animation: tutoEntra .28s ease-out both; } .nivel-fig { animation: figPop .35s ease-out both; } .faq .chips { animation: fundido .2s ease-out both; }
+  @keyframes dlgEntra { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tutoEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes figPop { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+}
+.tuto .btn.primary { background: var(--anil); color: var(--on-anil); border-color: transparent; }
+.tuto p { margin: 0; font-weight: 600; } .tuto small { opacity: .75; } .tuto .btn.ghost { color: var(--papel); }
+html[data-tuto="1"] [data-donde], html[data-tuto="3"] [data-juego-ini], html[data-tuto="4"] #sos, html[data-tuto="5"] [data-tab="guia"] { outline: 3px solid #f2b134; outline-offset: 3px; box-shadow: 0 0 0 8px rgba(242,177,52,.35); animation: tutoLate 1.2s ease-in-out infinite; }
+html[data-tuto="2"] .mvi.mayor .aro { opacity: 1; stroke: #f2b134 !important; stroke-width: 3; }
+@keyframes tutoLate { 50% { outline-color: transparent; } }
+.menu-perfil { display: grid; gap: 12px; } .mp-fila { display: grid; gap: 6px; border-bottom: 1px solid var(--line-2); padding-bottom: 10px; }
+.mp-fila:first-of-type { grid-template-columns: 1fr auto; align-items: center; } .mp-fila b { display: block; } .mp-mas { flex-wrap: wrap; }
+.perfil-btn .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+.mv svg:not([data-detalle]) .mvi.menor .geo-nombre { display: none; }
+.mv svg:not([data-detalle]) .mvi.menor .punto, .mv svg:not([data-detalle]) .mvi.menor .glifo { transform: scale(.55); }
+.mvi.pop1 .punto { transform: scale(1.25); } .mvi.pop2 .punto { transform: scale(1.5); }
+.mv .mv-yo .punto { r: 16; } .mvi .punto { r: 12; }
+.mv-formas { fill: rgba(120,124,130,.26); stroke: rgba(90,94,100,.6); stroke-width: .8; }
 /* 5.12 · herramientas que se minimizan, botón de gestos, pin grande y ventana del pin */
 .mv-herr { position: absolute; z-index: 2; left: 10px; top: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .mv-herr .mv-lapiz, .mv-herr .mv-prueba-btns { position: static; }
@@ -947,17 +980,24 @@ nav.tabs { left: 0; right: 0; transform: none; width: auto; bottom: 0; border-ra
 .mv-formas { fill: rgba(120,124,130,.16); stroke: rgba(120,124,130,.45); stroke-width: .6; pointer-events: none; }
 .mv-formas-on { fill: rgba(242,177,52,.5); stroke: #c98a12; stroke-width: .8; pointer-events: none; }
 .mv-giro { will-change: auto; }
-/* 5.9 · En prueba: el nivel en un rombo bajo el perfil; el aro y el cintillo cambian de rango en los niveles 5, 10, 25, 50 y 100 (lo gráfico se afina después) */
-.perfil-btn { position: relative; overflow: visible; }
-.nivel-rombo { position: absolute; left: 50%; bottom: -9px; width: 17px; height: 17px; margin-left: -8.5px; transform: rotate(45deg); background: var(--basalto); border: 1.5px solid var(--rango, #f2b134); border-radius: 3px; display: grid; place-items: center; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
-.nivel-rombo i { transform: rotate(-45deg); font: 800 9px/1 var(--f-data); font-style: normal; color: #fff; }
+/* 5.13 · El aro del perfil cambia de figura cada 20 niveles (contar de 20 en 20, sin darle significado): rombo jade, óvalo cacao, trébol monja blanca, triángulo maíz, maíz con borde de oro, y en 100 el círculo de oro (punteado por dentro, liso por fuera). */
+.perfil-btn { position: relative; overflow: visible; transition: box-shadow .4s ease; }
+.nivel-fig { position: absolute; left: 50%; bottom: -13px; width: 24px; height: 24px; margin-left: -12px; display: grid; place-items: center; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.nivel-fig svg { position: absolute; inset: 0; width: 24px; height: 24px; }
+.nivel-fig i { position: relative; font: 800 8px/1 var(--f-data); font-style: normal; color: var(--fig-ink, #fff); }
+.nivel-fig[data-fig="maiz"] i, .nivel-fig[data-fig="maiz-oro"] i { margin-top: 5px; }
+.nivel-fig-mini { position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; margin-left: -6px; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.nivel-fig-mini svg { width: 12px; height: 12px; display: block; }
 html[data-rango] .perfil-btn { box-shadow: 0 0 0 3px var(--rango, #f2b134); }
-html:root[data-rango="0"] { --rango: #9aa3ad; }
-html:root[data-rango="1"] { --rango: #cd7f32; --trama: repeating-linear-gradient(90deg, #cd7f32 0 14px, #182036 14px 20px, #f0c08a 20px 30px, #182036 30px 36px); }
-html:root[data-rango="2"] { --rango: #c0c7d0; --trama: repeating-linear-gradient(90deg, #c0c7d0 0 14px, #182036 14px 20px, #ffffff 20px 30px, #182036 30px 36px); }
-html:root[data-rango="3"] { --rango: #f2b134; --trama: repeating-linear-gradient(90deg, #f2b134 0 14px, #182036 14px 20px, #ffe08a 20px 30px, #182036 30px 36px); }
-html:root[data-rango="4"] { --rango: #1f9e7a; --trama: repeating-linear-gradient(90deg, #1f9e7a 0 14px, #182036 14px 20px, #7cf0c8 20px 30px, #182036 30px 36px); }
-html:root[data-rango="5"] { --rango: #8b5cf6; --trama: repeating-linear-gradient(90deg, #8b5cf6 0 14px, #182036 14px 20px, #f2b134 20px 30px, #182036 30px 36px); }
+html:root[data-rango="1"] { --rango: #8cc63f; --fig-ink: #1e1a2e; }
+html:root[data-rango="2"] { --rango: #c1272d; --fig-ink: #fff; }
+html:root[data-rango="3"] { --rango: #6a3fa0; --fig-ink: #fff; }
+html:root[data-rango="4"] { --rango: #f2b705; --fig-ink: #1e1a2e; }
+html:root[data-rango="5"] { --rango: #f2b705; --fig-ink: #1e1a2e; }
+html:root[data-rango="5"] .perfil-btn { box-shadow: 0 0 0 2px #f2b705, 0 0 0 4px #b07d00; }
+html:root[data-rango="6"] { --rango: #f2b134; --fig-ink: #1e1a2e; }
+html:root[data-rango="6"] .perfil-btn { box-shadow: 0 0 0 3px #f2b134, 0 0 0 5px #7a5200, 0 0 10px 3px rgba(242,177,52,.6); }
+.nivel-fig[data-nivel="100"] i { font-size: 6.5px; }
 .mv-actualizar { background: var(--basalto); color: var(--papel); }
 .mv-casa circle { fill: var(--papel); stroke: var(--anil); stroke-width: 3; }
 .mv-casa path { fill: none; stroke: var(--anil); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1066,9 +1106,9 @@ html:root[data-rango="5"] { --rango: #8b5cf6; --trama: repeating-linear-gradient
 <script>
 (function () {
 'use strict';
-var VERSION = 'nAIhual 5.12 · 6-dic-2026';
+var VERSION = 'nAIhual 5.13 · 7-dic-2026';
 // Perfiles de prueba (5.0): cada uno guarda lo suyo en este teléfono. No son cuentas; los nombres se cambian aquí mismo.
-var USUARIOS = [{ id: 'p0', nombre: 'Diego' }, { id: 'p1', nombre: 'Perfil 2' }, { id: 'p2', nombre: 'Agente 1' }, { id: 'p3', nombre: 'Agente 2' }, { id: 'p4', nombre: 'Agente 3' }];
+var USUARIOS = [{ id: 'p0', nombre: 'Visitante' }, { id: 'p1', nombre: 'Diego' }, { id: 'p2', nombre: 'Gaby' }, { id: 'p3', nombre: 'Agente 1' }, { id: 'p4', nombre: 'Agente 2' }];
 var USUARIO = 'p0';
 try { var pf0 = localStorage.getItem('naihual.perfil'); if (USUARIOS.some(function (p) { return p.id === pf0; })) USUARIO = pf0; var pn0 = JSON.parse(localStorage.getItem('naihual.perfil.nombres') || '{}'); USUARIOS.forEach(function (p) { if (pn0 && typeof pn0[p.id] === 'string' && pn0[p.id].trim()) p.nombre = pn0[p.id].trim().slice(0, 24); }); } catch (e) {}
 function pk(k) { return USUARIO === 'p0' ? k : k + '@' + USUARIO; }
@@ -1208,7 +1248,10 @@ var ROUTES = {};
 function walkable(id) { var p = P[id]; return visible(p) && !!p.addr && !!(p.pos || coordenadasDeLugar(p)) && !p.aviso; }
 Object.keys(ROUTES).forEach(function (id) { if (ROUTES[id].stops.length < 2 || !ROUTES[id].stops.every(walkable)) delete ROUTES[id]; });
 // Orden: primero las pensadas para el perfil elegido. Solo cambia el orden; no esconde ninguna.
-function forMe(r) { return S.perfiles.filter(function (p) { return r.perfiles.indexOf(p) >= 0; }).length; }
+var PERFIL_COMO = {}, PERFIL_GRUPO = {};
+(Array.isArray(GUIAS.perfiles) ? GUIAS.perfiles : []).forEach(function (p) { if (p && p.id) { PERFIL_COMO[p.id] = Array.isArray(p.como) ? p.como : []; PERFIL_GRUPO[p.id] = p.grupo || ''; } });
+function perfilesEf() { var out = []; S.perfiles.forEach(function (p) { out.push(p); (PERFIL_COMO[p] || []).forEach(function (a) { if (out.indexOf(a) < 0) out.push(a); }); }); return out; }
+function forMe(r) { return perfilesEf().filter(function (p) { return r.perfiles.indexOf(p) >= 0; }).length; }
 function routeIds() { var ids = Object.keys(ROUTES); if (!S.perfiles.length) return ids; return ids.map(function (id, i) { return [-forMe(ROUTES[id]), i, id]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; }); }
 
 // ===================== CONSEJOS =====================
@@ -1560,7 +1603,6 @@ var Z3 = {
     dTramo: function (n) { return n ? 'Estás sobre ' + n : 'Estás en una calle que ya caminó un agente'; }, jgContador2: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras y calles'; },
     pfAbrir: function (n) { return 'Perfil: ' + n + '. Cambiar de perfil'; }, pfTit: 'Perfiles de prueba', pfNota: 'Cada perfil guarda lo suyo solo en este teléfono (guardados, juego, tu camino). No son cuentas.', pfRenombrar: 'Nombre de este perfil', pfGuardar: 'Guardar nombre', pfUsar: 'Usar',
     hjTocaste: 'Tocaste esta esquina', hjEstas: 'Estás aquí', hjToca: 'Tocá una esquina del mapa para ubicarte', hjFuera: 'Ese punto está fuera del mapa', hjRuta: 'Ruta en vivo', hjParar: 'Parar ruta', hjGps: '¿Dónde estoy? (GPS)', hjMas: 'Ver más', hjMenos: 'Ver menos', hjMiUbicacion: 'Mi ubicación', hjCerca: 'Cerca', hjSinCobertura: 'Todavía faltan calles verificadas cerca de tu punto.', hjConocidos: 'Lugares conocidos', hjCamino: 'Tu camino de toques', hjBorrarCamino: 'Borrar mi camino', dbBtn: 'Dibujar calle', dbListo: 'Listo', dbDeshacer: 'Deshacer la última', dbAyuda: 'Trazá con un dedo la calle como la conocés. Con dos dedos acercás.', dbCorta: 'Muy corta: trazala un poco más larga', dbGuardada: 'Calle guardada en tu mapa', dbEnviada: 'Calle guardada y enviada para revisar', dbBorrar: function (n) { return 'Borrar mis calles (' + n + ')'; }, dbBorrarSeguro: '¿Borrar todas las calles que dibujaste en este teléfono?', dDibujada: 'Sobre una calle que dibujaste', niebla: 'por caminar',
-    brFijar: 'Fijar', brBloq: 'Bloquear', brDesbloq: 'Soltar', brApaga: 'Brújula apagada · tocá Fijar', brApunta: 'Apuntá el teléfono al Volcán de Agua y tocá Fijar otra vez', brFijado: 'Listo: el mapa gira con vos', brNo: 'Este teléfono no deja usar la brújula', brBloqueado: 'Mapa quieto', brMover: 'Mové un poco el teléfono y tocá Fijar',
     modoAbierto: 'Abierto', modoJuego: 'Juego', modoLabel: 'Versión del mapa', jgContador: function (n, m) { return 'Destapaste ' + n + ' de ' + m + ' cuadras'; }, jgIni: 'Jugar caminando', jgFin: 'Parar', jgGrabando: 'Grabando tu juego', jgAviso: 'Tu juego se guarda solo en este teléfono. Dejá la pantalla encendida mientras caminás.', jgPorDescubrir: 'Por descubrir', jgGpsNo: 'No se pudo usar el GPS para el juego. Revisá el permiso de ubicación.',
     mkTit: 'Mové el mapa hasta que el pin quede donde estás', mkAqui: 'Estoy aquí', mkCancelar: 'Cancelar', mkFuera: 'El pin está fuera del mapa', mkAyuda: 'Las calles van de oriente a poniente; las avenidas, de norte a sur.',
     cmAviso: 'Para grabar tu ruta, dejá la pantalla encendida y la app abierta: el iPhone no graba con la pantalla bloqueada. Gasta batería, así que llevá cargador. Abrí la app en Safari o desde el ícono de tu pantalla de inicio.',
@@ -1618,7 +1660,6 @@ var Z3 = {
     dTramo: function (n) { return n ? 'You’re on ' + n : 'You’re on a street an agent already walked'; }, jgContador2: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks and streets'; },
     pfAbrir: function (n) { return 'Profile: ' + n + '. Switch profile'; }, pfTit: 'Test profiles', pfNota: 'Each profile keeps its own things on this phone only (saved, game, your path). They are not accounts.', pfRenombrar: 'Name of this profile', pfGuardar: 'Save name', pfUsar: 'Use',
     hjMiUbicacion: 'My location', hjCerca: 'Nearby', hjSinCobertura: 'Streets near your location haven’t been verified yet.', hjTocaste: 'You tapped this corner', hjEstas: 'You are here', hjToca: 'Tap a corner on the map to find yourself', hjFuera: 'That spot is outside the map', hjRuta: 'Live route', hjParar: 'Stop route', hjGps: 'Where am I? (GPS)', hjMas: 'More', hjMenos: 'Less', hjConocidos: 'Places you know', hjCamino: 'Your path of taps', hjBorrarCamino: 'Clear my path', dbBtn: 'Draw street', dbListo: 'Done', dbDeshacer: 'Undo last', dbAyuda: 'Trace the street with one finger, the way you know it. Two fingers to zoom.', dbCorta: 'Too short: trace it a bit longer', dbGuardada: 'Street saved on your map', dbEnviada: 'Street saved and sent for review', dbBorrar: function (n) { return 'Clear my streets (' + n + ')'; }, dbBorrarSeguro: 'Clear every street you drew on this phone?', dDibujada: 'On a street you drew', niebla: 'not walked yet',
-    brFijar: 'Set', brBloq: 'Lock', brDesbloq: 'Release', brApaga: 'Compass off · tap Set', brApunta: 'Point your phone at Volcán de Agua and tap Set again', brFijado: 'Done: the map turns with you', brNo: 'This phone does not allow the compass', brBloqueado: 'Map still', brMover: 'Move the phone a little and tap Set',
     modoAbierto: 'Open', modoJuego: 'Game', modoLabel: 'Map version', jgContador: function (n, m) { return 'You uncovered ' + n + ' of ' + m + ' blocks'; }, jgIni: 'Play while walking', jgFin: 'Stop', jgGrabando: 'Recording your game', jgAviso: 'Your game is saved only on this phone. Keep the screen on while you walk.', jgPorDescubrir: 'To discover', jgGpsNo: 'Couldn’t use GPS for the game. Check the location permission.',
     mkTit: 'Move the map until the pin is where you are', mkAqui: 'I’m here', mkCancelar: 'Cancel', mkFuera: 'The pin is outside the map', mkAyuda: 'Calles run east–west; avenidas run north–south.',
     cmAviso: 'To record your route, keep the screen on and the app open: iPhone does not record with the screen locked. It uses battery, so bring a charger. Open the app in Safari or from its home-screen icon.',
@@ -2349,12 +2390,6 @@ function resultsMap(ids) {
 function resultsHTML(ids, cls, extra) {
   return '<div class="cards results' + (cls ? ' ' + cls : '') + '"' + (cls === 'pilot' ? ' data-count="' + ids.length + '"' : '') + '>' + resultsMap(ids) + ids.map(function (id) { return compactCard(P[id]); }).join('') + (extra || '') + '</div>';
 }
-function iaPlaceCard(o) {
-  var t = T(), x = X(), q = encodeURIComponent(o.nombre + ', Antigua Guatemala');
-  return '<article class="lcard ia" data-ia-place="' + esc(o.nombre) + '"><span class="thumb">' + photoArt('cultura', 'kej') + '</span><span><b>' + esc(o.nombre) + '</b><span class="sub">' + esc(x.iaTag) + '</span>' + (o.porque ? '<span class="sub">' + esc(o.porque) + '</span>' : '') + '</span>' +
-    '<span class="go"><a class="btn primary" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '" target="_blank" rel="noopener" data-vamos-name="' + esc(o.nombre) + '" aria-label="' + esc(t.mapsAria(o.nombre)) + '">' + icon('pin', 'sm') + esc(t.maps) + '</a>' +
-    '<a class="btn" href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">' + esc(t.info) + '</a></span></article>';
-}
 // Cero inventos (B6 paso 2): lo que no está cargado se busca en Google Maps, sin nombres puestos por la IA.
 function searchCard(q) {
   var x = X(), url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ', Antigua Guatemala');
@@ -2937,6 +2972,7 @@ function msgHTML(m, isNew) {
   var t = T(), lang = L(), g = G[m.from], paras = [], cards = '', after = '';
   if (m.kind === 'welcome') paras.push(t.welcome);
   else if (m.kind === 'takeover') paras.push(t.takeover);
+  else if (m.kind === 'faq') { var fq = faqDe(m.faq); paras.push(esc(fq ? fq[1] : '')); }
   else if (m.kind === 'thinking') paras.push('<span class="thinking" aria-label="' + esc(t.aiThinking) + '"><i></i><i></i><i></i></span>');
   else if (m.kind === 'r' && m.intent === 'cafe') {
     var ids = pilotCafes();
@@ -2991,12 +3027,6 @@ function footHTML() {
     (DATA_ON && !BETA_ON && AG.aprender !== null ? '<button type="button" class="linkbtn" data-aprender="otra">' + esc(Z().permisoCambiar) + '</button>' : '') +
     (PREVIEW && BETA_ON ? '<button type="button" class="linkbtn" data-go="taller">' + esc(t.internal) + '</button>' : '') + '</footer>';
 }
-function guardStrip(current) {
-  var t = T(), lang = L();
-  return '<div class="guard-strip" role="group" aria-label="' + esc(t.todayGuide) + '">' + ORDER.map(function (id) {
-    return '<button type="button" class="gbtn" data-guide="' + id + '" aria-current="' + (id === current) + '" aria-label="' + esc(t.talk + ' ' + G[id].name) + '">' + portrait(id, 52) + '<b>' + esc(G[id].name) + '</b><small>' + esc(G[id].tag[lang]) + '</small></button>';
-  }).join('') + '</div>';
-}
 // Widgets del Inicio: cada uno se contrae y el teléfono lo recuerda.
 // Los cerrados se guardan junto con lo demás del teléfono (S.closed en naihual.app1).
 var CLOSED = S.closed;
@@ -3029,7 +3059,7 @@ function ideas(gid) {
   out = out.filter(shown);
   return out.length ? out : Object.keys(TIPS).map(function (id) { return 't:' + id; });
 }
-function localCtaHTML() { var t = T(); return (S.perfiles.indexOf('local') >= 0 && (BETA_ON || puedeProponer()) ? '<p class="note" data-local-cta>' + esc(t.localCta) + ' <button type="button" class="linkish" ' + (BETA_ON ? 'data-publish="ofrezco"' : 'data-proponer') + '>' + esc(t.offerIt) + '</button></p>' : ''); }
+function localCtaHTML() { var t = T(); return (perfilesEf().indexOf('local') >= 0 && (BETA_ON || puedeProponer()) ? '<p class="note" data-local-cta>' + esc(t.localCta) + ' <button type="button" class="linkish" ' + (BETA_ON ? 'data-publish="ofrezco"' : 'data-proponer') + '>' + esc(t.offerIt) + '</button></p>' : ''); }
 function ideaHTML() {
   var t = T(), lang = L(), g = S.guide, pool = ideas(g), key = pool[S.ideaN % pool.length], k = key.split(':')[0], id = key.split(':')[1], head = '', body = '', go = '', star = false;
   if (k === 'p') { var p = P[id]; head = p.name; body = p.why[lang] ? (p.fraseDe ? '«' + p.why[lang] + '» — ' + p.fraseDe : p.why[lang]) : (p.tipo || catName(p.cat)); go = '<button type="button" class="btn primary" data-open="p:' + esc(id) + '">' + esc(t.seeIt) + '</button>'; }
@@ -3125,7 +3155,6 @@ function permisoSet(v) {
 // ===================== INICIO · «¿Qué hay?» (B17, FIJA 10-nov) =====================
 // Feed tipo Instagram (playlists, lugares con su porqué, lo que publica la gente) y un mapa real con la misma importancia.
 var HOME = { modo: 'feed', cat: 'all', centro: null, zoom: 16, n: 12, h: Math.floor(Date.now() / 3600000) };
-function homeSave() {}
 function postLugar(it) { var o = it.orden || {}, id = P[it.lugar] ? it.lugar : P[o.lugar] ? o.lugar : ''; return id && visible(P[id]) ? id : ''; }
 // La foto de un lugar: la del catálogo, la de la galería o la última que un agente publicó de ese lugar. Así la app se llena sola al publicar.
 function fotoLugar(p) {
@@ -3141,7 +3170,7 @@ function ahoraList() {
   var cats = AHORA[momento()] || AHORA.dia, out = [];
   if (DATA_ON) BETA.items.filter(function (x) { return x.tipo === 'post' && x.estado === 'confirmado' && safeHttps(x.foto); }).sort(byDate).slice(0, 3).forEach(function (x) { out.push({ k: 'post', it: x }); });
   var ps = PIDS.filter(function (id) { var p = P[id]; return visible(p) && !p.aviso && !!mapsUrl(p) && cats.indexOf(p.cat) >= 0; }).map(function (id, i) { var p = P[id];
-    return [(fotoLugar(p) ? 8 : 0) + (p.why[L()] ? 3 : 0) + (p.fraseDe ? 2 : 0) + (likers(id).length ? 1 : 0) + S.perfiles.filter(function (q) { return p.para.indexOf(q) >= 0; }).length * 2 - cats.indexOf(p.cat) * 0.5, i, id]; })
+    return [(fotoLugar(p) ? 8 : 0) + (p.why[L()] ? 3 : 0) + (p.fraseDe ? 2 : 0) + (likers(id).length ? 1 : 0) + perfilesEf().filter(function (q) { return p.para.indexOf(q) >= 0; }).length * 2 - cats.indexOf(p.cat) * 0.5, i, id]; })
     .sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; }).slice(0, 6).map(function (z) { return { k: 'p', id: z[2] }; });
   out = out.concat(ps);
   // Las playlists son caminatas de día: de noche no se ofrecen aquí.
@@ -3284,14 +3313,6 @@ function pinPoner(on) {
   if (on !== antes && S.view === 'inicio') render({ keep: true });
 }
 // Barra del mapa para agentes, y la lista «Mis pines» del taller.
-function pinBarHTML() {
-  if (!BETA_ON) return '';
-  var z = Z(), nb = pinesList().filter(function (x) { return x.estado !== 'publicado'; }).length;
-  return '<div class="pin-bar" data-pin-bar><button type="button" class="btn sm" data-go="campo" data-ir-campo>' + icon('nav', 'sm') + esc(Z().cmTitulo) + '</button><button type="button" class="btn primary sm" data-pin-modo aria-pressed="false">' + icon('plus', 'sm') + esc(z.pinPoner) + '</button>' +
-    '<button type="button" class="btn sm" data-pin-aqui>' + icon('pin', 'sm') + esc(z.pinEstoy) + '</button><button type="button" class="btn sm" data-pin-enlace>' + esc(z.pinEnlace) + '</button>' +
-    (nb ? '<button type="button" class="linkish" data-go="beta" data-pin-borradores>' + esc(z.pinBorradores(nb)) + '</button>' : '') + '</div>' +
-    '<p class="note pin-hint" data-pin-hint hidden role="status">' + esc(z.pinToca) + '</p>';
-}
 function pinesHTML() {
   var z = Z(), list = pinesList().slice().sort(function (a, b) { return (a.estado === 'publicado') - (b.estado === 'publicado') || byDate(a, b); });
   return '<section class="sec" data-pines><div class="sec-head"><h2>' + esc(z.pinesTitle) + ' · ' + list.length + '</h2><button type="button" class="btn primary sm" data-pin-ir-mapa>' + icon('map', 'sm') + esc(z.pinPoner) + '</button></div>' +
@@ -3311,6 +3332,7 @@ function pinPopup(it) {
     (it.nota ? '<span class="pin-nota">' + esc(it.nota) + '</span>' : '') +
     notasDePin(it._id) + tambienAqui(it.lat, it.lng, 'pin:' + it._id) +
     '<span class="row"><a class="btn primary" href="' + esc(ir) + '" target="_blank" rel="noopener" data-vamos-name="' + esc(it.nombre) + '">' + icon('pin', 'sm') + esc(t.maps) + '</a>' + (maps ? '<a class="btn" href="' + esc(maps) + '" target="_blank" rel="noopener">' + esc(t.info) + '</a>' : '') + '</span>' +
+    (BETA_ON ? '<span class="row"><button type="button" class="btn anil" data-pin-estuve="' + esc(it._id) + '">' + esc(Q13().estuveBtn) + '</button><button type="button" class="btn" data-pin-otro="' + esc(it._id) + '">' + esc(Q13().otroBtn) + '</button></span>' : '') +
     (BETA_ON ? '<span class="row">' + (pub ? '' : '<button type="button" class="btn primary" data-pin-pub="' + esc(it._id) + '">' + esc(z.pinPublicar) + '</button>') + '<button type="button" class="btn" data-pin-borrar="' + esc(it._id) + '">' + esc(z.pinBorrar) + '</button></span>' : '') + '</div>';
 }
 // ===================== MODO CAMPO (3.21) · el Agente 0 levanta la ciudad caminando =====================
@@ -3824,6 +3846,7 @@ function juegoPinta() {
   var ruta = document.getElementById('mv-juego'); if (ruta) ruta.setAttribute('d', juegoTrayectoria());
   var mk = document.getElementById('mv-areas'); if (mk) mk.setAttribute('d', areasD());
   var fo = document.getElementById('mv-formas-on'); if (fo) fo.setAttribute('d', formasOnD());
+  var cv = document.getElementById('mv-pintadas-viejas'); if (cv) cv.innerHTML = pintadasViejas();
   var cp = document.getElementById('mv-pintadas'); if (cp) { cp.setAttribute('d', callesPintadas().d); if (JUEGO.jugando && MV.yo) calleCambio(MV.yo); }
   var cc = document.getElementById('mv-casa-capa'); if (cc) cc.innerHTML = casaCapa();
   if (enPrueba() && MV.casaVer) { var np = paradas(salidaPuntos()).length; if (np !== MV.nParadas) { MV.nParadas = np; render({ keep: true }); return; } }
@@ -3916,7 +3939,8 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 // ===================== 5.6 · EN PRUEBA (solo agentes hasta la FIJA de Diego) =====================
 // Mapa cerrado (blanco y negro que se pinta donde caminaste), «Volver a casa», «Actualizar» con Google y calles por aprobar.
 // Todo se guarda solo en este teléfono. Nada sigue a nadie si no tocó un botón.
-function enPrueba() { return BETA_ON && !LIBRE; }
+// 5.13: el juego es para todos (Diego, 7-dic). Lo que es solo de agentes se pregunta con BETA_ON.
+function enPrueba() { return !LIBRE; }
 var Q56 = {
   es: { casa: 'Volver a casa', casaTit: '¿Dónde está tu casa u hostal?', casaNota: 'Se guarda solo en este teléfono. La podés cambiar cuando querás.',
     casaGps: 'Usar mi ubicación', casaTocar: 'Tocar en el mapa', casaToca: 'Tocá tu casa u hostal en el mapa', casaLista: 'Casa marcada', casaCambiar: 'Cambiar casa',
@@ -3982,11 +4006,6 @@ function cuadras(m) { return m < 60 ? 0 : Math.max(1, Math.round(m / 100)); }
 
 // ---------- Mapa cerrado: todo en blanco y negro; se pinta de color donde estuviste y un poco alrededor ----------
 var PINTA_R = 45;
-function pintaPuntos() {
-  var out = JUEGO.pts.map(function (p) { return [p[0], p[1]]; });
-  TRAZO.forEach(function (p) { var g = p[3] === true ? { lat: p[0], lng: p[1] } : gridAGeo(p[0], p[1]); if (g) out.push([g.lat, g.lng]); });
-  return out;
-}
 // Cuadros de 40 m donde estuviste (y alrededor de lo que descubriste): un solo trazo, rápido de dibujar.
 var AREA_M = 40, AREAS = null, AREAS_N = -1;
 function areasD() {
@@ -4000,11 +4019,21 @@ function areasD() {
 }
 // 5.12 · En prueba: formas de casas y manzanas (OpenStreetMap, ODbL) para saber más o menos qué hay. Grises; se llenan de color donde caminaste.
 var FORMAS = null, FORMAS_D = '', FORMAS_ON = null, FORMAS_N = -1;
+// formas.js viene en letras para pesar menos: cada letra lleva 5 bits; MAYÚSCULAS y 0-5 cierran un número (con signo en zigzag).
+function formasLeer(txt) {
+  var T = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ012345', C = 'abcdefghijklmnopqrstuvwxyz6789+.';
+  return txt.split(' ').map(function (w) {
+    var out = [], z = 0, m = 1;
+    for (var i = 0; i < w.length; i++) { var v = T.indexOf(w[i]); if (v >= 0) { z += v * m; out.push(z % 2 ? -(z + 1) / 2 : z / 2); z = 0; m = 1; } else { z += C.indexOf(w[i]) * m; m *= 32; } }
+    return out;
+  });
+}
 function formasCargar() {
   if (FORMAS) return FORMAS;
   var src = window.NAIHUAL_FORMAS; FORMAS = [];
-  if (!src || !Array.isArray(src.f)) return FORMAS;
-  src.f.forEach(function (a) {
+  var lista = src && typeof src.s === 'string' ? formasLeer(src.s) : src && Array.isArray(src.f) ? src.f : null;
+  if (!lista) return FORMAS;
+  lista.forEach(function (a) {
     var pts = [], cx = 0, cy = 0;
     var la = 0, ln = 0;
     for (var i = 0; i + 1 < a.length; i += 2) { la += a[i]; ln += a[i + 1]; var q = puntoMapa(14.5 + la / 1e5, -90.8 + ln / 1e5); if (q) { pts.push(q); cx += q.x; cy += q.y; } }
@@ -4198,6 +4227,7 @@ function solVerSVG() {
 }
 // Si la app se cerró mientras grababas (pasa en iPhone), al volver sigue grabando y el hueco se une.
 setTimeout(function () { if (enPrueba() && REGRESO.grabando && !JUEGO.jugando && navigator.geolocation) juegoEmpezar(); solicitudesMandar(); }, 1500);
+setTimeout(function () { var bv = null; try { bv = localStorage.getItem('naihual.bienvenida'); } catch (e) {} if (bv && !document.getElementById('dlg').open) revisarAvisar(); }, 4000);
 var COMER = { cafe: 1, comida: 1, postres: 1 };
 // Filtros del mapa (FIJA 30-nov, A65). «Tengo hambre» es el atajo de Restaurantes/cafés.
 var GRUPOS = [
@@ -4370,7 +4400,7 @@ function mvSVG(ctx, sinZoom) {
     var etiqueta = !sombra && nombre ? nombre + (q.aprox ? ' ≈' : '') : '';
     var cerradoP = cerrado && !JUEGO.desc[id];
     s += mvIcono('p:' + id, q.x, q.y, sombra || cerradoP ? '#8a8f96' : grupoColor(p.cat), sombra || cerradoP ? z.jgPorDescubrir : p.name,
-      'cat-' + p.cat + (q.aprox ? ' aprox' : '') + (sombra ? ' sombra' : ''), cerradoP ? '' : etiqueta, glifoDe(p.cat, p.historico));
+      'cat-' + p.cat + (q.aprox ? ' aprox' : '') + (sombra ? ' sombra' : '') + (inicio ? importancia(id, p) : ''), cerradoP ? '' : etiqueta, glifoDe(p.cat, p.historico));
   });
   if (inicio) {
     pinesList().forEach(function (it) {
@@ -4398,7 +4428,7 @@ function mvSVG(ctx, sinZoom) {
   });
   s += mvYo(inicio ? MV.yo : CAMPO.yo);
   return '<div class="mv map' + (MV.poniendo ? ' poniendo' : '') + '" data-mv-wrap="' + ctx + '"><svg viewBox="' + mvVista(ctx) +
-    '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(z.mvLabel) + '" data-mv-svg>' + s + '</svg>' + (sinZoom ? '' : zoomHTML()) + '</div>';
+    '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(z.mvLabel) + '" data-mv-svg' + (MV.zoom >= ZOOM_DETALLE ? ' data-detalle' : '') + '>' + s + '</svg>' + (sinZoom ? '' : zoomHTML()) + '</div>';
 }
 function zoomHTML() { var z = Z(); return '<div class="mv-zoom"><button type="button" data-mv-zoom="1" aria-label="' + esc(z.mvAcercar) + '">+</button><button type="button" data-mv-zoom="-1" aria-label="' + esc(z.mvAlejar) + '">−</button><button type="button" class="mv-ayuda" data-gestos aria-label="' + esc(Q12().gestosTit) + '">?</button></div>'; }
 function toqueSVG() {
@@ -4428,8 +4458,8 @@ function mvCard() {
   }
   else if (tipo === 'p' && P[id]) { var p = P[id], why = p.why[L()], reco = recoLine(p);
     body = '<span class="eyebrow">' + esc(p.tipo || catName(p.cat)) + '</span><h3>' + esc(p.name) + '</h3>' +
-      (p.geo && safeHttps(p.geo.enlace) ? '<a class="geo-fuente" href="' + esc(safeHttps(p.geo.enlace)) + '" target="_blank" rel="noopener">' + esc(t.aprox) + '</a>' : '') + (why ? '<p class="fquote">«' + esc(why) + '»' + (p.fraseDe ? ' <span class="fwho">— ' + esc(p.fraseDe) + '</span>' : '') + '</p>' : '') + (reco && !why ? '<p class="reco">' + esc(reco) + '</p>' : '') + (enPrueba() && !why && !reco ? '<p class="muted" data-poco>' + esc(Q().poco) + '</p>' : '') +
-      '<div class="row">' + mapsBtn(p, 'primary') + '<button type="button" class="btn" data-open="p:' + esc(id) + '">' + esc(t.info) + '</button><button type="button" class="btn" data-estoy-en="' + esc(id) + '">' + icon('pin', 'sm') + esc(z.mkAqui) + '</button>' + heartBtn('p:' + id) + '</div>' + (enPrueba() && coordenadasDeLugar(p) ? tambienAqui(coordenadasDeLugar(p).lat, coordenadasDeLugar(p).lng, 'p:' + id) : ''); }
+      (p.geo && safeHttps(p.geo.enlace) ? '<a class="geo-fuente" href="' + esc(safeHttps(p.geo.enlace)) + '" target="_blank" rel="noopener">' + esc(t.aprox) + '</a>' : '') + (why ? '<p class="fquote">«' + esc(why) + '»' + (p.fraseDe ? ' <span class="fwho">— ' + esc(p.fraseDe) + '</span>' : '') + '</p>' : '') + (reco && !why ? '<p class="reco">' + esc(reco) + '</p>' : '') + (enPrueba() && BETA_ON && !why && !reco ? '<p class="muted" data-poco>' + esc(Q().poco) + '</p>' : '') +
+      '<div class="row">' + mapsBtn(p, 'primary') + '<button type="button" class="btn" data-open="p:' + esc(id) + '">' + esc(t.info) + '</button><button type="button" class="btn" data-estoy-en="' + esc(id) + '">' + icon('pin', 'sm') + esc(z.mkAqui) + '</button>' + heartBtn('p:' + id) + '</div>' + (coordenadasDeLugar(p) ? tambienAqui(coordenadasDeLugar(p).lat, coordenadasDeLugar(p).lng, 'p:' + id) : ''); }
   else if (tipo === 'pin') { var it = pinesList().filter(function (x) { return x._id === id; })[0]; if (it) body = pinPopup(it); }
   else if (tipo === 'm') { var m = campoTodos().filter(function (x) { return x.k === id; })[0]; if (m) { var dd = m.doc, f = dd.foto ? safeHttps(dd.foto) : campoUrl(m); body = (f ? '<img class="mv-foto" src="' + esc(f) + '" alt="">' : '') + '<span class="eyebrow">' + esc(z.cmClase[dd.clase] || '') + ' · ±' + (dd.acc || '?') + ' m</span><h3>' + esc(dd.nombre || dd.rotulo || '') + '</h3>' + (dd.nota ? '<p>' + esc(dd.nota) + '</p>' : '') + '<div class="row"><button type="button" class="btn" data-marca-editar="' + esc(m.k) + '">' + esc(z.cmEditar) + '</button></div>'; } }
   else if (tipo === 'e') { var e = esquinasTodas().filter(function (q) { return q.calle + '-' + q.avenida === id; })[0]; if (e) body = (e.foto ? '<img class="mv-foto" src="' + esc(e.foto) + '" alt="' + esc(z.dFotoEsq) + '">' : '') + '<span class="eyebrow">' + esc(z.dEsquinaTit) + '</span><h3>' + esc((e.rotulo || nCalle(e.calle, e.avenida)) + ' · ' + nAv(e.avenida, e.calle)) + '</h3><p class="muted">' + esc(e.foto ? z.dCompara : z.dSinFoto) + '</p>'; }
@@ -4476,7 +4506,7 @@ function mvZoomEn(sv, ctx, z, px, py, ancla) {
   if (!ancla) return;
   var q = mvPuntoSVG(sv, { clientX: px, clientY: py }); if (!q) return;
   var centro = mvCentroDe(sv.viewBox.baseVal), zoom = Math.max(MAPA_ZOOM_MIN, Math.min(5, z)), factor = MV.zoom / zoom;
-  MV.zoom = zoom;
+  MV.zoom = zoom; if (zoom >= ZOOM_DETALLE) sv.setAttribute('data-detalle', ''); else sv.removeAttribute('data-detalle');
   MV.cx = ancla.x - (q.x - centro.x) * factor;
   MV.cy = ancla.y - (q.y - centro.y) * factor;
   sv.setAttribute('viewBox', mvVista(ctx));
@@ -4516,7 +4546,7 @@ function mvInicioGesto(e) {
     if (MV.dibujando && mvCtx(sv) === 'inicio') dibujoEmpieza(sv, e);
     else if (mvCtx(sv) === 'inicio' || mvCtx(sv) === 'campo') GESTO.arrastre = { origen: e, ancla: mvPuntoSVG(sv, e) };
     // 5.12 · En prueba: dejar el dedo apretado un momento = pin en ese punto (el recorrido sigue grabando). Sobre un ícono no.
-    if (enPrueba() && mvCtx(sv) === 'inicio' && !MV.dibujando && !(e.target.closest && e.target.closest('[data-mv]'))) {
+    if (enPrueba() && mvCtx(sv) === 'inicio' && !MV.dibujando) {
       var ev = { clientX: e.clientX, clientY: e.clientY };
       if (GESTO.sost) clearTimeout(GESTO.sost.timer);
       GESTO.sost = { hecho: false, timer: setTimeout(function () { if (!GESTO.sost || GESTO.dedos.size !== 1) return; GESTO.sost.hecho = true; GESTO.arrastre = null; gestoPin(ev); }, 650) };
@@ -4601,14 +4631,9 @@ function toqueAqui() {
   if (enPrueba()) { esquinaMandar(t); abrirCerca(t); if (JUEGO.jugando) { JUEGO.pts.push([+t.lat.toFixed(6), +t.lng.toFixed(6), Date.now(), true, 30]); juegoGuardar(); } casaLlegada(t); LOGRO.c.esquina = (LOGRO.c.esquina || 0) + 1; logrosGuardar(); }
   MV.toque = null; MV.msg = ''; tick(); render({ keep: true }); logrosRevisar();
 }
-// ---------- Brújula de volcanes (5.0): «Fijar» apuntando al Volcán de Agua; «Bloquear» deja el mapa quieto, con transición suave ----------
-var BR = { activo: false, crudo: null, off: 0, up: 0, lock: false };
+// ---------- Brújula: desde 5.13 solo queda la cinta que se desliza (5.11); la brújula vieja con «Fijar» y «Bloquear» se quitó ----------
+var BR = { up: 0 };
 function brNorm(a) { return ((a % 360) + 540) % 360 - 180; }
-function brLectura(e) {
-  var h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? 360 - e.alpha : null);
-  if (h == null || !isFinite(h)) return; BR.crudo = h; if (BR.lock || GESTO.dedos.size) return;
-  BR.up += brNorm(h + BR.off - BR.up) * 0.3; brAplicar(false);
-}
 function brAplicar(suave) {
   MV.rot = BR.up;
   var g = document.querySelector('.mv-giro'); if (g) { g.classList.toggle('suave', !!suave); g.style.transform = 'rotate(' + (-BR.up).toFixed(2) + 'deg)'; g.style.setProperty('--giro', BR.up.toFixed(2) + 'deg'); }
@@ -4620,27 +4645,9 @@ function brPintar() {
   var n = document.querySelector('[data-br-norte]');
   if (n) n.style.transform = 'rotate(' + (-BR.up).toFixed(1) + 'deg)';
 }
-function brEncender(luego) {
-  var go = function () { window.addEventListener('deviceorientationabsolute', brLectura); window.addEventListener('deviceorientation', brLectura); BR.activo = true; if (luego) luego(); };
-  var D = window.DeviceOrientationEvent;
-  if (D && typeof D.requestPermission === 'function') D.requestPermission().then(function (st) { if (st === 'granted') go(); else toast(false, Z().brNo); }, function () { toast(false, Z().brNo); });
-  else if (D) go(); else toast(false, Z().brNo);
-}
-function brFijar() {
-  if (!BR.activo) { brEncender(function () { toast(true, Z().brApunta); }); return; }
-  if (BR.crudo == null) { toast(false, Z().brMover); return; }
-  var agua = REFS.filter(function (r) { return r.id === 'agua'; })[0], meta = agua ? agua.rumbo : 0;
-  BR.off = meta - BR.crudo; BR.lock = false; BR.up += brNorm(meta - BR.up); brAplicar(true); brBotones(); toast(true, Z().brFijado);
-}
-function brBloquear() { BR.lock = !BR.lock; if (!BR.lock && BR.crudo != null) BR.up += brNorm(BR.crudo + BR.off - BR.up); brAplicar(true); brBotones(); }
-function brBotones() { var b = document.querySelector('[data-br-bloquear]'); if (b) { b.setAttribute('aria-pressed', String(BR.lock)); b.textContent = BR.lock ? Z().brDesbloq : Z().brBloq; } var t = !enPrueba() && document.querySelector('[data-br-estado]'); if (t) t.textContent = BR.lock ? Z().brBloqueado : BR.activo ? '' : Z().brApaga; }
 function horizonteHTML() {
-  var z = Z(), refs = REFS.filter(function (r) { return isFinite(r.rumbo) && (r.tipo === 'volcan' || r.tipo === 'cerro'); });
-  if (enPrueba()) return cintaHTML(refs);
-  return '<div class="horizonte" data-horizonte aria-label="' + esc(z.brujulaLbl || 'Brújula del paisaje') + '"><div class="hz-paisaje">' +
-    refs.map(function (r) { var corto = r.nombre.replace(/^Volc[aá]n de /, '').replace(/^Cerro de la /, ''); return '<div class="hz-ref tipo-' + r.tipo + '" data-rumbo="' + r.rumbo + '"><svg width="' + (r.tipo === 'volcan' ? 39 : 34) + '" height="' + (r.tipo === 'volcan' ? 23 : 17) + '" viewBox="0 0 64 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L26 6 L32 2 L38 6 L64 34 Z"/></svg><span>' + esc(corto) + (r.aprox ? ' ≈' : '') + '</span></div>'; }).join('') +
-    '</div><span class="hz-norte" data-br-norte aria-hidden="true">N</span>' +
-    '<div class="hz-btns"><span class="hz-estado" data-br-estado>' + esc(BR.lock ? z.brBloqueado : BR.activo ? '' : z.brApaga) + '</span><button type="button" class="hz-btn" data-br-fijar>' + esc(z.brFijar) + '</button><button type="button" class="hz-btn" data-br-bloquear aria-pressed="' + BR.lock + '">' + esc(BR.lock ? z.brDesbloq : z.brBloq) + '</button></div></div>';
+  var refs = REFS.filter(function (r) { return isFinite(r.rumbo) && (r.tipo === 'volcan' || r.tipo === 'cerro'); });
+  return cintaHTML(refs);
 }
 // ===================== 5.8 · EN PRUEBA (A73): logros, calles que se pintan, brújula manual, gestos y recorrido que no se pierde =====================
 var Q58 = {
@@ -4719,7 +4726,7 @@ function logrosRevisar() {
 // El «+2» que sube sobre el mapa, un aviso corto y una vibración suave. Si llegan muchos juntos, uno solo con el total.
 function celebrar(lista, antes) {
   var z = Q8(), suma = lista.reduce(function (s, x) { return s + x.p; }, 0), n = LOG_REGLAS.puntosNivel;
-  var nivelAntes = Math.floor(antes / n) + 1, nivelAhora = Math.floor((antes + suma) / n) + 1;
+  var nivelAntes = nivelDe(antes), nivelAhora = nivelDe(antes + suma);
   var txt = (lista.length === 1 ? lista[0].t : z.varios(lista.length)) + ' · +' + z.pts(suma) + (nivelAhora > nivelAntes ? ' · ' + z.nivelSube(nivelAhora) : '');
   var cont = document.querySelector('.mapa-app') || document.getElementById('main');
   if (cont) {
@@ -4732,10 +4739,10 @@ function celebrar(lista, antes) {
 }
 function logrosHTML() {
   if (!enPrueba()) return '';
-  var z = Q8(), n = LOG_REGLAS.puntosNivel, tot = puntosTotal(), niv = Math.floor(tot / n) + 1, resto = tot % n, st = caminadoStats();
+  var z = Q8(), n = LOG_REGLAS.puntosNivel, tot = puntosTotal(), niv = nivelDe(tot), resto = niv >= NIVEL_MAX ? n : tot % n, st = caminadoStats();
   return '<section class="sec logros" data-logros><h2>' + esc(z.logTit) + '</h2>' +
     '<p class="logro-nivel"><b data-logro-nivel>' + esc(z.nivel(niv)) + '</b> · <span data-logro-puntos>' + esc(z.pts(tot)) + '</span></p>' +
-    '<div class="logro-barra" aria-hidden="true"><i style="width:' + Math.round(resto / n * 100) + '%"></i></div><p class="muted">' + esc(z.logFalta(n - resto)) + '</p>' +
+    '<div class="logro-barra" aria-hidden="true"><i style="width:' + Math.round(resto / n * 100) + '%"></i></div><p class="muted">' + esc(niv >= NIVEL_MAX ? Q13().figTope : z.logFalta(n - resto)) + '</p>' + figurasHTML(niv) +
     '<ul class="logro-lista">' + LOGROS_DEF.map(function (l) {
       var h = !!LOGRO.hechos[l.id], v = Math.min(logroValor(l, st), l.meta || 1);
       return '<li class="' + (h ? 'hecho' : '') + '" data-logro="' + esc(l.id) + '"><span aria-hidden="true">' + (h ? '★' : '○') + '</span><b>' + esc(logroTitulo(l)) + '</b><em>+' + (+l.puntos) + '</em>' +
@@ -4754,15 +4761,35 @@ function pinSeguido(lat, lng) {
   var antes = puntosTotal(); LOGRO.hechos[k] = Date.now(); LOGRO.pts[k] = +LOG_REGLAS.pinSeguido; logrosGuardar();
   celebrar([{ t: Q8().pinSeguido, p: +LOG_REGLAS.pinSeguido }], antes);
 }
-// El nivel, chiquito, en un rombo bajo tu perfil. Al subir de rango (5, 10, 25, 50, 100) cambian el aro y el cintillo.
-function rangoDe(n) { return n >= 100 ? 5 : n >= 50 ? 4 : n >= 25 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; }
+// 5.13 · El nivel en una figura bajo tu perfil y la misma, chiquita, arriba. Tope por pueblo: 100 (círculo de oro, punteado por dentro y liso por fuera). Cada 20 niveles cambia la figura y el aro.
+var NIVEL_MAX = 100;
+var FIGURAS = [
+  null,
+  { k: 'jade', c: '#8cc63f', es: 'Rombo de jade', en: 'Jade rhombus', svg: '<polygon points="11,1 21,11 11,21 1,11" fill="#8cc63f" stroke="#fff" stroke-width="1.2"/>' },
+  { k: 'cacao', c: '#c1272d', es: 'Óvalo de cacao', en: 'Cacao oval', svg: '<ellipse cx="11" cy="11" rx="7.5" ry="10" fill="#c1272d" stroke="#fff" stroke-width="1.2"/>' },
+  { k: 'monja', c: '#6a3fa0', es: 'Trébol de monja blanca', en: 'White nun clover', svg: '<g fill="#6a3fa0" stroke="#fff" stroke-width="1"><circle cx="11" cy="6.5" r="5.3"/><circle cx="6" cy="14.5" r="5.3"/><circle cx="16" cy="14.5" r="5.3"/></g><circle cx="11" cy="11.5" r="4.6" fill="#6a3fa0"/>' },
+  { k: 'maiz', c: '#f2b705', es: 'Triángulo de maíz', en: 'Corn triangle', svg: '<polygon points="11,1 21.5,20 0.5,20" fill="#f2b705" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>' },
+  { k: 'maiz-oro', c: '#f2b705', es: 'Maíz con borde de oro', en: 'Corn with a gold rim', svg: '<polygon points="11,1 21.5,20 0.5,20" fill="#f2b705" stroke="#b07d00" stroke-width="2.2" stroke-linejoin="round"/>' },
+  { k: 'sol', c: '#f2b134', es: 'Círculo de oro (nivel máximo)', en: 'Golden circle (top level)', svg: '<circle cx="11" cy="11" r="10" fill="#f2b134" stroke="#fff" stroke-width="1"/><circle cx="11" cy="11" r="6.6" fill="none" stroke="#7a5200" stroke-width="1.4" stroke-dasharray="1.6 1.8"/>' }
+];
+function nivelDe(pts) { return Math.min(NIVEL_MAX, Math.floor(pts / LOG_REGLAS.puntosNivel) + 1); }
+function rangoDe(n) { return n >= NIVEL_MAX ? 6 : n >= 81 ? 5 : n >= 61 ? 4 : n >= 41 ? 3 : n >= 21 ? 2 : 1; }
+function figuraHTML(niv, cls) { var f = FIGURAS[rangoDe(niv)]; return '<span class="' + (cls || 'nivel-fig') + '" data-fig="' + f.k + '" data-nivel="' + niv + '" aria-hidden="true"><svg viewBox="0 0 22 22">' + f.svg + '</svg><i>' + niv + '</i></span>'; }
+// Arriba de la foto, la misma figura en chiquito (sin número).
+function figuraArriba(niv) { var f = FIGURAS[rangoDe(niv)]; return '<span class="nivel-fig-mini" data-fig="' + f.k + '" aria-hidden="true"><svg viewBox="0 0 22 22">' + f.svg + '</svg></span>'; }
+function figurasHTML(niv) {
+  var q = Q13(), rangos = [null, [1, 20], [21, 40], [41, 60], [61, 80], [81, 99], [100, 100]], lang = L();
+  return '<div class="figuras" data-figuras><b>' + esc(q.figTit) + '</b><div class="fig-fila">' + FIGURAS.slice(1).map(function (f, i) {
+    var r = rangos[i + 1], on = rangoDe(niv) === i + 1;
+    return '<div class="fig' + (on ? ' on' : '') + (niv >= r[0] ? ' ya' : '') + '" data-fig-k="' + f.k + '"><svg viewBox="0 0 22 22" aria-hidden="true">' + f.svg + '</svg><small>' + esc(f[lang] || f.es) + '</small><em>' + esc(q.figRango(r[0], r[1])) + '</em></div>';
+  }).join('') + '</div><p class="muted">' + esc(q.figNota) + '</p></div>';
+}
 function nivelPintar() {
   var pb = document.getElementById('perfil-btn'), de = document.documentElement; if (!pb) return;
-  var viejo = pb.querySelector('.nivel-rombo'); if (viejo) viejo.parentNode.removeChild(viejo);
+  [].slice.call(pb.querySelectorAll('.nivel-fig, .nivel-fig-mini')).forEach(function (v) { v.parentNode.removeChild(v); });
   if (!enPrueba()) { de.removeAttribute('data-rango'); return; }
-  var niv = Math.floor(puntosTotal() / LOG_REGLAS.puntosNivel) + 1, b = document.createElement('span');
-  b.className = 'nivel-rombo'; b.setAttribute('data-nivel', String(niv)); b.innerHTML = '<i>' + niv + '</i>'; b.setAttribute('aria-hidden', 'true');
-  pb.appendChild(b); pb.setAttribute('aria-label', String(pb.getAttribute('aria-label') || '').split(' · ')[0] + ' · ' + Q8().nivel(niv));
+  var niv = nivelDe(puntosTotal()), tmp = document.createElement('div'); tmp.innerHTML = figuraHTML(niv);
+  tmp.innerHTML += figuraArriba(niv); while (tmp.firstChild) pb.appendChild(tmp.firstChild); pb.setAttribute('aria-label', String(pb.getAttribute('aria-label') || '').split(' · ')[0] + ' · ' + Q8().nivel(niv));
   de.setAttribute('data-rango', String(rangoDe(niv)));
 }
 // ---------- Calles que se pintan: el recorrido se pega a la calle de referencia y la pinta de esquina a esquina ----------
@@ -4792,8 +4819,8 @@ function piezasCerca(x, y, r) {
 }
 function pintaFuente() {
   var out = [];
-  JUEGO.pts.forEach(function (p) { var q = puntoMapa(p[0], p[1]); if (q) out.push(q); });
-  TRAZO.forEach(function (p) { if (p[3] === true) { var q = puntoMapa(p[0], p[1]); if (q) out.push(q); } });
+  JUEGO.pts.forEach(function (p) { var q = puntoMapa(p[0], p[1]); if (q) out.push({ x: q.x, y: q.y, t: +p[2] || 0 }); });
+  TRAZO.forEach(function (p) { if (p[3] === true) { var q = puntoMapa(p[0], p[1]); if (q) out.push({ x: q.x, y: q.y, t: +p[2] || 0 }); } });
   return out;
 }
 // Ancho de reconocimiento: 18 m a cada lado (la calle, no el lado de la calle). Huecos de hasta 60 m en la misma calle se rellenan,
@@ -4801,9 +4828,9 @@ function pintaFuente() {
 function callesPintadas() {
   var fuente = pintaFuente();
   if (PINTADAS && PINTADAS_N === fuente.length) return PINTADAS;
-  var R = refPiezas(), marca = {};
-  fuente.forEach(function (q) { piezasCerca(q.x, q.y, 18).forEach(function (p) { (marca[p.l] || (marca[p.l] = {}))[p.i] = 1; }); });
-  var d = '', lineas = 0;
+  var R = refPiezas(), marca = {}, ultima = {}, ahora = Date.now();
+  fuente.forEach(function (q) { piezasCerca(q.x, q.y, 18).forEach(function (p) { (marca[p.l] || (marca[p.l] = {}))[p.i] = 1; if (!(ultima[p.l] >= q.t)) ultima[p.l] = q.t; }); });
+  var capas = ['', '', '', '', '', ''], lineas = 0; revisaRefresca(ultima);
   Object.keys(marca).forEach(function (l) {
     var lista = R.porLinea[l], m = marca[l], idx = Object.keys(m).map(Number).sort(function (a, b) { return a - b; });
     if (!lista || !idx.length) return;
@@ -4811,17 +4838,24 @@ function callesPintadas() {
     for (var k = 1; k < idx.length; k++) if (idx[k] - idx[k - 1] <= 7) for (var j = idx[k - 1]; j <= idx[k]; j++) m[j] = 1;
     for (var a = 0; a <= idx[0]; a++) if (a >= ini) m[a] = 1;
     for (var b = idx[idx.length - 1]; b <= fin; b++) m[b] = 1;
-    var en = false;
+    var en = false, k = calleMeses(ultima[l], ahora), d = '';
     lista.forEach(function (p) {
       if (m[p.i]) { d += (en ? ' L' : ' M') + p.x1.toFixed(1) + ',' + p.y1.toFixed(1) + ' L' + p.x2.toFixed(1) + ',' + p.y2.toFixed(1); en = true; }
       else en = false;
     });
+    capas[k] += d;
     if (idx.length >= 3) lineas++;
   });
-  PINTADAS = { d: d.trim(), lineas: lineas }; PINTADAS_N = fuente.length;
+  PINTADAS = { d: capas[0].trim(), capas: capas, lineas: lineas }; PINTADAS_N = fuente.length;
   return PINTADAS;
 }
-function pintadasSVG() { return '<path class="mv-pintada" id="mv-pintadas" aria-hidden="true" d="' + callesPintadas().d + '"/>'; }
+// 5.13 · Las calles no se quedan para siempre: después de un mes sin caminarlas bajan 35 % cada mes (65 %, 42 %, 27 %…, mínimo 12 %).
+// Al volver a caminarlas brillan otra vez. El nivel y la figura del aro no bajan.
+var MES_MS = 30 * 864e5;
+function calleMeses(t, ahora) { if (!(t > 0)) return 0; return Math.max(0, Math.min(5, Math.floor((ahora - t) / MES_MS))); }
+function calleBrillo(k) { return Math.max(0.12, Math.pow(0.65, k)); }
+function pintadasViejas() { var c = callesPintadas().capas; return c.slice(1).map(function (d, i) { return d ? '<path class="mv-pintada vieja" data-meses="' + (i + 1) + '" style="opacity:' + calleBrillo(i + 1).toFixed(2) + '" d="' + d.trim() + '"/>' : ''; }).join(''); }
+function pintadasSVG() { return '<g id="mv-pintadas-viejas" aria-hidden="true">' + pintadasViejas() + '</g><path class="mv-pintada" id="mv-pintadas" aria-hidden="true" d="' + callesPintadas().d + '"/>'; }
 // Un cambio suave (sin notificación) cuando entrás a otra calle: la calle pintada brilla un momento.
 var CALLE_ACTUAL = null;
 function calleCambio(q) {
@@ -4944,7 +4978,9 @@ var Q512 = {
 };
 function Q12() { return Q512[S.lang] || Q512.es; }
 var HERR = { min: false };
-try { HERR.min = localStorage.getItem('naihual.herr.min') === '1'; } catch (e) {}
+// Si nunca lo tocó: el visitante empieza con las herramientas ocultas y el agente con ellas a la vista.
+try { var hm0 = localStorage.getItem('naihual.herr.min'); HERR.pref = hm0 === null ? null : hm0 === '1'; } catch (e) {}
+function herrMin() { return HERR.pref === null || HERR.pref === undefined ? !BETA_ON : HERR.pref; }
 function gestosHTML() {
   var q = Q12();
   return '<div class="gestos" data-gestos-lista><h2>' + esc(q.gestosTit) + '</h2><dl>' + q.gestos.filter(function (g, i) { return enPrueba() || [0, 1, 2, 3, 6].indexOf(i) >= 0; }).map(function (g) { return '<dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd>'; }).join('') +
@@ -4966,12 +5002,13 @@ function notasDePin(id) {
   var n = DATA_ON ? BETA.items.filter(function (x) { return x.tipo === 'post' && x.pin === id && x.estado === 'confirmado'; }).sort(byDate).slice(0, 5) : [];
   return n.length ? '<div class="pin-notas"><b>' + esc(Q12().notasDe) + '</b>' + n.map(function (x) { return '<p class="pin-nota">' + esc(x.texto) + (x.de ? ' <small>— ' + esc(String(x.de).slice(0, 30)) + '</small>' : '') + '</p>'; }).join('') + '</div>' : '';
 }
-function pinForm2(lat, lng) {
-  var z = Z(), q = Q12(), lang = L(), cerca = lugaresJunto(lat, lng, 30);
+function pinForm2(lat, lng, elegido, dentro) {
+  var z = Z(), q = Q12(), lang = L(), cerca = lugaresJunto(lat, lng, 30); elegido = elegido || '';
   return '<form class="bform pin2" data-bform="pin2" data-lat="' + (+lat).toFixed(6) + '" data-lng="' + (+lng).toFixed(6) + '"><h2>' + esc(z.pinTitle) + '</h2>' +
     '<p class="muted" data-pin-donde>' + esc(z.pinAqui) + '</p>' +
-    (cerca.length ? '<fieldset class="pin-es" data-pin-es><legend>' + esc(q.esEste) + '</legend><label class="chk"><input type="radio" name="es" value="" checked> ' + esc(q.esNuevo) + '</label>' +
-      cerca.map(function (c) { return '<label class="chk"><input type="radio" name="es" value="' + esc(c.k) + '"> ' + esc(c.nombre) + ' <small>· ' + Math.round(c.d) + ' m</small></label>'; }).join('') + '</fieldset>' : '') +
+    (cerca.length ? '<fieldset class="pin-es" data-pin-es><legend>' + esc(q.esEste) + '</legend><label class="chk"><input type="radio" name="es" value=""' + (elegido ? '' : ' checked') + '> ' + esc(dentro ? Q13().dentroDe(dentro) : q.esNuevo) + '</label>' +
+      cerca.map(function (c) { return '<label class="chk"><input type="radio" name="es" value="' + esc(c.k) + '"' + (c.k === elegido ? ' checked' : '') + '> ' + esc(Q13().estuve(c.nombre)) + ' <small>· ' + Math.round(c.d) + ' m</small></label>'; }).join('') + '</fieldset>' : '') +
+    '<label class="chk"><input type="checkbox" name="fui" checked> ' + esc(Q13().fui) + '</label>' +
     '<label data-pin-nuevo>' + esc(z.pinNombre) + '<input type="text" name="nombre" maxlength="80" autocomplete="off"></label>' +
     '<fieldset class="pin-cats" data-pin-nuevo><legend>' + esc(q.cats) + '</legend><div class="chk-grid">' + pinCats().map(function (c) { return '<label class="chk"><input type="checkbox" name="cats" value="' + c[0] + '"' + (c[0] === PIN.cat ? ' checked' : '') + '> ' + esc(c[1][lang]) + '</label>'; }).join('') + '</div>' +
       '<label class="chk"><input type="checkbox" name="grupo"> ' + esc(q.varios) + '</label></fieldset>' +
@@ -5019,14 +5056,14 @@ function pinGuardar2(form, modo) {
     var aClaude = function () { if (!nota && !a) return Promise.resolve(); return colaPoner({ k: nuevaK(), doc: { tipo: 'nota_claude', texto: nota.slice(0, 2000), lugar: nombreDe(), ref: es || '', lat: punto.lat, lng: punto.lng, foto: a ? a.url : '', fecha: new Date().toISOString(), de: AG.alias || '' } }).then(colaSubir); };
     if (es) {
       if (modo !== 'confirmar') { aClaude().then(fin, fin); return; }
-      var post = { tipo: 'post', tema: 'lugar', texto: nota.slice(0, 800), estado: 'confirmado', autor: AG.alias || '' };
+      var post = { tipo: 'post', tema: 'lugar', texto: nota.slice(0, 800), estado: 'confirmado', autor: AG.alias || '', fui: !!(f.fui && f.fui.checked) };
       if (es.indexOf('p:') === 0) post.lugar = es.slice(2); else post.pin = es.slice(4);
       if (a) { post.foto = a.url; post.foto_id = a.id; }
       betaAdd(post, '', fin); return;
     }
     PIN.cat = cats[0]; try { localStorage.setItem('naihual.pin.cat', cats[0]); } catch (e) {}
     var pub = modo === 'confirmar';
-    var item = { tipo: 'pin', nombre: nombre.slice(0, 80), categoria: cats[0], cats: cats, grupo: !!(f.grupo && f.grupo.checked), nota: pub ? nota.slice(0, 1500) : '', lat: punto.lat, lng: punto.lng, maps: maps.slice(0, 500), estado: pub ? 'publicado' : 'borrador', pub: pub ? 1 : 0 };
+    var item = { tipo: 'pin', fui: !!(f.fui && f.fui.checked), nombre: nombre.slice(0, 80), categoria: cats[0], cats: cats, grupo: !!(f.grupo && f.grupo.checked), nota: pub ? nota.slice(0, 1500) : '', lat: punto.lat, lng: punto.lng, maps: maps.slice(0, 500), estado: pub ? 'publicado' : 'borrador', pub: pub ? 1 : 0 };
     if (a) { item.foto = a.url; item.foto_id = a.id; }
     betaAdd(item, a || !file ? '' : X().photoFail, function () { HOME.centro = [item.lat, item.lng]; if (pub) fin(); else aClaude().then(fin, fin); });
   });
@@ -5036,6 +5073,172 @@ function esquinaMandar(t) {
   if (!BETA_ON || LIBRE || !t) return;
   colaPoner({ k: nuevaK(), doc: { tipo: 'marca', clase: 'esquina', origen: 'toque', lat: +t.lat.toFixed(6), lng: +t.lng.toFixed(6), acc: 15, caminata: CAMPO.caminata ? CAMPO.caminata.id : null, fecha: new Date().toISOString(), de: AG.alias || '' } }).then(colaSubir);
 }
+
+// 5.13 · «¿Sigue siendo este lugar?» (Diego, 7-dic: los lugares cambian muy seguido). Un lugar que conociste y no visitás hace más de un mes
+// pide que lo confirmés. «Sí, sigue» le devuelve el brillo a sus calles; «Cambió» (si sos agente) llega al buzón privado para revisarlo; «No sé» lo deja para dentro de un mes.
+var REVISA_LS = pk('naihual.revisa'), REVISA = lsLeer(REVISA_LS, null) || {};
+function revisaGuardar() { lsPoner(REVISA_LS, REVISA); }
+function lugarUltimaVez(id) {
+  var g = P[id] && posLugar(P[id]), t = 0; if (!g) return 0;
+  pintaFuente().forEach(function (q) { if (q.t > t && Math.hypot(q.x - g.x, q.y - g.y) <= 40) t = q.t; });
+  return t;
+}
+function lugaresPorRevisar() {
+  var ahora = Date.now();
+  return lugaresConocidos().filter(function (id) {
+    var r = REVISA[id], t = Math.max(lugarUltimaVez(id), r ? r.t : 0);
+    return t > 0 && ahora - t > MES_MS;
+  }).slice(0, 3);
+}
+function revisarHTML() {
+  if (!enPrueba()) return '';
+  var ids = lugaresPorRevisar(), q = Q13(); if (!ids.length) return '';
+  return '<section class="sec revisar" data-revisar><h2>' + esc(q.revTit) + '</h2><p class="muted">' + esc(q.revNota) + '</p>' + ids.map(function (id) {
+    return '<div class="rev-fila" data-rev-lugar="' + esc(id) + '"><b>' + esc(P[id].name) + '</b><div class="row">' +
+      [['si', q.revSi], ['cambio', q.revCambio], ['nose', q.revNose]].map(function (o) { return '<button type="button" class="btn sm' + (o[0] === 'si' ? ' primary' : '') + '" data-rev="' + o[0] + ':' + esc(id) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>';
+  }).join('') + '</section>';
+}
+function revisarResponder(v) {
+  var i = v.indexOf(':'), r = v.slice(0, i), id = v.slice(i + 1); if (!P[id]) return;
+  REVISA[id] = { t: Date.now(), r: r }; revisaGuardar(); PINTADAS = null;
+  if (r === 'cambio' && BETA_ON && !LIBRE) { var g = coordenadasDeLugar(P[id]) || null; colaPoner({ k: nuevaK(), doc: { tipo: 'marca', clase: 'revision', lugar: id, nombre: P[id].name, cambio: 'cambio', lat: g ? +g.lat.toFixed(6) : null, lng: g ? +g.lng.toFixed(6) : null, fecha: new Date().toISOString(), de: AG.alias || '' } }).then(colaSubir); }
+  toast(true, Q13().revGracias); render({ keep: true });
+}
+// Una vez al día, un aviso corto si hay lugares por confirmar.
+function revisarAvisar() {
+  if (!enPrueba()) return; var n = lugaresPorRevisar().length, hoy = new Date().toDateString(), k = pk('naihual.revisa.aviso');
+  if (!n || lsLeer(k, '') === hoy) return; lsPoner(k, hoy); toast(true, Q13().revAviso(n));
+}
+// Lugares confirmados con «Sí, sigue»: las calles a su alrededor vuelven a brillar.
+function revisaRefresca(ultima) {
+  Object.keys(REVISA).forEach(function (id) {
+    var r = REVISA[id]; if (!r || r.r !== 'si' || !P[id]) return; var q = posLugar(P[id]); if (!q) return;
+    piezasCerca(q.x, q.y, 40).forEach(function (p) { if (ultima[p.l] !== undefined && ultima[p.l] < r.t) ultima[p.l] = r.t; });
+  });
+}
+// ===================== 5.13 · Bienvenida, «¿Cómo estás en Antigua?», tutorial y menú del perfil (Diego, 7-dic) =====================
+var Q513 = {
+  es: { dentroDe: function (n) { return 'Otro lugar, dentro o junto a ' + n; }, estuve: function (n) { return 'Estuve aquí: ' + n; }, fui: 'Fui (si no, lo recomiendo sin haber ido)',
+    estuveBtn: 'Estuve aquí', otroBtn: 'Otro lugar aquí',
+    b1Tit: 'Viajá directo a la raíz.', b1a: 'Antigua es hogar antes que destino. Aquí viven familias con sus costumbres, su comida, sus oficios y una cultura ancestral que sigue viva.',
+    b1b: 'nAIhual es un puente consciente entre esa cultura y quien la visita: lugares probados por gente de aquí, para que tu paso respete la tierra y ayude a quienes la cuidan.',
+    b1c: ['Comé y comprá local', 'Respetá costumbres y ceremonias', 'Preguntá antes de fotografiar a alguien'],
+    b1d: 'Por eso nAIhual es el puente: está en español e inglés, y pronto en kaqchikel*, el idioma maya de esta región.', kaq: 'Kaqchikel* · pronto',
+    bvTit: 'Una IA para tejer comunidad.', bvLista: [
+      ['La IA, con respeto', 'La Guía es una IA, pero no inventa: responde con lo que gente de aquí verificó y te avisa cuando algo no está confirmado. Lo maya lleva * hasta que lo revise un tata (guía espiritual maya).'],
+      ['Lo local primero', 'Cada pin, nota y caminata ayuda a que familias, artesanos y negocios pequeños sean encontrados. Un pago nunca cambia lo que se recomienda.'],
+      ['Lo que viene', 'Poco a poco, servicios de la misma comunidad: sastres, catadores de vino, agricultores y pequeños emprendedores.'],
+      ['Para cuidarte', 'Arriba, el botón rojo con el triángulo ⚠ («Emergencias») tiene los números de Guatemala (policía, bomberos y asistencia al turista).']],
+    seguir: 'Seguir',
+    empezar: 'Empezar', saltar: 'Saltar', atras: 'Atrás', b2Tit: '¿Cómo estás en Antigua?', visita: 'Estoy de visita', vivo: 'Vivo aquí', noDecir: 'Prefiero no decir',
+    privado: 'Solo sirve para mostrarte primero lo que te conviene. Se queda en tu teléfono, no lleva tu nombre y no lo compartimos con nadie; la Guía lo usa para recomendarte mejor. Lo podés cambiar cuando querás.',
+    b3Tit: '¿Dónde te quedás?', b3: 'Marcá tu hostal, hotel o casa y la app te ayuda a volver caminando. Queda solo en tu teléfono.', b3Si: 'Marcarlo en el mapa', b3No: 'Ahora no',
+    tuto: ['Tocá «Mi ubicación»: aquí estás.', 'Tocá un ícono: un lugar probado por gente de aquí. De lejos ves lo importante; acercá con dos dedos para ver todo.', 'Tocá «Caminar»: descubrís calles y casas, ganás puntos y tu aro cambia de figura.',
+      'Arriba, el botón rojo ⚠ es para emergencias: 110 policía · 122 y 123 bomberos · 1500 asistencia al turista.',
+      'La Guía es la IA de nAIhual: responde con lo verificado y avisa lo que no está confirmado. Aún no está conectada al 100 %; ya responde historia de Antigua.'],
+    siguiente: 'Siguiente', listo: 'Listo', pasoDe: function (a, b) { return a + ' de ' + b; },
+    menuTit: 'Tu perfil', como: 'Cómo estás en Antigua', sinDecir: 'Sin decir', cambiar: 'Cambiar', tema: 'Colores', temaAuto: 'Como el teléfono', temaClaro: 'Claro (arena)', temaOscuro: 'Oscuro',
+    agenteQue: 'Los agentes son gente de aquí que verifica y comparte lugares. Lo que proponés como visitante lo revisa un agente.', agenteEntrar: 'Soy agente', agenteHerr: 'Herramientas de agente',
+    otraVez: 'Ver la bienvenida y el tutorial', perfilesTel: 'Perfiles de este teléfono',
+    figTit: 'Tu aro', figTope: 'Llegaste al nivel más alto de Antigua: el círculo de oro. Seguí caminando para que tus calles no se apaguen.', figRango: function (a, b) { return a === b ? 'Nivel ' + a : 'Niveles ' + a + '–' + b; },
+    figNota: 'Las figuras cambian cada 20 niveles. Las calles que no caminás en un mes bajan su brillo 35 % cada mes; tu nivel y tu figura no bajan.',
+    revTit: '¿Sigue siendo este lugar?', revNota: 'Los lugares cambian seguido. Si no pasás por uno hace más de un mes, confirmalo: así el mapa sigue al día y sus calles vuelven a brillar.',
+    revSi: 'Sí, sigue', revCambio: 'Cambió', revNose: 'No sé', revGracias: 'Gracias: el mapa queda al día.', revAviso: function (n) { return n === 1 ? '¿Sigue siendo? Hay 1 lugar por confirmar en «Mío».' : '¿Siguen siendo? Hay ' + n + ' lugares por confirmar en «Mío».'; },
+    iaNota: 'Actualización: la Guía todavía no está conectada al 100 %. Mientras tanto, estas preguntas de historia de Antigua tienen respuesta guardada, con su fuente, y funcionan aun sin internet.', faqTit: 'Historia de Antigua · respuestas guardadas' },
+  en: { dentroDe: function (n) { return 'Another place, inside or next to ' + n; }, estuve: function (n) { return 'I was here: ' + n; }, fui: 'I went (if not, I recommend it without having gone)',
+    estuveBtn: 'I was here', otroBtn: 'Another place here',
+    b1Tit: 'Travel straight to the root.', b1a: 'Antigua is a home before it is a destination. Families live here with their customs, their food, their crafts and an ancestral culture that is still alive.',
+    b1b: 'nAIhual is a conscious bridge between that culture and its visitors: places tried by people from here, so your visit respects the land and helps those who care for it.',
+    b1c: ['Eat and buy local', 'Respect customs and ceremonies', 'Ask before photographing someone'],
+    b1d: 'That is why nAIhual is the bridge: it comes in Spanish and English, and soon in Kaqchikel*, the Maya language of this region.', kaq: 'Kaqchikel* · soon',
+    bvTit: 'An AI to weave community.', bvLista: [
+      ['AI, with respect', 'The Guide is an AI, but it does not make things up: it answers with what people from here verified and tells you when something is not confirmed. Maya content carries * until a tata (Maya spiritual guide) reviews it.'],
+      ['Local first', 'Every pin, note and walk helps families, artisans and small businesses be found. Payment never changes what is recommended.'],
+      ['What is coming', 'Little by little, services from the community itself: tailors, wine tasters, farmers and small entrepreneurs.'],
+      ['To keep you safe', 'At the top, the red button with the ⚠ triangle (“Emergency”) has Guatemala’s numbers (police, firefighters and tourist assistance).']],
+    seguir: 'Continue',
+    empezar: 'Start', saltar: 'Skip', atras: 'Back', b2Tit: 'How are you in Antigua?', visita: 'I’m visiting', vivo: 'I live here', noDecir: 'I’d rather not say',
+    privado: 'It only helps us show you first what suits you. It stays on your phone, has no name and we share it with no one; the Guide uses it to recommend better. You can change it anytime.',
+    b3Tit: 'Where are you staying?', b3: 'Mark your hostel, hotel or home and the app helps you walk back. It stays on your phone only.', b3Si: 'Mark it on the map', b3No: 'Not now',
+    tuto: ['Tap “My location”: you are here.', 'Tap an icon: a place tried by people from here. From afar you see the main ones; zoom in with two fingers to see everything.', 'Tap “Walk”: you uncover streets and houses, earn points and your ring changes shape.',
+      'At the top, the red ⚠ button is for emergencies: 110 police · 122 and 123 firefighters · 1500 tourist assistance.',
+      'The Guide is nAIhual’s AI: it answers with what is verified and flags what is not confirmed. Not 100% connected yet; it already answers Antigua’s history.'],
+    siguiente: 'Next', listo: 'Done', pasoDe: function (a, b) { return a + ' of ' + b; },
+    menuTit: 'Your profile', como: 'How you are in Antigua', sinDecir: 'Not said', cambiar: 'Change', tema: 'Colors', temaAuto: 'Like the phone', temaClaro: 'Light (sand)', temaOscuro: 'Dark',
+    agenteQue: 'Agents are people from here who check and share places. What you propose as a visitor is reviewed by an agent.', agenteEntrar: 'I’m an agent', agenteHerr: 'Agent tools',
+    otraVez: 'See the welcome and tutorial', perfilesTel: 'Profiles on this phone',
+    figTit: 'Your ring', figTope: 'You reached Antigua’s highest level: the golden circle. Keep walking so your streets don’t fade.', figRango: function (a, b) { return a === b ? 'Level ' + a : 'Levels ' + a + '–' + b; },
+    figNota: 'Shapes change every 20 levels. Streets you don’t walk for a month lose 35% of their glow each month; your level and shape never go down.',
+    revTit: 'Is this place still here?', revNota: 'Places change often. If you haven’t been by one for over a month, confirm it: the map stays up to date and its streets glow again.',
+    revSi: 'Yes, still here', revCambio: 'It changed', revNose: 'Not sure', revGracias: 'Thanks: the map is up to date.', revAviso: function (n) { return n === 1 ? 'Still there? 1 place to confirm in “Mine”.' : 'Still there? ' + n + ' places to confirm in “Mine”.'; },
+    iaNota: 'Update: the Guide is not 100% connected yet. Meanwhile, these questions on Antigua’s history have saved answers, with their source, and work even offline.', faqTit: 'Antigua’s history · saved answers' }
+};
+function Q13() { return Q513[S.lang] || Q513.es; }
+// De lejos solo lo importante (cultura, parques y lo histórico); de cerca, todo. Más grande = más gente de nAIhual estuvo ahí (notas y corazones), no Google.
+var ZOOM_DETALLE = 1.8;
+function importancia(id, p) {
+  var g = GRUPO_DE[p.cat], mayor = p.historico || (g && (g.k === 'cultura' || g.k === 'paisajes')) || MV.sel === 'p:' + id;
+  var n = DATA_ON ? postsAbout(id).length + likers(id).length : 0;
+  return (mayor ? ' mayor' : ' menor') + (n >= 5 ? ' pop2' : n >= 2 ? ' pop1' : '');
+}
+// Colores: como el teléfono, claro (arena) u oscuro. Se recuerda en este teléfono.
+function temaUsar(v) {
+  v = v === 'light' || v === 'dark' ? v : 'auto';
+  try { localStorage.setItem('naihual.tema', v); } catch (e) {}
+  if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v);
+  if (document.getElementById('dlg').open) openDialog(menuPerfilHTML());
+}
+try { var tm0 = localStorage.getItem('naihual.tema'); if (tm0 === 'light' || tm0 === 'dark') document.documentElement.setAttribute('data-theme', tm0); } catch (e) {}
+function menuPerfilHTML() {
+  var q = Q13(), pa = perfilActual(), tm = 'auto'; try { tm = localStorage.getItem('naihual.tema') || 'auto'; } catch (e) {}
+  var como = S.perfiles.length ? S.perfiles.map(function (id) { return PERFIL[id] ? PERFIL[id].label[L()] : ''; }).filter(Boolean).join(' · ') : q.sinDecir;
+  var nom = pa.nombre; if (S.lang === 'en') nom = nom === 'Visitante' ? 'Visitor' : nom.replace(/^Agente (\d)$/, 'Agent $1');
+  return '<div class="menu-perfil" data-menu-perfil><h2>' + esc(BETA_ON && !LIBRE ? '★ ' + AG.alias : nom) + '</h2>' +
+    '<div class="mp-fila"><div><small>' + esc(q.como) + '</small><b data-mp-como>' + esc(como) + '</b></div><button type="button" class="btn sm" data-bienv-sig="2">' + esc(q.cambiar) + '</button></div>' +
+    '<div class="mp-fila"><small>' + esc(q.tema) + '</small><div class="row">' + [['auto', q.temaAuto], ['light', q.temaClaro], ['dark', q.temaOscuro]].map(function (o) { return '<button type="button" class="chip" data-tema-usar="' + o[0] + '" aria-pressed="' + (tm === o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') + '</div></div>' +
+    (DATA_ON && !LIBRE ? '<div class="mp-agente">' + (BETA_ON ? '<button type="button" class="btn anil block" data-pf-agente>★ ' + esc(q.agenteHerr) + '</button>' : '<p class="note">' + esc(q.agenteQue) + '</p><button type="button" class="btn block" data-pf-agente data-soy-agente>' + icon('user', 'sm') + esc(q.agenteEntrar) + '</button>') + '</div>' : '') +
+    '<div class="row mp-mas"><button type="button" class="btn ghost sm" data-bienv-otra>' + esc(q.otraVez) + '</button><button type="button" class="btn ghost sm" data-pf-perfiles>' + esc(q.perfilesTel) + '</button></div>' +
+    '<div class="row"><button type="button" class="btn primary" data-close>' + esc(T().close) + '</button></div></div>';
+}
+// Bienvenida: 3 pantallas cortas, solo la primera vez (se puede saltar y volver a ver desde el perfil).
+var BIENV = { paso: 0, grupo: '' };
+function bienvAbrir(paso) {
+  var q = Q13(), lang = L(); BIENV.paso = paso; var h = '';
+  var langs = '<div class="bv-lang" role="group">' + ['es', 'en'].map(function (l) { return '<button type="button" class="chip" data-bienv-lang="' + l + '" aria-pressed="' + (S.lang === l) + '">' + l.toUpperCase() + '</button>'; }).join('') + '</div>';
+  langs = langs.replace('</div>', '<span class="chip bv-kaq" aria-disabled="true">' + esc(q.kaq) + '</span></div>');
+  var puntos = '<p class="bv-puntos" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) { return '<i' + (i === paso ? ' class="on"' : '') + '></i>'; }).join('') + '</p>';
+  if (paso === 0) h = langs + '<h2>' + esc(q.b1Tit) + '</h2><p>' + esc(q.b1a) + '</p><p>' + esc(q.b1b) + '</p><ul class="bv-lista">' + q.b1c.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="bv-puente">' + esc(q.b1d) + '</p>' +
+    '<div class="row"><button type="button" class="btn primary" data-bienv-sig="1">' + esc(q.empezar) + '</button><button type="button" class="btn ghost" data-bienv-saltar>' + esc(q.saltar) + '</button></div>';
+  else if (paso === 1) h = '<h2>' + esc(q.bvTit) + '</h2><div class="bv-vision">' + q.bvLista.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' +
+    '<div class="row"><button type="button" class="btn primary" data-bienv-sig="2">' + esc(q.seguir) + '</button><button type="button" class="btn ghost sm" data-bienv-sig="0">' + esc(q.atras) + '</button></div>';
+  else if (paso === 2) {
+    var ops = BIENV.grupo ? PERFILES.filter(function (p) { return PERFIL_GRUPO[p[0]] === BIENV.grupo; }) : [];
+    h = '<h2>' + esc(q.b2Tit) + '</h2>' + (BIENV.grupo ?
+      '<div class="bv-ops">' + ops.map(function (p) { return '<button type="button" class="btn block" data-bienv-perfil="' + p[0] + '"><b>' + esc(p[1][lang]) + '</b><small>' + esc(p[2][lang]) + '</small></button>'; }).join('') + '</div><div class="row"><button type="button" class="btn ghost sm" data-bienv-grupo="">' + esc(q.atras) + '</button></div>' :
+      '<div class="bv-ops"><button type="button" class="btn block" data-bienv-grupo="visita">' + esc(q.visita) + '</button><button type="button" class="btn block" data-bienv-grupo="vivo">' + esc(q.vivo) + '</button><button type="button" class="btn ghost block" data-bienv-perfil="">' + esc(q.noDecir) + '</button></div>') +
+      '<p class="note">' + esc(q.privado) + '</p>';
+  } else h = '<h2>' + esc(q.b3Tit) + '</h2><p>' + esc(q.b3) + '</p><div class="row"><button type="button" class="btn primary" data-bienv-casa>' + esc(q.b3Si) + '</button><button type="button" class="btn ghost" data-bienv-saltar>' + esc(q.b3No) + '</button></div>';
+  if (document.getElementById('dlg').open && document.querySelector('#dlg [data-bienv]')) document.getElementById('dlg-body').innerHTML = '<div class="bienv" data-bienv="' + paso + '">' + h + puntos + '</div>';
+  else openDialog('<div class="bienv" data-bienv="' + paso + '">' + h + puntos + '</div>');
+}
+function bienvFin(casa) {
+  try { localStorage.setItem('naihual.bienvenida', '1'); } catch (e) {}
+  closeDialog(); render({ keep: true });
+  if (casa && typeof casaTocarModo === 'function') casaTocarModo();
+  setTimeout(function () { tutoPaso(0); }, casa ? 400 : 200);
+}
+// Tutorial: 4 toques sobre el mapa de verdad. La burbuja no tapa el mapa; el botón que toca se resalta.
+var TUTO = { paso: -1 };
+function tutoPaso(n) {
+  var q = Q13(), viejo = document.querySelector('body > .tuto'); if (viejo) viejo.remove();
+  if (n >= q.tuto.length) { TUTO.paso = -1; document.documentElement.removeAttribute('data-tuto'); try { localStorage.setItem('naihual.tuto', '1'); } catch (e) {} return; }
+  TUTO.paso = n; document.documentElement.setAttribute('data-tuto', String(n + 1));
+  if (n < 4 && S.view !== 'inicio') nav('inicio', { tab: true });
+  var d = document.createElement('div'); d.className = 'tuto' + (n === 0 || n === 2 ? ' arriba' : ''); d.setAttribute('data-tuto', String(n + 1)); d.setAttribute('role', 'status');
+  d.innerHTML = '<small>' + esc(q.pasoDe(n + 1, q.tuto.length)) + '</small><p>' + esc(q.tuto[n]) + '</p><div class="row"><button type="button" class="btn primary sm" ' + (n === q.tuto.length - 1 ? 'data-tuto-fin>' + esc(q.listo) : 'data-tuto-sig>' + esc(q.siguiente)) + '</button>' + (n < q.tuto.length - 1 ? '<button type="button" class="btn ghost sm" data-tuto-fin>' + esc(q.saltar) + '</button>' : '') + '</div>';
+  document.body.appendChild(d);
+}
+if (!LIBRE) { var bv0 = null; try { bv0 = localStorage.getItem('naihual.bienvenida'); } catch (e) {} if (!bv0) setTimeout(function () { if (!document.getElementById('dlg').open) bienvAbrir(0); }, 600); }
 
 // ---------- Perfiles de prueba (5.0) ----------
 function perfilesHTML() {
@@ -5095,9 +5298,8 @@ function inicioHTML() {
     : '<button type="button" class="mv-lapiz" data-dibujar aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>' + esc(z.dbBtn) + '</button>';
   if (prueba && !MV.dibujando) lapiz += '<div class="mv-prueba-btns"><button type="button" class="mv-lapiz mv-casa-btn" data-casa aria-pressed="' + !!MV.casaVer + '"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/></svg>' + esc(q56.casa) + '</button>' +
     (REVISAR.length && navigator.onLine ? '<button type="button" class="mv-lapiz mv-actualizar" data-revisar>' + esc(q56.actualizar(REVISAR.length)) + '</button>' : '') +
-    '<button type="button" class="mv-lapiz mv-agente-ok" data-go="agente">★ ' + esc(Z().agComo(AG.alias || '')) + '</button></div>';
-  if (prueba && !MV.dibujando) lapiz = '<div class="mv-herr' + (HERR.min ? ' min' : '') + '" data-herr>' + '<button type="button" class="mv-lapiz mv-herr-tog" data-herr-min aria-expanded="' + !HERR.min + '">' + esc(HERR.min ? '☰ ' + Q12().herr : '▴ ' + Q12().ocultar) + '</button>' + (HERR.min ? '' : lapiz) + '</div>';
-  else if (!MV.dibujando && DATA_ON && !LIBRE && !BETA_ON) lapiz += '<div class="mv-prueba-btns"><button type="button" class="mv-lapiz mv-agente-chip" data-go="agente" data-ag-mapa>' + icon('user', 'sm') + esc(Z().agSoy) + '</button></div>';
+    (BETA_ON ? '<button type="button" class="mv-lapiz mv-agente-ok" data-go="agente">★ ' + esc(Z().agComo(AG.alias || '')) + '</button>' : '') + '</div>';
+  if (prueba && !MV.dibujando) lapiz = '<div class="mv-herr' + (herrMin() ? ' min' : '') + '" data-herr>' + '<button type="button" class="mv-lapiz mv-herr-tog" data-herr-min aria-expanded="' + !herrMin() + '">' + esc(herrMin() ? '☰ ' + Q12().herr : '▴ ' + Q12().ocultar) + '</button>' + (herrMin() ? '' : lapiz) + '</div>';
   return '<section class="mapa-app' + (MV.dibujando ? ' dibujando' : '') + (cerradoActivo(true) ? ' cerrado' : '') + '" aria-label="' + esc(z.mvLabel) + '">' + hoja +
     '<div class="mapa-zona"><div class="mv-giro" style="transform: rotate(' + (-BR.up).toFixed(2) + 'deg); --giro: ' + BR.up.toFixed(2) + 'deg">' + mvSVG('inicio', true) + '</div>' + zoomHTML() + lapiz + '<span class="mapa-escala" data-mapa-escala aria-hidden="true"></span>' +
       (CALLES_REFERENCIA ? callesFuenteHTML('mapa-cobertura') : !CALLES_MAPA.length && !JUEGO.jugando && !DIBUJO.length && !JUEGO.pts.length ? '<span class="mapa-cobertura">' + esc(z.mapaSinCalles) + '</span>' : '') + '</div>' +
@@ -5112,7 +5314,7 @@ function juegoHTML() {
 // Agentes: un solo botón sobre el mapa que abre sus herramientas (sin botones repetidos).
 function agHTML() {
   var z = Z();
-  if (!BETA_ON) return DATA_ON && !LIBRE ? '<button type="button" class="chip glass" data-go="agente" data-soy-agente>' + icon('user', 'sm') + esc(z.agSoy) + '</button>' : '';
+  if (!BETA_ON) return '';
   var nb = pinesList().filter(function (x) { return x.estado !== 'publicado'; }).length;
   var panel = MV.agente ? '<div class="ag-tools" data-ag-tools role="group" aria-label="' + esc(z.agHerr) + '">' +
     '<div class="ag-grid" data-pin-bar><button type="button" class="btn anil" data-go="campo" data-ir-campo>' + icon('nav', 'sm') + esc(z.cmTitulo) + '</button>' +
@@ -5157,11 +5359,60 @@ function rutasHTML() {
       '<button type="button" class="btn" data-toggle="r:' + sel + '" aria-pressed="' + isSaved('r:' + sel) + '">' + icon('heart', 'sm fill') + esc(isSaved('r:' + sel) ? t.saved : t.save) + '</button></div></section>' +
     (postsOfPlaylist(sel).length ? '<section class="sec" data-pl-posts><h2 style="font-size:17px">' + esc(Z().plPosts) + '</h2><div class="feed">' + postsOfPlaylist(sel).map(feedPost).join('') + '</div></section>' : '');
 }
+// 5.13 · Preguntas con respuesta guardada (Diego, 7-dic: «contexto histórico de Antigua… lugares históricos y emblemáticos, basado en hechos y fuentes oficiales»).
+// La Guía todavía no está conectada al 100 %: estas respuestas funcionan siempre, aun sin internet. Cada una dice su fuente.
+// Lo que solo tiene fuente de prensa o de viaje lleva † (regla de la casa: historia con † hasta tener fuente oficial). Nada de horarios, precios ni recomendaciones.
+var FAQ = [
+  ['patrimonio', { es: ['¿Por qué Antigua es Patrimonio de la Humanidad?', 'La UNESCO la inscribió en 1979. Fue la capital de la Capitanía General de Guatemala, construida a unos 1,500 m de altura en una zona de terremotos. Después del terremoto de 1773 la capital se trasladó, y muchos de sus monumentos barrocos se conservaron como ruinas. Fuente: UNESCO, Lista del Patrimonio Mundial n.º 65.'],
+    en: ['Why is Antigua a World Heritage Site?', 'UNESCO inscribed it in 1979. It was the capital of the Captaincy-General of Guatemala, built about 1,500 m up in an earthquake zone. After the 1773 earthquake the capital moved, and many of its Baroque monuments were preserved as ruins. Source: UNESCO World Heritage List no. 65.'] }],
+  ['fundacion', { es: ['¿Cuándo se fundó la ciudad?', 'Santiago de Guatemala se fundó en 1524. Estuvo en el valle de Almolonga (hoy Ciudad Vieja) hasta que, en septiembre de 1541, un aluvión del Volcán de Agua la sepultó. El 10 de marzo de 1543 se celebró el primer cabildo en el valle de Panchoy, la fecha que se toma como fundación de lo que hoy es Antigua. Fuentes: UNESCO (1524); hemeroteca de Prensa Libre (1541 y 1543)†.'],
+    en: ['When was the city founded?', 'Santiago de Guatemala was founded in 1524. It stood in the Almolonga valley (today Ciudad Vieja) until, in September 1541, a mudflow from the Agua volcano buried it. On March 10, 1543 the first town council met in the Panchoy valley, the date taken as the founding of today’s Antigua. Sources: UNESCO (1524); Prensa Libre archive (1541 and 1543)†.'] }],
+  ['nombre', { es: ['¿Por qué se llama «Antigua»?', 'Después de los terremotos de 1773 la capital se trasladó a unos 45 km, donde hoy está la Ciudad de Guatemala. La ciudad de antes pasó a llamarse La Antigua Guatemala. Fuente: UNESCO, Lista del Patrimonio Mundial n.º 65.'],
+    en: ['Why is it called “Antigua”?', 'After the 1773 earthquakes the capital moved about 45 km away, to where Guatemala City is today. The former city became La Antigua Guatemala (“Old Guatemala”). Source: UNESCO World Heritage List no. 65.'] }],
+  ['ruinas', { es: ['¿Por qué hay tantas ruinas?', 'Los terremotos de 1773 (llamados de Santa Marta) dañaron iglesias, conventos y casas. Como la capital se fue a otro valle y la mayoría de la gente se mudó, muchos edificios no se reconstruyeron y quedaron como ruinas, que hoy se protegen. Fuente: UNESCO, Lista del Patrimonio Mundial n.º 65.'],
+    en: ['Why are there so many ruins?', 'The 1773 earthquakes (known as the Santa Marta earthquakes) damaged churches, convents and houses. Since the capital moved to another valley and most people left, many buildings were never rebuilt and remained as ruins, which are protected today. Source: UNESCO World Heritage List no. 65.'] }],
+  ['capitania', { es: ['¿Qué gobernaba Antigua?', 'Era la capital de la Capitanía General de Guatemala, la sede del gobierno colonial de la región. El Palacio de los Capitanes Generales, frente al Parque Central, era la sede de ese gobierno. Fuente: UNESCO, Lista del Patrimonio Mundial n.º 65.'],
+    en: ['What did Antigua govern?', 'It was the capital of the Captaincy-General of Guatemala, the seat of the region’s colonial government. The Palace of the Captains General, facing the Central Park, housed that government. Source: UNESCO World Heritage List no. 65.'] }],
+  ['arco', { es: ['¿Para qué se hizo el Arco de Santa Catalina?', 'Se construyó hacia 1693–1694 para que las monjas de clausura del convento de Santa Catalina cruzaran la calle sin ser vistas. La torrecilla con el reloj es posterior a los terremotos de 1773. Fuente: Agencia Guatemalteca de Noticias (AGN).'],
+    en: ['Why was the Santa Catalina Arch built?', 'It was built around 1693–1694 so the cloistered nuns of the Santa Catalina convent could cross the street without being seen. The small clock tower came after the 1773 earthquakes. Source: Agencia Guatemalteca de Noticias (AGN, Guatemala’s government news agency).'] }],
+  ['merced', { es: ['¿Qué tiene de especial La Merced?', 'Su fachada es de estilo ultrabarroco guatemalteco, con muchos detalles en estuco. La obra la dirigió el arquitecto Juan de Dios Estrada y la iglesia se dedicó en 1767; resistió los terremotos de 1773. Fuente: hemeroteca de Prensa Libre†.'],
+    en: ['What is special about La Merced?', 'Its façade is in the Guatemalan ultra-Baroque style, rich in stucco detail. Architect Juan de Dios Estrada led the work and the church was dedicated in 1767; it withstood the 1773 earthquakes. Source: Prensa Libre archive†.'] }],
+  ['capuchinas', { es: ['¿Qué es Capuchinas?', 'El convento de las Capuchinas lo diseñó Diego de Porres y se terminó en 1736; fue el último convento construido en la ciudad. Su sistema de agua llevaba agua a las celdas de las monjas. Fuente: INAH, Boletín de Monumentos Históricos (México).'],
+    en: ['What is Capuchinas?', 'The Capuchin convent was designed by Diego de Porres and finished in 1736; it was the last convent built in the city. Its water system brought water to the nuns’ cells. Source: INAH, Boletín de Monumentos Históricos (Mexico).'] }],
+  ['sirenas', { es: ['¿Quién hizo la Fuente de las Sirenas?', 'La fuente del Parque Central es obra de Diego de Porres, arquitecto mayor de la ciudad, hacia 1738–1739. Las sirenas que se ven hoy son réplicas. Fuente: guías de viaje e historia local†, falta fuente oficial.'],
+    en: ['Who made the Mermaid Fountain?', 'The Central Park fountain is the work of Diego de Porres, the city’s chief architect, around 1738–1739. The mermaids you see today are replicas. Source: travel and local history guides†, official source pending.'] }],
+  ['universidad', { es: ['¿Antigua tuvo universidad?', 'Sí. La Universidad de San Carlos se fundó en Santiago de Guatemala (hoy Antigua) por una real cédula de Carlos II del 31 de enero de 1676. En 1687 recibió el título de Pontificia. Fuente: publicaciones de la Universidad de San Carlos de Guatemala.'],
+    en: ['Did Antigua have a university?', 'Yes. The University of San Carlos was founded in Santiago de Guatemala (today Antigua) by a royal decree of Charles II dated January 31, 1676. In 1687 it received the title of Pontifical. Source: University of San Carlos of Guatemala publications.'] }],
+  ['hermano', { es: ['¿Quién fue el Hermano Pedro?', 'Pedro de San José de Betancur vivió y sirvió a los pobres y enfermos en Santiago de Guatemala en el siglo XVII. Juan Pablo II lo canonizó el 30 de julio de 2002 en la Ciudad de Guatemala: fue el primer santo de Centroamérica. Fuente: Santa Sede (homilía de canonización).'],
+    en: ['Who was Brother Pedro?', 'Pedro de San José de Betancur lived and served the poor and sick in Santiago de Guatemala in the 17th century. John Paul II canonized him on July 30, 2002 in Guatemala City: Central America’s first saint. Source: Holy See (canonization homily).'] }],
+  ['semana', { es: ['¿Qué es la Semana Santa de Antigua?', 'La Semana Santa en Guatemala es Patrimonio Cultural Inmaterial de la Humanidad desde 2022: procesiones, velaciones, marchas fúnebres, comida de la temporada y alfombras, huertos y altares. Antigua es uno de sus lugares más conocidos. Fuente: UNESCO, Patrimonio Cultural Inmaterial (decisión 17.COM 7.B.13).'],
+    en: ['What is Antigua’s Holy Week?', 'Holy Week in Guatemala has been Intangible Cultural Heritage of Humanity since 2022: processions, vigils, funeral marches, seasonal food, and carpets, orchards and altars. Antigua is one of its best-known places. Source: UNESCO Intangible Cultural Heritage (decision 17.COM 7.B.13).'] }],
+  ['ley', { es: ['¿Quién protege la ciudad?', 'La Ley Protectora de la Ciudad de La Antigua Guatemala (Decreto 60-69 del Congreso, 1969) creó el Consejo Nacional para la Protección de La Antigua Guatemala, encargado de proteger, restaurar y conservar la ciudad. Por eso hay reglas para fachadas, rótulos y construcciones. Fuente: UNESCO, base de leyes nacionales de patrimonio; Ministerio de Cultura y Deportes.'],
+    en: ['Who protects the city?', 'The Protective Law of the City of La Antigua Guatemala (Congress Decree 60-69, 1969) created the National Council for the Protection of La Antigua Guatemala, in charge of protecting, restoring and conserving the city. That is why there are rules for façades, signs and buildings. Source: UNESCO national heritage laws database; Ministry of Culture and Sports.'] }],
+  ['volcanes', { es: ['¿Qué volcanes se ven?', 'La ciudad está en el valle de Panchoy, rodeada por los volcanes de Agua, Fuego y Acatenango. El de Fuego es uno de los más activos de Guatemala. Fuente: INSIVUMEH (Instituto Nacional de Sismología, Vulcanología, Meteorología e Hidrología).'],
+    en: ['Which volcanoes can I see?', 'The city lies in the Panchoy valley, surrounded by the Agua, Fuego and Acatenango volcanoes. Fuego is one of Guatemala’s most active. Source: INSIVUMEH (Guatemala’s national seismology, volcanology, meteorology and hydrology institute).'] }],
+  ['marcas', { es: ['¿Qué significa la † (y el *)?', '† = un dato de historia que todavía no tiene fuente oficial (por ahora viene de prensa o guías). * = algo de la cultura maya que todavía no revisó un tata. Los dejamos a la vista para no presentar nada como seguro antes de tiempo.'],
+    en: ['What do † (and *) mean?', '† = a history fact without an official source yet (for now it comes from press or guides). * = something about Maya culture a tata has not reviewed yet. We keep them visible so nothing is presented as certain too early.'] }],
+  ['sos', { es: ['¿Qué hago en una emergencia?', 'Llamá desde cualquier teléfono: 110 Policía Nacional Civil · 122 y 123 bomberos y ambulancia · 1500 asistencia al turista (INGUAT). También están arriba, en el botón rojo con el triángulo ⚠. Fuente: INGUAT y Agencia Guatemalteca de Noticias, consultado el 16-nov-2026.'],
+    en: ['What do I do in an emergency?', 'Call from any phone: 110 National Civil Police · 122 and 123 firefighters and ambulance · 1500 tourist assistance (INGUAT). They are also at the top, on the red button with the ⚠ triangle. Source: INGUAT and Agencia Guatemalteca de Noticias, checked Nov 16, 2026.'] }]
+];
+var FAQ_ABIERTO = false;
+function faqDe(id) { var f = FAQ.filter(function (x) { return x[0] === id; })[0]; return f ? (f[1][S.lang] || f[1].es) : null; }
+function faqHTML() {
+  var q = Q13();
+  return '<div class="ia-nota" data-ia-nota role="note">' + esc(q.iaNota) + '</div>' +
+    '<details class="faq" data-faq' + (FAQ_ABIERTO ? ' open' : '') + '><summary>' + esc(q.faqTit) + ' · ' + FAQ.length + '</summary><div class="chips">' + FAQ.map(function (f) { return '<button type="button" class="chip" data-faq-q="' + f[0] + '">' + esc((f[1][S.lang] || f[1].es)[0]) + '</button>'; }).join('') + '</div></details>';
+}
+function faqPreguntar(id) {
+  var f = faqDe(id); if (!f) return;
+  if (S.view !== 'guia') nav('guia', { silent: true });
+  FAQ_ABIERTO = true; S.msgs.push({ user: f[0] }); S.msgs.push({ from: S.guide, kind: 'faq', faq: id }); render({ scroll: true });
+}
 function guiaHTML(scrollNew) {
   var t = T(), g = G[S.guide], lang = L();
   return '<div class="guide-head g-' + S.guide + '">' + portrait(S.guide, 44) + '<div class="who"><b>' + esc(g.name) + '</b><small>' + esc(g.tag[lang]) + '</small></div>' +
     '<div class="minis" role="group" aria-label="' + esc(t.todayGuide) + '">' + ORDER.map(function (id) { return '<button type="button" data-g="' + id + '" aria-current="' + (id === S.guide) + '" aria-label="' + esc(t.talk + ' ' + G[id].name) + '">' + portrait(id, 28) + '</button>'; }).join('') + '</div></div>' +
-    '<div class="conoce" data-conoce><span class="eyebrow">' + esc(Z().conoceTit) + '</span><div class="chips">' + [['guardianes', t.tiles.guardianes[0]], ['cultura', t.tiles.cultura[0]], ['costumbres', t.tiles.costumbres[0]], ['frases', Z().frasesTitle], ['brujula', X().compass], ['quees', X().introKicker], ['explorar', t.tiles.lugares[0]]].map(function (c) { return '<button type="button" class="chip" data-go="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') + '</div></div>' +
+    '<div class="conoce" data-conoce><span class="eyebrow">' + esc(Z().conoceTit) + '</span><div class="chips">' + [['guardianes', t.tiles.guardianes[0]], ['cultura', t.tiles.cultura[0]], ['costumbres', t.tiles.costumbres[0]], ['frases', Z().frasesTitle], ['brujula', X().compass], ['quees', X().introKicker], ['explorar', t.tiles.lugares[0]]].map(function (c) { return '<button type="button" class="chip" data-go="' + c[0] + '">' + esc(c[1]) + '</button>'; }).join('') + '</div></div>' + faqHTML() +
     S.msgs.map(function (m, i) { return msgHTML(m, scrollNew && i >= S.msgs.length - 2); }).join('') + permisoHTML() + footHTML();
 }
 function planIds() {
@@ -5172,9 +5423,9 @@ function planIds() {
   return out;
 }
 // 5.7: en el mapa el dedo mueve el mapa y no deja bajar la página; por eso «Soy agente» también va arriba en «Mío».
-function agMioHTML() { return DATA_ON && !LIBRE ? '<section class="sec ag-mio"><button type="button" class="btn anil block" data-go="agente" data-soy-agente>' + icon('user', 'sm') + esc(BETA_ON ? Z().agComo(AG.alias) : Z().agSoy) + '</button></section>' : ''; }
+function agMioHTML() { return DATA_ON && !LIBRE && BETA_ON ? '<section class="sec ag-mio"><button type="button" class="btn anil block" data-go="agente" data-soy-agente>' + icon('user', 'sm') + esc(BETA_ON ? Z().agComo(AG.alias) : Z().agSoy) + '</button></section>' : ''; }
 function guardadosHTML() {
-  var t = T(), keys = savedShown(), h = '<div class="pagehead"><h1>' + esc(t.savedTitle) + '</h1><p>' + esc(t.savedSub) + '</p></div><section class="sec" data-mio-perfil><h2 style="font-size:17px">' + esc(t.perfilQ) + '</h2>' + perfilHTML() + localCtaHTML() + '</section>' + agMioHTML() + logrosHTML() + mandarHTML();
+  var t = T(), keys = savedShown(), h = '<div class="pagehead"><h1>' + esc(t.savedTitle) + '</h1><p>' + esc(t.savedSub) + '</p></div><section class="sec" data-mio-perfil><h2 style="font-size:17px">' + esc(t.perfilQ) + '</h2>' + perfilHTML() + localCtaHTML() + '</section>' + agMioHTML() + revisarHTML() + logrosHTML() + mandarHTML();
   if (!keys.length) return h + empty(t.emptySaved, t.emptySavedBody, '<button type="button" class="btn primary" data-go="explorar">' + icon('grid', 'sm') + esc(t.exploreTitle) + '</button>');
   var ids = planIds();
   h += ids.length >= 2 ? '<section class="sec"><h2>' + esc(t.yourPlan) + '</h2><p class="muted">' + esc(t.planBody(ids.length)) + '</p><div class="minimap map">' + mapSVG({ stops: ids, crop: cropFor(ids, 110), label: t.yourPlan }) + '<span class="note">' + esc(t.mapNote) + '</span></div>' +
@@ -5396,7 +5647,7 @@ function render(opts) {
   ['es', 'en'].forEach(function (l) { document.getElementById('lang-' + l).setAttribute('aria-pressed', String(S.lang === l)); });
   if (SOLO_AGENTE[v] && !BETA_ON) v = S.view = 'inicio';
   var sos = document.getElementById('sos'); sos.hidden = !PREVIEW; sos.innerHTML = icon('alert', 'sm') + '<span class="sos-txt">' + esc(t.sos) + '</span>';
-  var pb = document.getElementById('perfil-btn'); if (pb) { var pa = perfilActual(); pb.textContent = pa.nombre.charAt(0).toUpperCase(); pb.setAttribute('aria-label', Z().pfAbrir(pa.nombre)); pb.title = pa.nombre; }
+  var pb = document.getElementById('perfil-btn'); if (pb) { var pa = perfilActual(); if (USUARIO === 'p0' && !(BETA_ON && !LIBRE)) pb.innerHTML = icon('user'); else pb.textContent = pa.nombre.charAt(0).toUpperCase(); pb.setAttribute('aria-label', Z().pfAbrir(pa.nombre)); pb.title = pa.nombre; }
   nivelPintar(); cintaPintar();
   var tbs = document.getElementById('tabs'); if (tbs) document.documentElement.style.setProperty('--tabs-h', tbs.offsetHeight + 'px');
   var ver = document.getElementById('ver'); ver.textContent = VERSION.replace(/^nAIhual ([0-9.]+).*$/, '$1'); ver.setAttribute('aria-label', (S.lang === 'en' ? 'Version ' : 'Versión ') + ver.textContent);
@@ -5424,7 +5675,7 @@ function render(opts) {
   if (hojaScroll) main.querySelector('.hoja-mas').scrollTop = hojaScroll;
   document.body.classList.toggle('en-mapa', v === 'inicio');
   var tb = document.querySelector('.topbar'); if (tb) document.documentElement.style.setProperty('--top-h', tb.offsetHeight + 'px');
-  if (v === 'inicio') { mvAjusta(); requestAnimationFrame(mvAjusta); brBotones(); }
+  if (v === 'inicio') { mvAjusta(); requestAnimationFrame(mvAjusta); }
   if (v === 'campo') { mountCampo(); if (CAMPO.caminata) pantallaEncendida(true); } else gpsApagar();
   if (onGuia && opts.scroll) { var msgs = main.querySelectorAll('.msg'); var target = msgs[Math.max(0, msgs.length - 2)]; if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   fuiBar();
@@ -5534,7 +5785,6 @@ var ACTIONS = [
   ['data-dibujar', function () { MV.dibujando = !MV.dibujando; MV.toque = null; MV.sel = ''; DIB = null; MV.lista = false; tick(); render({ keep: true }); }],
   ['data-dibujo-deshacer', function () { DIBUJO.pop(); dibujoGuardar(); render({ keep: true }); }],
   ['data-dibujo-borrar', function () { if (window.confirm(Z().dbBorrarSeguro)) { DIBUJO = []; dibujoGuardar(); render({ keep: true }); } }],
-  ['data-br-fijar', function () { brFijar(); }],
   ['data-casa', function () { if (!CASA) { casaDialogo(); return; } MV.casaVer = !MV.casaVer; tick(); render({ keep: true }); }],
   ['data-casa-gps', function () { casaGps(); }],
   ['data-casa-tocar', function () { casaTocarModo(); }],
@@ -5548,8 +5798,23 @@ var ACTIONS = [
   ['data-sol-abrir', function () { solDialogo(); }],
   ['data-sol-ok', function (v) { solAprobar(v); }],
   ['data-sol-ver', function (v) { var it = ENTRADA.items.filter(function (x) { return x._id === v; })[0]; closeDialog(); if (!it) return; MV.solVer = v; MV.agente = false; var m = it.pts[Math.floor(it.pts.length / 2)], q = puntoMapa(m[0], m[1]); if (q) centrarMapa(q, 2.4); if (S.view !== 'inicio') nav('inicio', { tab: true }); else render({ keep: true }); }],
-  ['data-br-bloquear', function () { brBloquear(); }],
-  ['data-perfil-abrir', function () { openDialog(perfilesHTML()); }],
+  ['data-perfil-abrir', function () { openDialog(menuPerfilHTML()); }],
+  ['data-pf-perfiles', function () { openDialog(perfilesHTML()); }],
+  ['data-bienv-otra', function () { closeDialog(); bienvAbrir(0); }],
+  ['data-bienv-sig', function (v) { bienvAbrir(+v); }],
+  ['data-bienv-saltar', function () { bienvFin(false); }],
+  ['data-bienv-grupo', function (v) { BIENV.grupo = v; bienvAbrir(2); }],
+  ['data-bienv-perfil', function (v) { S.perfiles = v ? [v] : []; persist(); var ya = null; try { ya = localStorage.getItem('naihual.bienvenida'); } catch (e) {} if (ya) { closeDialog(); render({ keep: true }); } else bienvAbrir(3); }],
+  ['data-bienv-casa', function () { bienvFin(true); }],
+  ['data-bienv-lang', function (v) { S.lang = v === 'en' ? 'en' : 'es'; persist(); bienvAbrir(BIENV.paso); }],
+  ['data-faq-q', function (v) { faqPreguntar(v); }],
+  ['data-rev', function (v) { revisarResponder(v); }],
+  ['data-tuto-sig', function () { tutoPaso(TUTO.paso + 1); }],
+  ['data-tuto-fin', function () { tutoPaso(99); }],
+  ['data-tema-usar', function (v) { temaUsar(v); }],
+  ['data-pf-agente', function () { closeDialog(); nav('agente'); }],
+  ['data-pin-estuve', function (v) { var it = pinesList().filter(function (x) { return x._id === v; })[0]; if (it) openDialog(pinForm2(it.lat, it.lng, 'pin:' + v)); }],
+  ['data-pin-otro', function (v) { var it = pinesList().filter(function (x) { return x._id === v; })[0]; if (it) openDialog(pinForm2(it.lat, it.lng, '', it.nombre)); }],
   ['data-perfil-usar', function (v) { perfilUsar(v); }],
   ['data-dlg-cerrar', function () { closeDialog(); }],
   ['data-modo', function (v) { MV.modo = v === 'juego' ? 'juego' : 'abierto'; try { localStorage.setItem(MODO_LS, MV.modo); } catch (e) {} MV.sel = ''; tick(); render({ keep: true }); }],
@@ -5561,7 +5826,7 @@ var ACTIONS = [
   ['data-cerca-abrir', function () { mapaCerca(true); }],
   ['data-mv-cerrar', function () { if (MV.sel) mvEncender(MV.sel); }],
   ['data-toque-cerrar', function () { MV.toque = null; MV.msg = ''; tick(); render({ keep: true }); }],
-  ['data-herr-min', function () { HERR.min = !HERR.min; try { localStorage.setItem('naihual.herr.min', HERR.min ? '1' : ''); } catch (e) {} render({ keep: true }); }],
+  ['data-herr-min', function () { HERR.pref = !herrMin(); try { localStorage.setItem('naihual.herr.min', HERR.pref ? '1' : '0'); } catch (e) {} render({ keep: true }); }],
   ['data-gestos', function () { openDialog(gestosHTML()); }],
   ['data-pin2', function (v, e, el) { if (el.type !== 'submit') pinGuardar2(el.closest('form'), v); }],
   ['data-vineta', function (v, e, el) { vinetaPoner(el.closest('form').querySelector('[data-vinetas]')); }],

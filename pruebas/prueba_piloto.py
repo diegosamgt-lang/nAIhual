@@ -25,6 +25,17 @@ import urllib.error
 from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
+from playwright.sync_api import Browser as _Browser
+
+# 5.13: la bienvenida sale la primera vez. Las pruebas de siempre la dan por vista; la suya usa sin_bienvenida=False.
+_nc_orig = _Browser.new_context
+def _nc_con_bienvenida(self, *a, **k):
+    vista = k.pop('sin_bienvenida', True)
+    c = _nc_orig(self, *a, **k)
+    if vista:
+        c.add_init_script("try { if (!localStorage.getItem('naihual.bienvenida')) localStorage.setItem('naihual.bienvenida', '1'); } catch (e) {}")
+    return c
+_Browser.new_context = _nc_con_bienvenida
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'app')
@@ -376,10 +387,7 @@ def main():
         page.click('[data-marca-aqui]'); page.wait_for_timeout(200)
         traz = page.evaluate("JSON.parse(localStorage.getItem('naihual.trazo') || '[]').length")
         check(M + ' 5.0 «Estoy aquí» deja tu punto ahí y lo suma a tu camino (guardado solo en el teléfono)', page.inner_text('[data-donde-txt]') == m1 and page.locator('#mv-yo').count() == 1 and traz == 1 and page.locator('.mv-trazo-p').count() == 1, [page.inner_text('[data-donde-txt]'), traz])
-        check(M + ' 5.0 La brújula de volcanes está arriba con «Fijar» y «Bloquear», y Agua y Fuego en su rumbo', page.locator('[data-horizonte] [data-br-fijar]').count() == 1 and page.locator('[data-br-bloquear]').count() == 1 and page.locator('[data-horizonte] [data-rumbo]').count() >= 2)
-        page.click('[data-br-bloquear]')
-        check(M + ' 5.0 «Bloquear» deja el mapa quieto y se puede soltar (con transición suave)', page.locator('[data-br-bloquear][aria-pressed="true"]').count() == 1 and page.locator('.mv-giro.suave').count() == 1)
-        page.click('[data-br-bloquear]')
+        check(M + ' 5.13 Limpieza: en el visor también la brújula es la cinta (sin «Fijar» ni «Bloquear» viejos)', page.locator('[data-hz-cinta]').count() == 1 and page.locator('[data-br-fijar], [data-br-bloquear]').count() == 0)
         # --- 5.1: el mapa sin caja cerrada y «Dibujar calle» con el dedo ---
         check(M + ' 5.3 El fondo no dibuja calles sin datos', page.locator('.mapa-app .mv-niebla, .mapa-app .mv-tramo').count() == 0 and page.locator('.mapa-cobertura').is_visible())
         page.click('[data-dibujar]'); page.wait_for_timeout(150)
@@ -400,8 +408,16 @@ def main():
         page.once('dialog', lambda d: d.accept()); page.click('[data-dibujo-borrar]'); page.wait_for_timeout(150)
         check(M + ' 5.1 Borrar mis calles las quita', page.locator('.mv-dibujo').count() == 0 and page.evaluate("JSON.parse(localStorage.getItem('naihual.dibujo') || '[]').length") == 0)
         page.click('[data-hoja-toggle]')
+        check(M + ' 5.13 Al visitante nuevo el círculo no le muestra la letra de nadie', page.locator('#perfil-btn svg').count() == 1 and page.locator('#perfil-btn').inner_text().strip() == '')
         page.click('[data-perfil-abrir]')
-        check(M + ' 5.0 La bolita de arriba abre 5 perfiles de prueba (sin cuentas)', page.locator('[data-perfil-usar]').count() == 5 and page.locator('[data-perfil-usar][aria-pressed="true"]').count() == 1)
+        mp = page.inner_text('[data-menu-perfil]') if page.locator('[data-menu-perfil]').count() else ''
+        check(M + ' 5.13 El círculo del perfil abre el menú: cómo estás en Antigua, colores, «Soy agente» explicado, bienvenida y perfiles', 'Cómo estás en Antigua' in mp and page.locator('[data-tema-usar]').count() == 3 and page.locator('[data-bienv-otra]').count() == 1, mp[:200])
+        page.click('[data-tema-usar="dark"]')
+        check(M + ' 5.13 Colores: elegir «Oscuro» lo pone y se recuerda', page.evaluate("document.documentElement.getAttribute('data-theme')") == 'dark' and page.evaluate("localStorage.getItem('naihual.tema')") == 'dark')
+        page.click('[data-tema-usar="auto"]')
+        page.click('[data-pf-perfiles]')
+        nombres = [page.locator('[data-perfil-usar]').nth(i).inner_text() for i in range(page.locator('[data-perfil-usar]').count())]
+        check(M + ' 5.13 Perfiles de este teléfono: Visitante, Diego, Gaby, Agente 1 y Agente 2', page.locator('[data-perfil-usar]').count() == 5 and page.locator('[data-perfil-usar][aria-pressed="true"]').count() == 1 and all(any(n in x for x in nombres) for n in ('Visitante', 'Diego', 'Gaby', 'Agente 1', 'Agente 2')), nombres)
         page.fill('[data-bform="perfil"] input[name="nombre"]', 'Diego prueba'); page.click('[data-bform="perfil"] button[type="submit"]'); page.wait_for_timeout(150)
         check(M + ' 5.0 El perfil se puede renombrar en el teléfono', page.locator('#perfil-btn').get_attribute('title') == 'Diego prueba')
         abrir_cerca(page); page.click('[data-donde-ref="catedral"]')
@@ -493,19 +509,6 @@ def main():
         pm.wait_for_timeout(350)
         pm.locator('[data-donde]').tap(); pm.wait_for_function("() => !document.querySelector('[data-donde][aria-busy]')")
         check(M + ' 5.2 Después de explorar, volvés a tu punto con un toque', punto_visible())
-        pm.evaluate("() => { Object.defineProperty(DeviceOrientationEvent, 'requestPermission', {value: () => Promise.resolve('granted')}); }")
-        pm.click('[data-br-fijar]')
-        rumbo = """grados => {
-            const e = new Event('deviceorientation');
-            Object.defineProperty(e, 'webkitCompassHeading', {value: grados});
-            window.dispatchEvent(e);
-        }"""
-        pm.evaluate(rumbo, 145)
-        antes = pm.locator('[data-rumbo]').evaluate_all('refs => refs.map(e => e.getBoundingClientRect().left)')
-        giro = pm.locator('.mv-giro').evaluate('e => e.style.transform')
-        pm.evaluate(rumbo, 225)
-        despues = pm.locator('[data-rumbo]').evaluate_all('refs => refs.map(e => e.getBoundingClientRect().left)')
-        check(M + ' 5.2 Al usar la brújula, el mapa gira y el paisaje queda fijo', antes == despues and giro != pm.locator('.mv-giro').evaluate('e => e.style.transform'))
         cm.close()
         # --- Descubrir: las fotos grandes, lo que hay y las playlists ---
         page.click('[data-tab="descubrir"]')
@@ -534,7 +537,7 @@ def main():
         check(M + ' Sin Aliados Fundadores ni Q250', 'Q250' not in page.inner_text('main') and 'Aliados' not in page.inner_text('main'))
         # --- Mío: perfil y guardados ---
         page.click('[data-tab="guardados"]')
-        check(M + ' Mío: «¿Cómo venís a Antigua?» con 3 perfiles, sin agente', page.locator('[data-perfil]').count() == 3 and 'Agente' not in page.inner_text('[data-perfil-pick]'))
+        check(M + ' Mío: «¿Cómo venís a Antigua?» con los 6 perfiles, sin agente', page.locator('[data-perfil]').count() == 6 and 'Agente' not in page.inner_text('[data-perfil-pick]'))
         page.click('[data-perfil="mochilero"]'); page.click('[data-tab="descubrir"]')
         check(M + ' Perfil «Viajo con poco»: primero su playlist, marcada «Para vos», sin esconder las otras', page.locator('.route-card').first.get_attribute('data-route') == 'tanque' and page.locator('.route-card').count() == N_PLAYLISTS and page.locator('.fplay').first.locator('[data-para-vos]').count() == 1)
         page.click('[data-tab="guardados"]'); page.click('[data-perfil="mochilero"]'); page.click('[data-perfil="local"]')
@@ -869,7 +872,7 @@ def main():
         a = page.inner_text('main')
         check(M + ' Aprendizaje: «Diseño futuro / no activo» y «Datos ficticios de demostración»', 'Diseño futuro / no activo' in a and 'Datos ficticios de demostración' in a)
         page.click('[data-demo-fb="si"]')
-        check(M + ' La demo «¿Te sirvió?» no guarda nada', 'no se guardó ni se envió nada' in page.inner_text('main') and page.evaluate('Object.keys(localStorage).every(k => k === "naihual.app1" || k === "naihual.beta" || k === "naihual.aprendido" || k === "naihual.fuiste" || k === "naihual.widgets" || k === "naihual.home" || k === "naihual.trazo" || k === "naihual.dibujo" || k === "naihual.perfil.nombres" || k === "naihual.modo" || k === "naihual.juego")'))
+        check(M + ' La demo «¿Te sirvió?» no guarda nada', 'no se guardó ni se envió nada' in page.inner_text('main') and page.evaluate('Object.keys(localStorage).every(k => k === "naihual.app1" || k === "naihual.beta" || k === "naihual.aprendido" || k === "naihual.fuiste" || k === "naihual.widgets" || k === "naihual.home" || k === "naihual.trazo" || k === "naihual.dibujo" || k === "naihual.perfil.nombres" || k === "naihual.bienvenida" || k === "naihual.tema" || k === "naihual.modo" || k === "naihual.juego")'))
         page.click('[data-sec="arquitectura"]')
         r = page.inner_text('main')
         check(M + ' Arquitectura: registro de la última respuesta y fuentes del mapa', 'reglas-fijas 3.9' in r and 'Beta' in r and 'Wikivoyage' in r and 'NotebookLM Enterprise' in r)
@@ -1217,7 +1220,7 @@ def main():
         R = '[Roles]'
         # --- Visitante: la app limpia ---
         cv, pv, ev = telefono('visitante')
-        check(R + ' Visitante: barra con «Proponer» (sin «Publicar»), sin taller, sin «Vista interna», con «Soy agente» al pie', barra(pv) == ['Mapa', 'Descubrir', 'Proponer', 'Guía', 'Mío'] and pv.locator('[data-beta-card]').count() == 0 and pv.locator('[data-go="taller"]').count() == 0 and pv.locator('[data-soy-agente]').inner_text().strip() == 'Soy agente', barra(pv))
+        check(R + ' Visitante: barra con «Proponer» (sin «Publicar»), sin taller, sin «Vista interna», con «Soy agente» en el círculo del perfil (5.13)', barra(pv) == ['Mapa', 'Descubrir', 'Proponer', 'Guía', 'Mío'] and pv.locator('[data-beta-card]').count() == 0 and pv.locator('[data-go="taller"]').count() == 0 and pv.locator('[data-soy-agente]').count() == 0 and (pv.click('[data-perfil-abrir]') or True) and pv.locator('[data-menu-perfil] [data-soy-agente]').inner_text().strip() == 'Soy agente' and 'verifica' in pv.inner_text('[data-menu-perfil]') and (pv.click('#dlg [data-close]') or True), barra(pv))
         pv.goto(url + '#beta'); pv.reload(); pv.wait_for_selector('main > *')
         check(R + ' Visitante: el enlace directo al taller (#beta) lo deja en Inicio', pv.locator('.home-top').count() == 1 and pv.locator('[data-beta-where]').count() == 0)
         # --- El primer agente crea la palabra ---
@@ -1231,7 +1234,7 @@ def main():
         pa.wait_for_selector('#tabs [data-publish]')
         k = kv()
         taller(pa)
-        check(R + ' Agente adentro: «+ Publicar» en la barra, taller a la vista y el pie dice quién es', barra(pa) == ['Mapa', 'Descubrir', 'Publicar', 'Guía', 'Mío'] and pa.locator('[data-beta-card]').count() == 1 and pa.locator('[data-soy-agente]').inner_text().strip() == 'Agente: Ana', barra(pa))
+        check(R + ' Agente adentro: «+ Publicar» en la barra, taller a la vista y el círculo dice quién es', barra(pa) == ['Mapa', 'Descubrir', 'Publicar', 'Guía', 'Mío'] and pa.locator('[data-beta-card]').count() == 1 and (pa.click('[data-perfil-abrir]') or True) and '★ Ana' in pa.inner_text('[data-menu-perfil] h2') and pa.locator('[data-menu-perfil] [data-pf-agente]').count() == 1 and (pa.click('#dlg [data-close]') or True), barra(pa))
         check(R + ' El servidor guarda solo la huella de la palabra, nunca la palabra', 'cfg:clave' in k and len(k['cfg:clave'].get('hash', '')) == 64 and 'palabra-secreta-1' not in json.dumps(k), k.get('cfg:clave'))
         # --- El agente publica, anota algo privado y marca «me gustó» ---
         pa.click('#tabs [data-publish]')
@@ -1540,7 +1543,7 @@ def main():
         cb.close(); cc2.close()
         # --- 5.8 · En prueba: brújula manual, calles que se pintan, logros, gestos y «Mandar mi recorrido» ---
         G_ = '[5.8]'
-        check(G_ + ' El visitante ve «Soy agente» en la pantalla del mapa y lo lleva a entrar', pv.locator('[data-ag-mapa]').is_visible() and (pv.click('[data-ag-mapa]') or True) and pv.locator('[data-bform="agente"]').count() == 1)
+        check(G_ + ' 5.13 El visitante entra a «Soy agente» desde el círculo del perfil', (pv.click('[data-perfil-abrir]') or True) and (pv.click('[data-menu-perfil] [data-pf-agente]') or True) and pv.wait_for_selector('[data-bform="agente"]') is not None and pv.locator('[data-bform="agente"]').count() == 1)
         pv.click('[data-tab="inicio"]')
         # Un visitante que caminó (recorrido guardado en su teléfono) lo puede mandar desde «Mío», sin nombre.
         ahora_ms = pv.evaluate('Date.now()')
@@ -1618,9 +1621,9 @@ def main():
         check(G_ + ' 5.12 Tocar el mapa: la × quita el punto; «Estoy aquí» marca la esquina, da su logro y llega al buzón privado', x_ok and (lg3.get('c') or {}).get('esquina', 0) >= 1 and 'esquina1' in (lg3.get('hechos') or {}) and len(mq) >= 1, [x_ok, lg3.get('c'), len(mq)])
         pd8.click('[data-tab="guardados"]'); pd8.wait_for_selector('[data-logros]')
         check(G_ + ' «Mío» muestra el nivel, los puntos y la lista de logros (hechos con ★)', 'Nivel ' in pd8.inner_text('[data-logros]') and pd8.locator('.logro-lista li.hecho').count() >= 4 and pd8.locator('.logro-lista li').count() >= 15)
-        niv = pd8.locator('#perfil-btn .nivel-rombo').get_attribute('data-nivel') if pd8.locator('#perfil-btn .nivel-rombo').count() else ''
+        niv = pd8.locator('#perfil-btn .nivel-fig').get_attribute('data-nivel') if pd8.locator('#perfil-btn .nivel-fig').count() else ''
         tot8 = sum((pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros')).pts") or {}).values())
-        check(G_ + ' 5.9 Puntos por diez (20, 40…): el nivel sale en un rombo bajo el perfil y el aro marca el rango', niv == str(tot8 // 100 + 1) and tot8 >= 100 and pd8.evaluate("document.documentElement.getAttribute('data-rango')") in ('0', '1') and pd8.evaluate("getComputedStyle(document.getElementById('perfil-btn')).boxShadow") != 'none', [niv, tot8])
+        check(G_ + ' 5.13 El nivel sale en una figura bajo el perfil (1–20: rombo de jade) y el aro toma su color', niv == str(tot8 // 100 + 1) and tot8 >= 100 and pd8.locator('#perfil-btn .nivel-fig[data-fig="jade"]').count() == 1 and pd8.evaluate("document.documentElement.getAttribute('data-rango')") == '1' and pd8.locator('[data-figuras] .fig').count() == 6 and pd8.locator('[data-figuras] .fig.on[data-fig-k="jade"]').count() == 1 and pd8.evaluate("getComputedStyle(document.getElementById('perfil-btn')).boxShadow") != 'none', [niv, tot8])
         n_campo = len(kv().get('col:campo', []))
         pd8.click('[data-recorrido-mandar]'); pd8.clock.run_for(3000); pd8.wait_for_timeout(1500)
         rec = [x for x in kv().get('col:campo', []) if str(x.get('caminata', '')).startswith('rec-')]
@@ -1681,12 +1684,76 @@ def main():
         ps.clock.install(); ps.goto(url); ps.wait_for_selector('.home-top'); ps.clock.run_for(5000); ps.wait_for_timeout(1500)
         n0 = len(buzon_get); ps.clock.fast_forward('05:00'); ps.wait_for_timeout(800)
         check(V_ + ' Con la app abierta no revisa el buzón cada minuto (solo al abrir)', n0 >= 1 and len(buzon_get) == n0, [n0, len(buzon_get)])
-        ps.click('[data-tab="guardados"]'); ps.wait_for_selector('.ag-mio [data-soy-agente]')
-        check(V_ + ' «Soy agente» está arriba en «Mío», sin tener que bajar', ps.locator('.ag-mio [data-soy-agente]').is_visible())
+        ps.click('[data-perfil-abrir]'); ps.wait_for_selector('[data-menu-perfil] [data-soy-agente]')
+        check(V_ + ' 5.13 «Soy agente» está en el círculo del perfil, a un toque', ps.locator('[data-menu-perfil] [data-soy-agente]').is_visible())
+        ps.click('#dlg [data-close]')
         ps.click('[data-tab="inicio"]'); ps.wait_for_selector('.home-top')
         ps.evaluate("location.hash = 'agente'"); ps.wait_for_timeout(600)
         check(V_ + ' El enlace #agente abre la entrada aunque la app ya esté abierta', ps.locator('input[type=password]').count() == 1 and not es7, es7)
         cs.close()
+
+        # --- 5.13: la primera vez sale la bienvenida, «¿Cómo estás en Antigua?», la casa y el tutorial de 4 pasos ---
+        B_ = '[5.13 bienvenida]'
+        cw = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, has_touch=True, sin_bienvenida=False); pw13 = cw.new_page(); ew = []
+        pw13.on('pageerror', lambda e: ew.append(str(e)))
+        pw13.route('**/data/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=js('NAIHUAL_CONFIG', dict(PREV, servidor_ia='https://ia.example.test/'))))
+        pw13.route('https://ia.example.test/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'v': 2, 'candado': True, 'agente': False, 'cols': {}})))
+        pw13.goto(url); pw13.wait_for_selector('#dlg [data-bienv="0"]', timeout=8000)
+        b1 = pw13.inner_text('#dlg [data-bienv]')
+        check(B_ + ' Primera vez: bienvenida con la raíz, el puente consciente y el respeto, con idioma', 'directo a la raíz' in b1 and 'puente consciente' in b1 and 'Comé y comprá local' in b1 and pw13.locator('#dlg [data-bienv-lang]').count() == 2 and 'es el puente' in b1 and 'kaqchikel*' in b1, b1[:120])
+        pw13.click('#dlg [data-bienv-lang="en"]'); en1 = pw13.inner_text('#dlg [data-bienv]'); pw13.click('#dlg [data-bienv-lang="es"]')
+        check(B_ + ' La bienvenida cambia a inglés ahí mismo', 'straight to the root' in en1, en1[:80])
+        pw13.click('#dlg [data-bienv-sig="1"]')
+        bv = pw13.inner_text('#dlg [data-bienv]')
+        check(B_ + ' 5.13 Visión: IA con respeto, lo local, lo que viene (sastres, agricultores…) y el botón de emergencia', all(x in bv for x in ('tejer comunidad', 'no inventa', 'sastres', 'agricultores', 'Emergencias')), bv[:200])
+        pw13.click('#dlg [data-bienv-sig="2"]')
+        b2 = pw13.inner_text('#dlg [data-bienv]')
+        check(B_ + ' «¿Cómo estás en Antigua?» en dos grupos, con «Prefiero no decir» y que no se comparte con nadie', pw13.locator('#dlg [data-bienv-grupo]').count() == 2 and 'Prefiero no decir' in b2 and 'no lo compartimos con nadie' in b2, b2[:200])
+        pw13.click('#dlg [data-bienv-grupo="vivo"]')
+        ops = pw13.inner_text('#dlg .bv-ops')
+        check(B_ + ' «Vivo aquí»: soy de Antigua, de Guatemala o de otro país', all(x in ops for x in ('Soy de Antigua', 'Vivo aquí, soy de Guatemala', 'Vivo aquí, soy de otro país')), ops)
+        pw13.click('#dlg [data-bienv-perfil="residente_gt"]')
+        check(B_ + ' Después pregunta dónde te quedás (se puede saltar)', '¿Dónde te quedás?' in pw13.inner_text('#dlg [data-bienv]'))
+        pw13.click('#dlg [data-bienv="3"] [data-bienv-saltar]')
+        pw13.wait_for_selector('.tuto')
+        pasos = []
+        for i in range(5):
+            pasos.append([pw13.inner_text('.tuto'), pw13.evaluate("document.documentElement.getAttribute('data-tuto')")])
+            pw13.click('.tuto [data-tuto-fin]' if i == 4 else '.tuto [data-tuto-sig]'); pw13.wait_for_timeout(250)
+        st = pw13.evaluate("JSON.parse(localStorage.getItem('naihual.app1') || '{}').perfiles")
+        check(B_ + ' Tutorial de 5 pasos: ubicación, íconos, caminar (aro), emergencias y la Guía (IA con lo verificado, aún no al 100 %)', len(pasos) == 5 and 'Mi ubicación' in pasos[0][0] and pasos[0][1] == '1' and 'Caminar' in pasos[2][0] and 'aro' in pasos[2][0] and '1500' in pasos[3][0] and pasos[3][1] == '4' and 'IA' in pasos[4][0] and 'verificado' in pasos[4][0] and '100 %' in pasos[4][0] and pw13.locator('.tuto').count() == 0 and pw13.evaluate("document.documentElement.getAttribute('data-tuto')") is None, pasos)
+        check(B_ + ' El perfil elegido queda guardado (solo en el teléfono) y se ve en «Mío»', st == ['residente_gt'] and (pw13.click('[data-tab="guardados"]') or True) and pw13.locator('[data-perfil="residente_gt"][aria-checked="true"]').count() == 1, st)
+        pw13.reload(); pw13.wait_for_selector('main > *'); pw13.wait_for_timeout(1200)
+        check(B_ + ' No vuelve a salir; se puede ver otra vez desde el círculo del perfil', pw13.locator('#dlg [data-bienv]').count() == 0 and (pw13.click('[data-perfil-abrir]') or True) and (pw13.click('[data-bienv-otra]') or True) and pw13.locator('#dlg [data-bienv="0"]').count() == 1)
+        pw13.keyboard.press('Escape'); pw13.click('[data-tab="guia"]'); pw13.wait_for_selector('[data-faq]')
+        nfaq = pw13.locator('[data-faq-q]').count(); nota = pw13.inner_text('[data-ia-nota]')
+        pw13.click('[data-faq] summary'); pw13.click('[data-faq-q="sos"]'); pw13.wait_for_timeout(300)
+        rsos = pw13.locator('.msg').last.inner_text()
+        pw13.click('[data-faq-q="patrimonio"]'); pw13.wait_for_timeout(300); rhor = pw13.locator('.msg').last.inner_text()
+        pw13.click('[data-faq-q="sirenas"]'); pw13.wait_for_timeout(300); rsir = pw13.locator('.msg').last.inner_text()
+        check(B_ + ' 5.13 Guía: nota «no conectada al 100 %» y 10–20 preguntas de historia de Antigua con su fuente (UNESCO 1979; lo sin fuente oficial con †; emergencias)', 'no está conectada al 100 %' in nota and 10 <= nfaq <= 20 and '1500' in rsos and 'INGUAT' in rsos and '1979' in rhor and 'UNESCO' in rhor and '†' in rsir, [nfaq, rsos[:80], rhor[:80], rsir[-60:]])
+        check(B_ + ' Consola sin errores', not ew, ew)
+        cw.close()
+        # 5.13 · Las calles sin caminar bajan 35 % al mes; el nivel no baja; tope 100 con el círculo de oro
+        cz = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}); pz = cz.new_page()
+        pz.route('**/data/config.js', lambda r: r.fulfill(status=200, content_type='application/javascript; charset=utf-8', body=js('NAIHUAL_CONFIG', dict(PREV, servidor_ia='https://ia.example.test/'))))
+        pz.route('https://ia.example.test/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'v': 2, 'candado': True, 'agente': False, 'cols': {}})))
+        pz.goto(url); pz.wait_for_selector('main > *')
+        pz.evaluate("""() => { const L = window.NAIHUAL_CALLES_REFERENCIA[0], t = Date.now() - 65 * 864e5;
+          localStorage.setItem('naihual.juego', JSON.stringify({ pts: L.map((p, i) => [p[0], p[1], t + i * 1000, i === 0, 5]), desc: {}, tramos: {} }));
+          localStorage.setItem('naihual.logros', JSON.stringify({ hechos: {}, pts: { x: 99999 }, c: {} })); }""")
+        pz.reload(); pz.wait_for_selector('#mv-pintadas-viejas', state='attached'); pz.wait_for_timeout(500)
+        vj = pz.evaluate("[...document.querySelectorAll('#mv-pintadas-viejas path')].map(e => [e.getAttribute('data-meses'), e.style.opacity, (e.getAttribute('d') || '').length > 10])")
+        fz = pz.evaluate("[document.querySelector('#perfil-btn .nivel-fig') && document.querySelector('#perfil-btn .nivel-fig').getAttribute('data-fig'), document.querySelector('#perfil-btn .nivel-fig') && document.querySelector('#perfil-btn .nivel-fig').getAttribute('data-nivel'), document.documentElement.getAttribute('data-rango')]")
+        check(G_ + ' 5.13 Calles de hace 2 meses se ven al 42 %; el nivel tope es 100 con el círculo de oro (no baja)', vj == [['2', '0.42', True]] and (pz.locator('#mv-pintadas').get_attribute('d') or '') == '' and fz == ['sol', '100', '6'], [vj, fz])
+        # 5.13 · «¿Sigue siendo este lugar?»: un lugar conocido sin visitar hace 2 meses pide confirmación; «Sí, sigue» lo quita y la calle vuelve a brillar
+        pz.evaluate("""() => { const J = JSON.parse(localStorage.getItem('naihual.juego')); J.desc = { parque: 1 }; J.pts.push([14.556786, -90.734022, Date.now() - 65 * 864e5, true, 5]); localStorage.setItem('naihual.juego', JSON.stringify(J)); }""")
+        pz.reload(); pz.wait_for_selector('main > *'); pz.click('[data-tab="guardados"]'); pz.wait_for_timeout(400)
+        rv = pz.locator('[data-revisar]').count() and pz.inner_text('[data-revisar]') or ''
+        if rv: pz.click('[data-rev^="si:"]'); pz.wait_for_timeout(300)
+        rv2 = pz.locator('[data-revisar]').count(); rvs = pz.evaluate("JSON.parse(localStorage.getItem('naihual.revisa') || '{}')")
+        check(G_ + ' 5.13 «¿Sigue siendo este lugar?» sale en Mío con Sí, sigue · Cambió · No sé; al confirmar se quita y queda guardado', '¿Sigue siendo este lugar?' in rv and 'Sí, sigue' in rv and 'Cambió' in rv and rv2 == 0 and any(v.get('r') == 'si' for v in rvs.values()), [rv[:120], rv2, rvs])
+        cz.close()
 
         # =============== E. Beta con la base de datos del visor (simulada) ===============
         ctx = browser.new_context(bypass_csp=True, viewport={'width': 390, 'height': 844}, has_touch=True)
