@@ -387,7 +387,7 @@ def main():
         page.click('[data-marca-aqui]'); page.wait_for_timeout(200)
         traz = page.evaluate("JSON.parse(localStorage.getItem('naihual.trazo') || '[]').length")
         check(M + ' 5.0 «Estoy aquí» deja tu punto ahí y lo suma a tu camino (guardado solo en el teléfono)', page.inner_text('[data-donde-txt]') == m1 and page.locator('#mv-yo').count() == 1 and traz == 1 and page.locator('.mv-trazo-p').count() == 1, [page.inner_text('[data-donde-txt]'), traz])
-        check(M + ' 5.13 Limpieza: en el visor también la brújula es la cinta (sin «Fijar» ni «Bloquear» viejos)', page.locator('[data-hz-cinta]').count() == 1 and page.locator('[data-br-fijar], [data-br-bloquear]').count() == 0)
+        check(M + ' 5.14 Sin franja de volcanes: queda el botón «Volcán de Agua» y el norte arriba (sin «N» si no gira)', page.locator('[data-hz-cinta]').count() == 0 and page.locator('[data-volcan]').count() == 1 and page.locator('[data-norte]').is_hidden() and page.locator('[data-br-fijar], [data-br-bloquear]').count() == 0)
         # --- 5.1: el mapa sin caja cerrada y «Dibujar calle» con el dedo ---
         check(M + ' 5.3 El fondo no dibuja calles sin datos', page.locator('.mapa-app .mv-niebla, .mapa-app .mv-tramo').count() == 0 and page.locator('.mapa-cobertura').is_visible())
         page.click('[data-dibujar]'); page.wait_for_timeout(150)
@@ -1388,12 +1388,9 @@ def main():
         ca.set_geolocation({'latitude': 14.55656, 'longitude': -90.74670, 'accuracy': 6})
         pa.wait_for_function("() => document.querySelector('#mv-juego').getAttribute('d').includes(' L')")
         pa.click('[data-juego-fin]')
-        check(C_ + ' 5.3 Caminar fuera del centro muestra el recorrido sin mandarlo al buzón',
-              len(campo()) == n_campo and pa.locator('[data-juego-revisar]').is_visible() and pa.locator('.mv-tramo').count() == 0)
-        pa.click('[data-juego-revisar]')
         pa.wait_for_timeout(1800)
-        check(C_ + ' 5.3 Guardar para revisión agrega un borrador privado sin dibujar una calle pública',
-              len(campo()) == n_campo + 1 and pa.locator('.mv-tramo').count() == 0)
+        check(C_ + ' 5.14 Al terminar, la caminata del agente se manda sola como borrador privado (sin botón extra y sin dibujar una calle pública)',
+              len(campo()) == n_campo + 1 and pa.locator('[data-juego-revisar]').count() == 0 and pa.locator('.mv-tramo').count() == 0, [len(campo()), n_campo])
         # El visitante nunca recibe nada del campo
         vistos['visitante'].clear(); pv.goto(url); pv.reload(); pv.wait_for_selector('main > *'); pv.wait_for_timeout(700)
         crudo = ' '.join(b for _, _, _, b in vistos['visitante'])
@@ -1554,21 +1551,26 @@ def main():
         check(G_ + ' El visitante manda su recorrido desde «Mío»: llega a «Por revisar» como calle en espera, sin nombre', len(rv) == 1 and len(rv[0].get('pts', [])) == 3 and pv.locator('[data-recorrido-mandar]').count() == 0, rv)
         pv.click('[data-tab="inicio"]')
         cd8, pd8, ed8 = otro_agente('Dani')
-        check(G_ + ' 5.11 Agente: la brújula es la franja de arriba, que se desliza (sin círculo, sin «Fijar» ni «Bloquear»)', pd8.locator('[data-hz-cinta]').count() == 1 and pd8.locator('[data-br-dial], [data-br-fijar], [data-br-bloquear]').count() == 0 and pd8.locator('[data-hz-ayuda]').count() == 1)
+        check(G_ + ' 5.14 Agente: sin franja de volcanes; botón «Volcán de Agua» con flecha y mapa con el norte arriba', pd8.locator('[data-hz-cinta], [data-br-dial], [data-br-fijar], [data-br-bloquear]').count() == 0 and pd8.locator('[data-volcan]').count() == 1 and 'rotate(0' in (pd8.locator('.mv-giro').get_attribute('style') or '') and pd8.locator('[data-norte]').is_hidden())
         check(G_ + ' Agente: arriba del mapa dice que entraste como agente', 'Dani' in pd8.inner_text('.mv-agente-ok'))
-        cinta = pd8.evaluate("""() => { const c = document.querySelector('[data-hz-cinta]'), r = c.getBoundingClientRect(), ppd = c.clientWidth / 140, y = r.top + 30, x0 = r.left + r.width * 0.8;
-          const ev = (t, x) => c.dispatchEvent(new PointerEvent(t, { pointerId: 41, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
-          ev('pointerdown', x0); for (let k = 1; k <= 10; k++) ev('pointermove', x0 - k * 18.56 * ppd); ev('pointerup', x0 - 185.6 * ppd);
-          const a = document.querySelector('.hz-movil [data-ref="agua"]').getBoundingClientRect();
-          return [document.querySelector('.mv-giro').style.transform, localStorage.getItem('naihual.rumbo'), Math.abs(a.left + a.width / 2 - (r.left + r.width / 2)), document.querySelectorAll('[data-hz-ayuda]').length]; }""")
-        check(G_ + ' 5.11 Deslizar la franja hasta poner el Agua en la raya del centro gira el mapa y se recuerda', abs(float(cinta[1]) + 174.4) < 0.5 and '174.4' in cinta[0] and cinta[2] < 4 and cinta[3] == 0, cinta)
-        pd8.evaluate("localStorage.setItem('naihual.rumbo', '0')")
+        pd8.click('[data-volcan]'); pd8.wait_for_selector('#dlg [data-volcan-info]')
+        check(G_ + ' 5.14 «¿Dónde está el Volcán de Agua?» muestra un dibujo (Agua al sur; Fuego y Acatenango a la derecha) sin alturas inventadas', pd8.locator('#dlg .volcan-dibujo').count() == 1 and 'Acatenango' in pd8.inner_text('#dlg') and ' m ' not in pd8.inner_text('#dlg [data-volcan-info] p'))
+        pd8.click('#dlg [data-close]')
         # Caminar ~100 m por una calle de referencia: se pinta esa calle y saltan los logros.
         cd8.grant_permissions(['geolocation']); pd8.clock.install(); cd8.set_geolocation({'latitude': 14.557281, 'longitude': -90.734217, 'accuracy': 5})
         pd8.goto(url + '?v58'); pd8.wait_for_selector('[data-mv-wrap="inicio"]'); pd8.wait_for_timeout(600)
         pd8.click('[data-juego-ini]'); pd8.clock.run_for(1500); pd8.wait_for_timeout(300)
         for k in range(1, 8):
             pd8.clock.fast_forward('00:05'); cd8.set_geolocation({'latitude': 14.557281 - k * 0.00014, 'longitude': -90.734212, 'accuracy': 5}); pd8.wait_for_timeout(350)
+        giro = pd8.evaluate("[document.querySelector('.mv-giro').style.transform, !document.querySelector('[data-norte]').hidden]")
+        check(G_ + ' 5.14 Al caminar hacia el sur el mapa gira solo hacia donde vas y aparece el botón «N»', '-180' in giro[0] and giro[1], giro)
+        arco = pd8.evaluate("(() => { const a = window.NAIHUAL_LUGARES.find(r => r.id === 'arco'); return a && a.coords ? [a.coords.lat, a.coords.lng] : null; })()")
+        if arco:
+            for k in (2, 1, 0):
+                pd8.clock.fast_forward('01:05' if k == 2 else '00:05'); cd8.set_geolocation({'latitude': arco[0] - k * 0.00012, 'longitude': arco[1], 'accuracy': 5}); pd8.wait_for_timeout(350)
+        hist = pd8.locator('body > .historia-card')
+        check(G_ + ' 5.14 Modo historia: caminando junto al Arco sale una tarjeta corta con su historia y «Más historia»', arco is not None and hist.count() == 1 and 'Arco' in hist.inner_text() and hist.locator('[data-historia-mas]').count() == 1, arco)
+        if hist.count(): pd8.click('body > .historia-card [data-historia-cerrar]')
         lg = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
         d_pint = pd8.locator('#mv-pintadas').get_attribute('d') or ''
         check(G_ + ' Al caminar se pinta la calle de referencia (de esquina a esquina)', d_pint.count('M') >= 1 and len(d_pint) > 40, d_pint[:80])
@@ -1613,21 +1615,28 @@ def main():
         sv8 = pd8.locator('[data-mv-wrap="inicio"] svg'); b8 = sv8.bounding_box()
         sv8.click(position={'x': b8['width'] * 0.5, 'y': b8['height'] * 0.45}); pd8.wait_for_timeout(300)
         x_ok = pd8.locator('[data-toque-cerrar]').count() == 1
+        chips_calle = pd8.locator('[data-calle-marca]').all_inner_texts()
+        pd8.click('[data-calle-marca="bici"]'); pd8.clock.run_for(2000); pd8.wait_for_timeout(900)
+        mc = [x for x in kv().get('col:campo', []) if x.get('clase') == 'calle' and x.get('etiqueta') == 'bici']
+        check(G_ + ' 5.14 Agente: al tocar una calle puede marcar «Ruta de bici», «Sin banqueta» o «Calle irregular»; va al buzón privado con su lugar', chips_calle == ['Ruta de bici', 'Sin banqueta', 'Calle irregular'] and len(mc) == 1 and mc[0].get('lat') and 'Ruta de bici' in pd8.inner_text('#toast'), [chips_calle, mc])
         pd8.click('[data-toque-cerrar]'); pd8.wait_for_timeout(200)
         x_ok = x_ok and pd8.locator('[data-marca-aqui]:visible').count() == 0
         sv8.click(position={'x': b8['width'] * 0.5, 'y': b8['height'] * 0.45}); pd8.wait_for_timeout(300); pd8.click('[data-marca-aqui]'); pd8.clock.run_for(2000); pd8.wait_for_timeout(1200)
         lg3 = pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros') || '{}')")
         mq = [x for x in kv().get('col:campo', []) if x.get('tipo') == 'marca' and x.get('origen') == 'toque']
         check(G_ + ' 5.12 Tocar el mapa: la × quita el punto; «Estoy aquí» marca la esquina, da su logro y llega al buzón privado', x_ok and (lg3.get('c') or {}).get('esquina', 0) >= 1 and 'esquina1' in (lg3.get('hechos') or {}) and len(mq) >= 1, [x_ok, lg3.get('c'), len(mq)])
+        pd8.click('#tabs [data-publish]'); pd8.fill('[data-bform="post"] textarea[name="texto"]', 'Aquí no hay banqueta (prueba)')
+        pd8.click('[data-bform="post"] button[type="submit"]'); pd8.clock.run_for(3000); pd8.wait_for_timeout(1500)
+        nl = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'post' and 'banqueta (prueba)' in (x.get('texto') or '')]
+        check(G_ + ' 5.14 Una nota guarda sola dónde estabas (lo último del GPS)', len(nl) == 1 and abs((nl[0].get('lat') or 0) - 14.5) < 0.2 and nl[0].get('lng'), nl)
+        if pd8.locator('#dlg[open] [data-close]').count(): pd8.click('#dlg [data-close]')
         pd8.click('[data-tab="guardados"]'); pd8.wait_for_selector('[data-logros]')
         check(G_ + ' «Mío» muestra el nivel, los puntos y la lista de logros (hechos con ★)', 'Nivel ' in pd8.inner_text('[data-logros]') and pd8.locator('.logro-lista li.hecho').count() >= 4 and pd8.locator('.logro-lista li').count() >= 15)
         niv = pd8.locator('#perfil-btn .nivel-fig').get_attribute('data-nivel') if pd8.locator('#perfil-btn .nivel-fig').count() else ''
         tot8 = sum((pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros')).pts") or {}).values())
         check(G_ + ' 5.13 El nivel sale en una figura bajo el perfil (1–20: rombo de jade) y el aro toma su color', niv == str(tot8 // 100 + 1) and tot8 >= 100 and pd8.locator('#perfil-btn .nivel-fig[data-fig="jade"]').count() == 1 and pd8.evaluate("document.documentElement.getAttribute('data-rango')") == '1' and pd8.locator('[data-figuras] .fig').count() == 6 and pd8.locator('[data-figuras] .fig.on[data-fig-k="jade"]').count() == 1 and pd8.evaluate("getComputedStyle(document.getElementById('perfil-btn')).boxShadow") != 'none', [niv, tot8])
-        n_campo = len(kv().get('col:campo', []))
-        pd8.click('[data-recorrido-mandar]'); pd8.clock.run_for(3000); pd8.wait_for_timeout(1500)
-        rec = [x for x in kv().get('col:campo', []) if str(x.get('caminata', '')).startswith('rec-')]
-        check(G_ + ' «Mandar mi recorrido» lo sube al buzón privado (nada queda atrapado en el teléfono)', len(rec) >= 1 and len(kv().get('col:campo', [])) > n_campo, len(rec))
+        rec = [x for x in kv().get('col:campo', []) if x.get('tipo') == 'tramo' and x.get('de') == 'Dani']
+        check(G_ + ' 5.14 El recorrido del agente ya subió solo al terminar: en «Mío» no queda nada por mandar (nada atrapado en el teléfono)', len(rec) >= 1 and pd8.locator('[data-recorrido-mandar]').count() == 0, len(rec))
         check(G_ + ' Consola sin errores', not ed8, ed8)
         cd8.close()
         # --- Cambian la palabra: el teléfono con la palabra vieja deja de poder escribir ---
