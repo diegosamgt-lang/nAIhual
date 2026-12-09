@@ -338,3 +338,15 @@ Tu socio de estudio dentro de un panel. Mezcla Asana (tareas y proyectos) con No
   - **Calculadora:** tu tarifa sale de tu meta, tus horas y tus gastos fijos. Calcula por horas de cada fase o un mural (m², ritmo, materiales y andamio), con factores que vos elegís, y compara con lo que ya cobraste.
   - **Proyectos:** «Lo próximo a entregar» en grande, las áreas como títulos, y los pausados y entregados en lista.
   - Pruebas: 206/206 + 31/31.
+- **v16 (2026-12-09)**:
+  - **Prioridades de la semana:** van arriba en Inicio y en Mis tareas. Cada tarea elige a qué prioridad pertenece, y se ve cuál sigue.
+  - **Pendientes abiertos:** marcados con «No olvidar» hasta cerrarlos.
+  - **Dinero → Presupuesto:**
+    - gastos con su frecuencia y si van «a medias»;
+    - ingresos seguros (firmados) y posibles;
+    - impuesto;
+    - deuda con tasa y pago mínimo;
+    - plan de pago con intereses;
+    - una lección 📘 por día.
+  - **Curtis:** ahora es asesor y maestro financiero, estricto, y te encarrila con las prioridades.
+  - **Pruebas:** guardadas en `tablero/pruebas/`, 22/22.

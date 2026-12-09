@@ -1093,6 +1093,53 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
 .calc-comp p { margin: 0; font-size: .92rem; }
 .calc-ref summary { cursor: pointer; font-weight: 600; }
 .calc-intro { margin-top: -10px; }
+
+/* ===================== v16: prioridades, pendientes abiertos, presupuesto ===================== */
+.prio-panel { display: grid; gap: 12px; }
+.prio-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.prio-i { display: flex; gap: 14px; align-items: flex-start; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.prio-i:last-child { border-bottom: 0; }
+.prio-n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-head); font-weight: 650; font-size: 1.05rem; background: var(--surface-2); color: var(--muted); }
+.prio-i.primera .prio-n { background: var(--forest); color: #fff; width: 36px; height: 36px; font-size: 1.2rem; }
+.prio-b { display: grid; gap: 3px; min-width: 0; }
+.prio-t { font-family: var(--f-head); font-size: 1.12rem; font-weight: 620; line-height: 1.2; }
+.prio-i.primera .prio-t { font-size: 1.4rem; }
+.prio-sig { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; text-align: left; font-size: .92rem; }
+.prio-ab { border-left: 3px solid var(--earth); padding: 6px 0 6px 12px; background: color-mix(in srgb, var(--earth) 7%, transparent); border-radius: 0 10px 10px 0; }
+.prio-ab-h { margin: 0 0 4px; display: flex; gap: 6px; align-items: center; font-weight: 650; font-size: .85rem; color: var(--earth-t); }
+.prio-ab ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.prio-ed { justify-self: start; }
+.prio-vacio { display: grid; gap: 10px; justify-items: start; }
+.tblk.g-prio { border-top-color: var(--forest); }
+.trow-m .m-prio { font-weight: 650; color: #fff; background: var(--forest); padding: 1px 9px; border-radius: 99px; font-size: .78rem; }
+.trow-m .m-abierto { color: var(--earth-t); font-weight: 650; }
+.leccion { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--lake) 9%, transparent); border-left: 4px solid var(--lake); font-size: .98rem; }
+.lec-i { flex: none; }
+.presu .sec-h h2 { font-size: 1.25rem; }
+.presu-tabla { display: grid; gap: 6px; margin: 6px 0 10px; }
+.presu-tabla .pr-h, .presu-tabla .pr-f { display: grid; grid-template-columns: minmax(8rem, 1.6fr) minmax(9rem, 1.1fr) minmax(7rem, .9fr) minmax(6.5rem, .8fr) minmax(5.5rem, .7fr) auto; gap: 8px; align-items: center; }
+.presu-tabla .pr-h { font-size: .74rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.presu-tabla input, .presu-tabla select { min-width: 0; width: 100%; box-sizing: border-box; }
+.pr-monto { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 4px; }
+.presu-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.pr-tot { display: flex; justify-content: space-between; border-top: 2px solid var(--ink); padding-top: 8px; font-family: var(--f-head); font-size: 1.15rem; }
+.pr-f.seguro input:first-child { border-left: 3px solid var(--forest); }
+@media (max-width: 760px) {
+  .presu-tabla .pr-h { display: none; }
+  .presu-tabla .pr-f { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .presu-tabla .pr-f > :first-child { grid-column: 1 / -1; }
+}
+.plan-deuda { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--forest) 8%, transparent); color: var(--forest-t); font-weight: 550; }
+.presu-lec summary { cursor: pointer; font-weight: 650; }
+.presu-lec ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+@media (max-width: 760px) { .tb-h .group-h { flex: 1 1 100%; } .tb-ctrl { flex-wrap: wrap; } .tb-ctrl .icon-btn[aria-label^="Angostar"], .tb-ctrl .icon-btn[aria-label^="Ensanchar"] { display: none; } .tb-h > * { min-width: 0; } }
+.tblk { grid-template-columns: minmax(0, 1fr); }
+.prio-sig span { overflow-wrap: anywhere; }
+.prio-panel { grid-template-columns: minmax(0, 1fr); }
+.prio-b { flex: 1 1 0; }
+.prio-t { overflow-wrap: anywhere; }
+.prio-panel .w-link, .prio-panel .w-link span { white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: left; }
+.prio-ab ul { min-width: 0; }
 </style>
 
 <div class="app">
@@ -1680,6 +1727,8 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
     const done = subs.filter((s) => s.hecho).length;
     return [
       urgPill(it.fecha, it.estado),
+      Number(it.prio) > 0 && prioLista()[Number(it.prio) - 1] ? h('span', { class: 'm-prio', title: 'Prioridad de la semana: ' + prioLista()[Number(it.prio) - 1] }, String(it.prio) + ' · ' + prioLista()[Number(it.prio) - 1]) : null,
+      it.abierto ? h('span', { class: 'm-abierto' }, icon('alert', 'sm'), 'No olvidar') : null,
       it.prioridad === 'alta' ? h('span', { class: 'u late' }, icon('flag', 'sm'), 'Alta') : null,
       p ? h('span', { class: 'm-proy', style: '--pc:' + colorDe(p) }, h('span', { class: 'dot', style: 'background:' + colorVar(p.color) }), (p.icono || '') + ' ' + (p.nombre || '')) : null,
       it.estado === 'esperando' && it.con_quien ? h('span', {}, 'a ' + it.con_quien) : null,
@@ -1858,11 +1907,157 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
   function fraseHoy() { if (S.frase && S.frase.fecha === hoy() && S.frase.v15) return S.frase.texto; const l = frasesTodas(); return fraseTxt(l[dayOfYear() % l.length]); }
   // un recordatorio distinto por vista y por día
   function recordatorio(clave) { let n = dayOfYear(); for (const ch of String(clave || '')) n += ch.charCodeAt(0); return RECUERDA[n % RECUERDA.length]; }
+
+  // ================= PRIORIDADES DE LA SEMANA + PENDIENTES ABIERTOS (v16) =================
+  const prioLista = () => (Array.isArray(ajuste('prioridades', [])) ? ajuste('prioridades', []) : []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, 6);
+  const porFecha = (a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999') || (b.prioridad === 'alta') - (a.prioridad === 'alta');
+  const tareasDePrio = (n) => tareas().filter((it) => Number(it.prio) === n && isOpen(it)).sort(porFecha);
+  const abiertos = () => tareas().filter((it) => it.abierto && isOpen(it)).sort(porFecha);
+  function editarPrioridades() {
+    const ta = h('textarea', { rows: '6', 'aria-label': 'Prioridades, una por línea', placeholder: 'Una por línea, la más importante arriba' }, prioLista().join('\n'));
+    const guardar = () => { const l = ta.value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 6); S.ajustes = Object.assign({}, S.ajustes, { prioridades: l }); saveAjustes({ prioridades: l }); hideModal(); renderMain(true); toast('Prioridades guardadas'); };
+    showModal(h('div', { class: 'modal-bg', onclick: (ev) => { if (ev.target === ev.currentTarget) hideModal(); } },
+      h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Prioridades de la semana' }, h('h3', {}, icon('flag'), 'Prioridades de la semana'),
+        h('p', { class: 'hint', text: 'Una por línea, la más importante arriba. Máximo 6; mejor 3 o 4. Después, en cada tarea elegís a cuál pertenece.' }), ta,
+        h('div', { class: 'row-actions', style: 'justify-content:flex-end' }, h('button', { type: 'button', class: 'btn soft', onclick: hideModal }, 'Cancelar'), h('button', { type: 'button', class: 'btn forest', onclick: guardar }, 'Guardar')))), hideModal);
+    ta.focus();
+  }
+  function panelPrioridades(t) {
+    const l = prioLista(); const ab = abiertos();
+    if (!l.length) return h('div', { class: 'prio-vacio' }, h('p', { class: 'w-empty', text: 'Elegí 3 o 4 prioridades para la semana. Curtis te encarrila con ellas.' }), h('button', { type: 'button', class: 'btn forest small', onclick: editarPrioridades }, icon('flag', 'sm'), 'Elegir prioridades'));
+    const fila = (lab, i) => {
+      const n = i + 1; const ts = tareasDePrio(n); const sig = ts[0];
+      return h('li', { class: 'prio-i' + (i === 0 ? ' primera' : '') },
+        h('span', { class: 'prio-n', text: String(n) }),
+        h('div', { class: 'prio-b' }, h('b', { class: 'prio-t', text: lab }),
+          sig ? h('button', { type: 'button', class: 'w-link prio-sig', onclick: () => openItem(sig.id) }, h('span', { text: 'Sigue: ' + (sig.titulo || 'Sin título') }), isDay(sig.fecha) ? urgPill(sig.fecha, sig.estado) : null)
+            : h('span', { class: 'hint', text: 'Sin tareas abiertas. Asigná una desde su detalle.' }),
+          ts.length > 1 && t !== 's' ? h('small', { class: 'hint', text: '+' + (ts.length - 1) + (ts.length === 2 ? ' tarea más' : ' tareas más') }) : null));
+    };
+    return h('div', { class: 'prio-panel' },
+      h('ol', { class: 'prio-lista' }, (t === 's' ? l.slice(0, 1) : l).map(fila)),
+      ab.length && t !== 's' ? h('div', { class: 'prio-ab' }, h('p', { class: 'prio-ab-h' }, icon('alert', 'sm'), 'No olvidar (pendientes abiertos)'), h('ul', {}, ab.map((x) => h('li', {}, h('button', { type: 'button', class: 'w-link', onclick: () => openItem(x.id), text: x.titulo || 'Sin título' }))))) : null,
+      t !== 's' ? h('button', { type: 'button', class: 'btn ghost small prio-ed', onclick: editarPrioridades }, icon('edit', 'sm'), 'Cambiar prioridades') : null);
+  }
+  function presuTexto() {
+    const p = ajuste('presupuesto', null); if (!p) return '';
+    const c = calcPresu(p);
+    return '\n\nSU PRESUPUESTO (Dinero → Presupuesto): gastos de su parte ' + money(Math.round(c.gastos)) + ' al mes; necesita ' + money(Math.round(c.necesita)) + ' (con deuda y colchón); seguro ' + money(Math.round(c.seguro)) + '; posible ' + money(Math.round(c.posible)) + '; deuda total ≈ ' + money(Math.round(c.deudaQ)) + '.';
+  }
+  function prioTexto() {
+    const l = prioLista(); if (!l.length) return '';
+    return '\n\nPRIORIDADES DE LA SEMANA (en orden; si pide algo fuera de esto, avisale en una línea cuál queda pendiente y preguntale si lo anota para después o si de verdad va primero):\n' + l.map((x, i) => (i + 1) + '. ' + x + (tareasDePrio(i + 1).length ? ' → ' + tareasDePrio(i + 1).slice(0, 3).map((t) => t.titulo).join(' · ') : '')).join('\n')
+      + (abiertos().length ? '\nPENDIENTES ABIERTOS (no se olvidan hasta cerrarlos): ' + abiertos().map((x) => x.titulo).join(' · ') : '');
+  }
+
+  // ================= PRESUPUESTO (asesor financiero, v16) =================
+  const CADA = { semana: [52 / 12, 'por semana'], mes: [1, 'al mes'], '2meses': [1 / 2, 'cada 2 meses'], '3meses': [1 / 3, 'cada 3 meses'], año: [1 / 12, 'al año'] };
+  const LECCIONES = [
+    'Lo que se paga cada 2 o 3 meses o cada año se divide entre los meses. Así no te sorprende.',
+    'Solo cuenta como seguro lo que está firmado. Lo demás es posible, no seguro.',
+    'Lo que debés × la tasa mensual = lo que te cobran de intereses cada mes. Pagar solo el mínimo casi no baja la deuda.',
+    'Pagá el mínimo en todas las deudas y todo lo extra a la de mayor interés.',
+    'Primero un colchón chico, después la deuda, después el ahorro grande.',
+    'Cada evento se costea antes de anunciarse: si no deja ganancia con poca gente, no se hace.',
+    'No te negociés solo hacia abajo: presentá tu número con su porqué.',
+  ];
+  function presu() { const p = ajuste('presupuesto', null); return p && typeof p === 'object' ? JSON.parse(JSON.stringify(p)) : { gastos: [], ingresos: [], deudas: [], pagoDeuda: '', colchonMes: '', colchonMeta: '', impuesto: '' }; }
+  function guardarPresu(p) { S.ajustes = Object.assign({}, S.ajustes, { presupuesto: p }); saveAjustes({ presupuesto: p }); }
+  const tcPresu = () => tc() || 7.7;
+  const enQ = (monto, moneda) => (Number(monto) || 0) * (moneda === 'US$' ? tcPresu() : 1);
+  const gastoMes = (g) => enQ(g.monto, g.moneda) * ((CADA[g.cada] || CADA.mes)[0]) * (Number(g.parte) || 1);
+  function calcPresu(p) {
+    const gastos = (p.gastos || []).reduce((s, g) => s + gastoMes(g), 0);
+    const imp = Math.max(0, Number(p.impuesto) || 0) / 100;
+    const neto = (x) => enQ(x.monto, x.moneda) * (x.factura ? 1 - imp : 1);
+    const seguro = (p.ingresos || []).filter((x) => x.seguro).reduce((s, x) => s + neto(x), 0);
+    const posible = (p.ingresos || []).filter((x) => !x.seguro).reduce((s, x) => s + neto(x), 0);
+    const necesita = gastos + (Number(p.pagoDeuda) || 0) + (Number(p.colchonMes) || 0);
+    const deudaQ = (p.deudas || []).reduce((s, d) => s + enQ(d.saldo, d.moneda), 0);
+    return { gastos, seguro, posible, necesita, deudaQ, huecoSeguro: necesita - seguro, huecoTodo: necesita - seguro - posible };
+  }
+  // meses para pagar: mínimo en todas, lo extra a la de mayor tasa (sin tasa = sin intereses, se avisa)
+  function planDeuda(p) {
+    const pago = Number(p.pagoDeuda) || 0; const ds = (p.deudas || []).map((d) => ({ n: d.nombre || 'Deuda', s: enQ(d.saldo, d.moneda), r: Number(d.tasa) > 0 ? Number(d.tasa) / 100 : 0, sinTasa: !(Number(d.tasa) > 0), min: enQ(d.minimo, d.moneda) })).filter((d) => d.s > 0);
+    if (!ds.length || pago <= 0) return null;
+    let mes = 0; let intereses = 0;
+    while (ds.some((d) => d.s > 0.5) && mes < 240) {
+      mes++; ds.forEach((d) => { if (d.s > 0) { const i = d.s * d.r; d.s += i; intereses += i; } });
+      let resto = pago;
+      ds.forEach((d) => { if (d.s > 0) { const m = Math.min(d.s, d.min || 0, resto); d.s -= m; resto -= m; } });
+      [...ds].sort((a, b) => b.r - a.r).forEach((d) => { if (d.s > 0 && resto > 0) { const m = Math.min(d.s, resto); d.s -= m; resto -= m; } });
+      if (resto >= pago && ds.some((d) => d.s > 0.5)) return { nunca: true };
+    }
+    if (mes >= 240) return { nunca: true };
+    return { meses: mes, intereses, sinTasa: ds.some((d) => d.sinTasa), orden: [...ds].sort((a, b) => b.r - a.r)[0] };
+  }
+  function viewPresupuesto() {
+    const p = presu(); const c = calcPresu(p); const plan = planDeuda(p);
+    const set = (fn) => { fn(p); guardarPresu(p); setTimeout(() => renderMain(true), 120); };
+    const inp = (val, onv, attrs) => { const el = h('input', Object.assign({ type: 'text', value: val == null ? '' : val }, attrs || {})); el.addEventListener('change', () => onv(el.value)); return el; };
+    const num = (val, onv, label) => inp(val, (v) => onv(v === '' ? '' : Number(String(v).replace(',', '.')) || 0), { type: 'number', min: '0', step: 'any', inputmode: 'decimal', 'aria-label': label });
+    const sel = (val, opts, onv, label) => { const el = h('select', { 'aria-label': label }, opts.map(([v, l]) => h('option', { value: String(v), selected: String(val) === String(v) ? true : null, text: l }))); el.addEventListener('change', () => onv(el.value)); return el; };
+    const sw = (on, onv, label) => h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(!!on), 'aria-label': label, onclick: () => onv(!on) });
+    const quitar = (lista, i, nombre) => h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Quitar ' + (nombre || 'fila'), onclick: () => confirmar('¿Quitar «' + (nombre || 'esta fila') + '»?', 'Se quita de tu presupuesto.', 'Quitar', () => set((q) => q[lista].splice(i, 1))) }, icon('x', 'sm'));
+    const k = (l, v, s, cls) => h('div', { class: 'kpi ' + (cls || '') }, h('span', { class: 'kpi-k', text: l }), h('b', { class: 'kpi-v', text: v }), s ? h('span', { class: 'kpi-s', text: s }) : null);
+    const leccion = LECCIONES[dayOfYear() % LECCIONES.length];
+    return [
+      h('p', { class: 'leccion' }, h('span', { class: 'lec-i', text: '📘' }), h('span', { text: leccion })),
+      h('div', { class: 'kpis' },
+        k('Gastos al mes (tu parte)', money(Math.round(c.gastos))),
+        k('Necesitás al mes', money(Math.round(c.necesita)), 'gastos + deuda + colchón', 'hero-kpi'),
+        k('Seguro', money(Math.round(c.seguro)), 'solo lo firmado'),
+        k('Te falta (con lo seguro)', money(Math.round(Math.max(0, c.huecoSeguro))), c.huecoSeguro > 0 ? 'hay que conseguirlo' : 'cubierto', c.huecoSeguro > 0 ? 'neg' : ''),
+        k('Si todo lo posible se da', money(Math.round(-c.huecoTodo)), c.huecoTodo > 0 ? 'todavía falta' : 'te sobra', c.huecoTodo > 0 ? 'neg' : '')),
+      h('section', { class: 'card pad presu' },
+        h('div', { class: 'sec-h' }, h('h2', { text: 'Gastos' }), h('span', { class: 'hint', text: 'Se convierte solo a «al mes». «A medias» cuenta la mitad.' })),
+        h('div', { class: 'presu-tabla' },
+          h('div', { class: 'pr-h' }, h('span', { text: 'Qué' }), h('span', { text: 'Monto' }), h('span', { text: 'Cada' }), h('span', { text: 'Quién paga' }), h('span', { class: 'num', text: 'Tu parte al mes' }), h('span')),
+          (p.gastos || []).map((g, i) => h('div', { class: 'pr-f' },
+            inp(g.nombre, (v) => set((q) => { q.gastos[i].nombre = v; }), { 'aria-label': 'Gasto ' + (i + 1) }),
+            h('span', { class: 'pr-monto' }, sel(g.moneda || 'Q', [['Q', 'Q'], ['US$', 'US$']], (v) => set((q) => { q.gastos[i].moneda = v; }), 'Moneda'), num(g.monto, (v) => set((q) => { q.gastos[i].monto = v; }), 'Monto de ' + (g.nombre || 'gasto'))),
+            sel(g.cada || 'mes', Object.entries(CADA).map(([kk, v]) => [kk, v[1]]), (v) => set((q) => { q.gastos[i].cada = v; }), 'Cada cuánto'),
+            sel(String(g.parte || 1), [['1', 'Solo yo'], ['0.5', 'A medias']], (v) => set((q) => { q.gastos[i].parte = Number(v); }), 'Quién paga'),
+            h('b', { class: 'num', text: money(Math.round(gastoMes(g))) }), quitar('gastos', i, g.nombre))),
+          h('div', { class: 'pr-tot' }, h('span', { text: 'Total de tu parte' }), h('b', { class: 'num', text: money(Math.round(c.gastos)) }))),
+        h('button', { type: 'button', class: 'btn ghost small', onclick: () => set((q) => { q.gastos = [...(q.gastos || []), { id: uid(), nombre: '', monto: '', cada: 'mes', moneda: 'Q', parte: 1 }]; }) }, icon('plus', 'sm'), 'Gasto'),
+        (p.gastos || []).some((g) => g.moneda === 'US$') && !tc() ? h('p', { class: 'aviso-txt' }, icon('alert', 'sm'), 'Los dólares se calculan a Q7.70 porque no hay tipo de cambio guardado. Ponelo en Dinero → Resumen.') : null),
+      h('section', { class: 'card pad presu' },
+        h('div', { class: 'sec-h' }, h('h2', { text: 'Ingresos al mes' }), h('span', { class: 'hint', text: 'Seguro = firmado. Factura = se le resta el impuesto.' })),
+        h('div', { class: 'presu-tabla ing' },
+          h('div', { class: 'pr-h' }, h('span', { text: 'De dónde' }), h('span', { text: 'Monto al mes' }), h('span', { text: 'Seguro' }), h('span', { text: 'Factura' }), h('span'), h('span')),
+          (p.ingresos || []).map((x, i) => h('div', { class: 'pr-f' + (x.seguro ? ' seguro' : '') },
+            inp(x.nombre, (v) => set((q) => { q.ingresos[i].nombre = v; }), { 'aria-label': 'Ingreso ' + (i + 1) }),
+            h('span', { class: 'pr-monto' }, sel(x.moneda || 'Q', [['Q', 'Q'], ['US$', 'US$']], (v) => set((q) => { q.ingresos[i].moneda = v; }), 'Moneda'), num(x.monto, (v) => set((q) => { q.ingresos[i].monto = v; }), 'Monto de ' + (x.nombre || 'ingreso'))),
+            sw(x.seguro, (v) => set((q) => { q.ingresos[i].seguro = v; }), 'Seguro: ' + (x.nombre || '')), sw(x.factura, (v) => set((q) => { q.ingresos[i].factura = v; }), 'Con factura: ' + (x.nombre || '')),
+            h('span', { class: 'hint', text: x.seguro ? 'seguro' : 'posible' }), quitar('ingresos', i, x.nombre)))),
+        h('div', { class: 'row-actions' }, h('button', { type: 'button', class: 'btn ghost small', onclick: () => set((q) => { q.ingresos = [...(q.ingresos || []), { id: uid(), nombre: '', monto: '', moneda: 'Q', seguro: false, factura: false }]; }) }, icon('plus', 'sm'), 'Ingreso'),
+          h('label', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, 'Impuesto %', num(p.impuesto, (v) => set((q) => { q.impuesto = v; }), 'Impuesto %')))),
+      h('section', { class: 'card pad presu' },
+        h('div', { class: 'sec-h' }, h('h2', { text: 'Deuda' }), h('span', { class: 'hint', text: 'Total ≈ ' + money(Math.round(c.deudaQ)) })),
+        h('div', { class: 'presu-tabla deu' },
+          h('div', { class: 'pr-h' }, h('span', { text: 'Cuál' }), h('span', { text: 'Saldo' }), h('span', { text: 'Tasa % al mes' }), h('span', { text: 'Pago mínimo' }), h('span'), h('span')),
+          (p.deudas || []).map((d, i) => h('div', { class: 'pr-f' },
+            inp(d.nombre, (v) => set((q) => { q.deudas[i].nombre = v; }), { 'aria-label': 'Deuda ' + (i + 1) }),
+            h('span', { class: 'pr-monto' }, sel(d.moneda || 'Q', [['Q', 'Q'], ['US$', 'US$']], (v) => set((q) => { q.deudas[i].moneda = v; }), 'Moneda'), num(d.saldo, (v) => set((q) => { q.deudas[i].saldo = v; }), 'Saldo de ' + (d.nombre || 'deuda'))),
+            num(d.tasa, (v) => set((q) => { q.deudas[i].tasa = v; }), 'Tasa mensual de ' + (d.nombre || 'deuda')),
+            num(d.minimo, (v) => set((q) => { q.deudas[i].minimo = v; }), 'Pago mínimo de ' + (d.nombre || 'deuda')),
+            h('span', { class: 'hint', text: Number(d.tasa) > 0 ? '≈ ' + money(Math.round(enQ(d.saldo, d.moneda) * Number(d.tasa) / 100)) + ' de interés al mes' : 'falta la tasa' }), quitar('deudas', i, d.nombre)))),
+        h('div', { class: 'row-actions' }, h('button', { type: 'button', class: 'btn ghost small', onclick: () => set((q) => { q.deudas = [...(q.deudas || []), { id: uid(), nombre: '', saldo: '', moneda: 'Q', tasa: '', minimo: '' }]; }) }, icon('plus', 'sm'), 'Deuda'),
+          h('label', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, 'Pago a la deuda al mes (Q)', num(p.pagoDeuda, (v) => set((q) => { q.pagoDeuda = v; }), 'Pago a la deuda al mes')),
+          h('label', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, 'Colchón al mes (Q)', num(p.colchonMes, (v) => set((q) => { q.colchonMes = v; }), 'Colchón al mes')),
+          h('label', { class: 'hint', style: 'display:flex;gap:6px;align-items:center' }, 'Meta del colchón (Q)', num(p.colchonMeta, (v) => set((q) => { q.colchonMeta = v; }), 'Meta del colchón'))),
+        plan ? (plan.nunca ? h('p', { class: 'aviso-txt' }, icon('alert', 'sm'), 'Con ese pago los intereses no dejan bajar la deuda. Hay que pagar más al mes.')
+          : h('p', { class: 'plan-deuda' }, icon('trend', 'sm'), 'Con ' + money(Number(p.pagoDeuda) || 0) + ' al mes terminás en ' + plan.meses + (plan.meses === 1 ? ' mes' : ' meses') + (plan.intereses > 1 ? ', pagando ≈ ' + money(Math.round(plan.intereses)) + ' de intereses' : '') + '.' + (plan.sinTasa ? ' Ojo: falta la tasa de alguna deuda, así que ese cálculo no incluye sus intereses y en la realidad tarda más.' : ''))) : null),
+      h('details', { class: 'card pad presu-lec' }, h('summary', { text: '📘 Lo que vas aprendiendo' }), h('ul', {}, LECCIONES.map((l) => h('li', { text: l })))),
+    ];
+  }
+
   // ================= INICIO CON WIDGETS (chico, mediano, grande; se mueven) =================
   const W_TAM = { s: 'Chico', m: 'Mediano', l: 'Grande' };
-  const W_BASE = [{ id: 'resumen', t: 'm' }, { id: 'citas', t: 'm' }, { id: 'ahora', t: 'l' }, { id: 'aviso', t: 's' }, { id: 'dinero', t: 's' }, { id: 'curtis', t: 'm' }, { id: 'hoy', t: 'l' }, { id: 'entregas', t: 'm' }];
+  const W_BASE = [{ id: 'prio', t: 'l' }, { id: 'resumen', t: 'm' }, { id: 'citas', t: 'm' }, { id: 'ahora', t: 'l' }, { id: 'aviso', t: 's' }, { id: 'dinero', t: 's' }, { id: 'curtis', t: 'm' }, { id: 'hoy', t: 'l' }, { id: 'entregas', t: 'm' }];
   function layoutInicio() {
-    try { const l = JSON.parse(localStorage.getItem('widgets') || 'null'); if (Array.isArray(l) && l.length) return l.filter((w) => WIDGETS[w.id] && W_TAM[w.t]); } catch (e) { /* sin memoria */ }
+    try { let l = JSON.parse(localStorage.getItem('widgets') || 'null'); if (Array.isArray(l) && l.length) { if (!l.some((w) => w.id === 'prio') && localStorage.getItem('prioV16') !== '1') { l = [{ id: 'prio', t: 'l' }, ...l]; localStorage.setItem('widgets', JSON.stringify(l)); } localStorage.setItem('prioV16', '1'); return l.filter((w) => WIDGETS[w.id] && W_TAM[w.t]); } } catch (e) { /* sin memoria */ }
     return W_BASE.map((w) => Object.assign({}, w));
   }
   function guardarLayout(l) { try { localStorage.setItem('widgets', JSON.stringify(l)); } catch (e) { /* sin memoria */ } renderMain(true); }
@@ -1935,6 +2130,7 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
       return h('div', { class: 'nudges' }, inv.slice(0, t === 'l' ? 2 : 1).map((n) => h('button', { type: 'button', class: 'nudge', onclick: n.go }, t !== 's' ? icon(n.icon) : null, n.text)));
     } },
     frase: { titulo: 'Frase', icon: 'quote', render: () => h('p', { class: 'quote w-frase', text: fraseHoy() }) },
+    prio: { titulo: 'Prioridades de la semana', icon: 'flag', render: (t) => panelPrioridades(t) },
   };
   function viewInicio() {
     const lay = layoutInicio(); const ed = !!S.editInicio;
@@ -2136,9 +2332,9 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
   document.body.append(h('button', { type: 'button', id: 'msg-fab', class: 'msg-fab', title: 'Un mensaje para vos', 'aria-label': 'Ver un mensaje positivo', onclick: mostrarMensaje }, icon('heart')));
 
   // bloques de Mis tareas que se mueven (como los widgets de Inicio)
-  const TB_BASE = [{ id: 'antes', w: 'full', v: 'lista' }, { id: 'hoy', w: 'full', v: 'lista' }, { id: 'pronto', w: 'half', v: 'lista' }, { id: 'agenda', w: 'half', v: 'lista' }];
+  const TB_BASE = [{ id: 'prio', w: 'full', v: 'lista' }, { id: 'antes', w: 'full', v: 'lista' }, { id: 'hoy', w: 'full', v: 'lista' }, { id: 'pronto', w: 'half', v: 'lista' }, { id: 'agenda', w: 'half', v: 'lista' }];
   function bloquesTareas() {
-    try { const l = JSON.parse(localStorage.getItem('bloquesTareas') || 'null'); if (Array.isArray(l) && l.length) { const ok = l.filter((b) => TB_BASE.some((x) => x.id === b.id)); TB_BASE.forEach((b) => { if (!ok.some((x) => x.id === b.id)) ok.push(Object.assign({}, b)); }); return ok; } } catch (e) { /* sin memoria */ }
+    try { const l = JSON.parse(localStorage.getItem('bloquesTareas') || 'null'); if (Array.isArray(l) && l.length) { const ok = l.filter((b) => TB_BASE.some((x) => x.id === b.id)); TB_BASE.forEach((b) => { if (!ok.some((x) => x.id === b.id)) { if (b.id === 'prio') ok.unshift(Object.assign({}, b)); else ok.push(Object.assign({}, b)); } }); return ok; } } catch (e) { /* sin memoria */ }
     return TB_BASE.map((b) => Object.assign({}, b));
   }
   function guardarBloques(l) { try { localStorage.setItem('bloquesTareas', JSON.stringify(l)); } catch (e) { /* sin memoria */ } renderMain(true); }
@@ -2183,6 +2379,7 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
       hoy: { titulo: 'Hoy', icon: 'sun', list: hoyL, opts: { add: addRow('Agregar tarea para hoy', { fecha: t }), empty: 'Nada para hoy todavía.' } },
       pronto: { titulo: 'Próximos 3 días', icon: 'hourglass', list: pronto, opts: { add: addRow('Agregar para mañana', { fecha: addDays(t, 1) }), empty: 'Nada en los próximos días.' } },
       agenda: { titulo: 'Tu calendario', icon: 'calendar' },
+      prio: { titulo: 'Prioridades de la semana', icon: 'flag' },
     };
     const lay = bloquesTareas().filter((b) => b.id !== 'antes' || antes.length);
     const all = bloquesTareas();
@@ -2203,6 +2400,7 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
       let body = null;
       if (abierto) {
         if (b.id === 'agenda') body = agenda(7);
+        else if (b.id === 'prio') body = panelPrioridades('l');
         else if ((b.v || 'lista') === 'tarjetas') body = [viewTarjetas(d.list), d.opts.add ? h('ul', { class: 'rows' }, d.opts.add) : null];
         else { const rows = d.list.flatMap((it) => taskRow(it, Object.assign({ showProj: true, selec: true }, d.opts))); if (d.opts.add) rows.push(d.opts.add); body = rows.length ? h('ul', { class: 'rows' }, rows) : h('p', { class: 'empty', text: d.opts.empty || 'Nada aquí.' }); }
       }
@@ -2602,6 +2800,8 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
       const candidatos = tareas().filter((x) => x.id !== id && !x.padre && x.proyecto === (it.proyecto || '') && x.estado !== 'listo');
       if (!hijos(id).length && (candidatos.length || it.padre)) { const dSel = h('select', {}, h('option', { value: '', text: '— Ninguna: es tarea principal —' }), candidatos.map((x) => h('option', { value: x.id, selected: x.id === it.padre ? true : null, text: x.titulo || 'Sin título' }))); dSel.addEventListener('change', () => { const par = item(dSel.value); patchItem(id, par ? { padre: par.id, seccion: par.seccion || it.seccion || '' } : { padre: '' }); toast(par ? 'Ahora está dentro de «' + par.titulo + '»' : 'Volvió a ser tarea principal'); }); props.push(prop('right', 'Dentro de', dSel)); }
       if (p && Array.isArray(p.secciones) && p.secciones.length && !it.padre) props.push(prop('list', 'Sección', bindField(h('select', {}, p.secciones.map((s) => h('option', { value: s.id, selected: s.id === it.seccion ? true : null, text: s.nombre }))), id, 'seccion')));
+      if (prioLista().length || it.prio) { const prSel = h('select', { 'aria-label': 'Prioridad de la semana' }, h('option', { value: '', text: '— Ninguna —' }), prioLista().map((l, i) => h('option', { value: String(i + 1), selected: Number(it.prio) === i + 1 ? true : null, text: (i + 1) + ' · ' + l }))); prSel.addEventListener('change', () => patchItem(id, { prio: prSel.value ? Number(prSel.value) : '' }).then(() => { renderMain(); })); props.push(prop('target', 'Prioridad de la semana', prSel)); }
+      props.push(h('div', { class: 'prop' }, h('span', {}, icon('alert', 'sm'), 'Pendiente abierto'), h('label', { class: 'qa' }, h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(!!it.abierto), 'aria-label': 'Pendiente abierto: no se olvida hasta cerrarlo', onclick: () => patchItem(id, { abierto: !it.abierto }).then(() => setTimeout(() => { renderDrawer(true); renderMain(); }, 40)) }), h('span', { class: 'hint', text: 'No se olvida hasta cerrarlo' }))));
       props.push(prop('flag', 'Prioridad', bindField(h('select', {}, h('option', { value: '', text: 'Normal' }), h('option', { value: 'alta', selected: it.prioridad === 'alta' ? true : null, text: 'Alta' })), id, 'prioridad')));
       props.push(prop('users', it.estado === 'esperando' ? 'Esperando a' : 'Con / para', bindField(h('input', { type: 'text', value: it.con_quien || '', placeholder: it.estado === 'esperando' ? '¿A quién esperás?' : 'Persona o cliente' }), id, 'con_quien')));
       props.push(h('div', { class: 'prop' }, h('span', {}, icon('tag', 'sm'), 'Etiquetas'), tagPicker(it.etiquetas, (next) => patchItem(id, { etiquetas: next }).then(() => setTimeout(() => renderDrawer(true), 30)))));
@@ -2736,7 +2936,9 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
       + '- Cuando hay terceros (socios, proveedores, colaboradores), separá bien quién hace qué y quién cobra qué. Cada quien cobra lo suyo y se suma.\n'
       + '- Respuestas cortas. Pero cuando te pida un documento (cotización, descripción, mensaje), escribilo completo, bien redactado y listo para usar.\n'
       + '- Cerrá con un siguiente paso solo si aporta algo nuevo.\n'
-      + '- No inventes datos. Si una de tus herramientas puede hacer lo que pide, usala: nunca digas que no podés algo que tus herramientas hacen.\n' + limitesTexto();
+      + '- No inventes datos. Si una de tus herramientas puede hacer lo que pide, usala: nunca digas que no podés algo que tus herramientas hacen.\n'
+      + '- ENCARRILAR: él se va por otras ramas. Si lo que pide no está en sus prioridades de la semana, decíselo en una línea y preguntale si lo anotás para después o si de verdad va primero.\n'
+      + '- ASESOR Y MAESTRO FINANCIERO: estricto, no complaciente. Separá lo seguro (firmado) de lo posible. Revisá sumas, impuestos e intereses. Nunca inventes números: si falta un dato, pedilo. Explicá corto, en viñetas, y dejá 1 lección simple que empiece con 📘.\n' + limitesTexto() + prioTexto() + presuTexto();
   }
   const lineaTarea = (x) => '- ' + (x.titulo || 'Sin título') + ' [' + x.estado + (x.fecha ? ', ' + x.fecha : '') + (x.con_quien ? ', ' + x.con_quien : '') + (x.prioridad === 'alta' ? ', prioridad alta' : '') + ']';
   function memoriaTexto() {
@@ -3700,12 +3902,12 @@ body.menu-izq .msg-burbuja { bottom: 78px; }
   }
   function viewPrecios() {
     if (S.cotId && S.cotDraft) return editorCot();
-    const tabs = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ver' }, [['resumen', 'Resumen', 'trend'], ['cotizaciones', 'Cotizaciones', 'receipt'], ['facturas', 'Facturas', 'book'], ['catalogo', 'Catálogo', 'list'], ['calculadora', 'Calculadora', 'sliders'], ['gastos', 'Gastos', 'clock']].map(([k, l, ic]) => h('button', { type: 'button', 'aria-pressed': String(S.precioTab === k), onclick: () => { S.precioTab = k; renderMain(true); } }, icon(ic, 'sm'), l)));
+    const tabs = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ver' }, [['resumen', 'Resumen', 'trend'], ['cotizaciones', 'Cotizaciones', 'receipt'], ['facturas', 'Facturas', 'book'], ['catalogo', 'Catálogo', 'list'], ['presupuesto', 'Presupuesto', 'target'], ['calculadora', 'Calculadora', 'sliders'], ['gastos', 'Gastos', 'clock']].map(([k, l, ic]) => h('button', { type: 'button', 'aria-pressed': String(S.precioTab === k), onclick: () => { S.precioTab = k; renderMain(true); } }, icon(ic, 'sm'), l)));
     const head = h('div', { class: 'page-h' }, h('div', {}, h('p', { class: 'kicker', text: 'Cuánto cobrás, cuánto te deben y cuánto gastás' }), h('h1', { text: 'Dinero' })),
       h('div', { class: 'row-actions' }, S.mcp ? h('button', { type: 'button', class: 'btn soft', disabled: S.zohoLeyendo ? true : null, title: 'Leer cotizaciones y facturas de Zoho (solo lectura)', onclick: actualizarDinero }, icon('refresh', 'sm' + (S.zohoLeyendo ? ' girando' : '')), S.zohoLeyendo || 'Actualizar con Zoho') : null,
         h('button', { type: 'button', class: 'btn ghost', title: 'Una propuesta rápida; la cotización final se hace en Zoho', onclick: () => nuevaCotizacion({ lineas: [{ id: uid(), tipo: 'titulo', texto: 'Propuesta' }] }) }, icon('receipt', 'sm'), 'Propuesta rápida')));
     const t = S.precioTab;
-    return [head, h('div', { class: 'scroll-x' }, tabs), t === 'cotizaciones' ? [viewCotsZoho(), S.cotizaciones.length ? h('section', {}, h('div', { class: 'sec-h' }, h('h2', { text: 'Propuestas rápidas (Curtis)' }), h('span', { class: 'hint', text: 'No son la cotización final' })), listaCots()) : null] : t === 'catalogo' ? catalogo() : t === 'calculadora' ? viewCalculadora() : t === 'facturas' ? viewFacturas() : t === 'gastos' ? viewGastos() : viewResumenDinero()];
+    return [head, h('div', { class: 'scroll-x' }, tabs), t === 'cotizaciones' ? [viewCotsZoho(), S.cotizaciones.length ? h('section', {}, h('div', { class: 'sec-h' }, h('h2', { text: 'Propuestas rápidas (Curtis)' }), h('span', { class: 'hint', text: 'No son la cotización final' })), listaCots()) : null] : t === 'catalogo' ? catalogo() : t === 'presupuesto' ? viewPresupuesto() : t === 'calculadora' ? viewCalculadora() : t === 'facturas' ? viewFacturas() : t === 'gastos' ? viewGastos() : viewResumenDinero()];
   }
   function catalogo() {
     const list = [...S.servicios].sort((a, b) => grupoDe(a).localeCompare(grupoDe(b)) || (a.creado || 0) - (b.creado || 0));
