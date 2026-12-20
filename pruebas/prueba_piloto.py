@@ -76,9 +76,18 @@ def abrir_cerca(pg):
 
 def taller(pg):
     """Abre las herramientas de agente desde el panel del mapa."""
-    if pg.locator('[data-ag-tools]').count() == 0 and pg.locator('[data-ag-panel]').count():
-        abrir_cerca(pg)
+    if pg.locator('#dlg[open] [data-ag-tools]').count() == 0 and pg.locator('[data-ag-panel]').count():
+        if pg.locator('[data-cerca-cerrar]').is_visible(): pg.click('[data-cerca-cerrar]')
         pg.click('[data-ag-panel]'); pg.wait_for_selector('[data-ag-tools]')
+
+
+def acercar(pg, veces=1):
+    """Doble toque en el centro del mapa (en el teléfono no hay botones + y −)."""
+    for _ in range(veces):
+        pg.evaluate("""() => { const sv = document.querySelector('[data-mv-wrap="inicio"] svg'), r = sv.getBoundingClientRect(), x = r.left + r.width * 0.5, y = r.top + r.height * 0.45;
+          const ev = (t, id) => sv.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: true }));
+          ev('pointerdown', 61); ev('pointerup', 61); ev('pointerdown', 62); ev('pointerup', 62); }""")
+        pg.wait_for_timeout(450)
 
 
 def check(name, ok, detail=''):
@@ -353,10 +362,10 @@ def main():
         alto = page.evaluate("() => [document.documentElement.scrollHeight, innerHeight, Math.round(document.querySelector('[data-mv-wrap=\"inicio\"] svg').getBoundingClientRect().height)]")
         check(M + ' Mapa 4.2: llena la pantalla del teléfono sin bajar la página (los botones flotan encima)', alto[0] <= alto[1] + 1 and alto[2] >= alto[1] * 0.8 and page.locator('.hoja [data-donde]').count() == 1, alto)
         check(M + ' Mapa 4.2: la versión se ve arriba, junto al nombre', page.locator('#ver').inner_text() == ver, page.locator('#ver').inner_text())
-        check(M + ' Mapa 4.2: las herramientas de agente van detrás de un solo botón (cerrado al abrir)', page.locator('[data-ag-panel]').count() == 1 and page.locator('[data-ag-tools]').count() == 0 and page.locator('[data-pin-bar]').count() == 0)
+        check(M + ' 5.15 Las herramientas de agente van detrás de una sola estrella sobre el mapa (cerrada al abrir)', page.locator('[data-ag-panel]').count() == 1 and page.locator('[data-ag-tools]').count() == 0 and page.locator('[data-pin-bar]').count() == 0)
         taller(page)
         check(M + ' Mapa 4.2: al abrirlo, «Modo campo» sale una sola vez, con pin, «Estoy aquí», «Pegar enlace» y la beta', page.locator('[data-ir-campo]').count() == 1 and page.locator('[data-ag-tools] [data-pin-modo]').count() == 1 and page.locator('[data-ag-tools] [data-beta-card]').count() == 1 and page.locator('[data-publish]:not(#tabs [data-publish])').count() == 0)
-        page.click('[data-ag-panel]')
+        page.click('#dlg [data-close]'); abrir_cerca(page)
         lista = page.locator('[data-cerca-lista]')
         check(M + ' Lista al lado del mapa: «Cerca del Parque» (sin ubicarte) con «Muy cerca» y «Cerca»', lista.count() == 1 and 'Cerca del Parque' in lista.inner_text() and 'MUY CERCA' in lista.inner_text().upper() and lista.locator('[data-cerca]').count() >= 5, lista.inner_text()[:200] if lista.count() else '')
         d_lista = page.evaluate("[...document.querySelectorAll('[data-cerca] small')].map(e => e.textContent)")
@@ -383,14 +392,14 @@ def main():
         punto = page.evaluate("""() => { const z = document.querySelector('.mapa-zona').getBoundingClientRect(), h = document.querySelector('[data-hoja]').getBoundingClientRect(); for (let y = z.top + 110; y < h.top - 30; y += 14) for (let x = z.left + 32; x < z.right - 70; x += 14) { const e = document.elementFromPoint(x, y); if (!e || !e.closest('[data-mv-svg]') || e.closest('[data-mv]')) continue; let ok = true; document.querySelectorAll('[data-mv-wrap="inicio"] [data-mv] .punto').forEach(d => { const r = d.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) < 35) ok = false; }); if (ok) return [x, y]; } return null; }""")
         page.mouse.click(punto[0], punto[1]); page.wait_for_timeout(200)
         m1 = page.inner_text('[data-donde-txt]')
-        check(M + ' 5.3 Un punto manual se puede marcar donde faltan calles sin afirmar un nombre', 'falta verificar la calle' in m1 and 'Punto marcado' in page.inner_text('.hoja-tit') and page.locator('[data-marca-aqui]').is_visible(), m1)
+        check(M + ' 5.3 Un punto manual se puede marcar donde faltan calles sin afirmar un nombre', 'Calle sin nombre todavía' in m1 and 'Punto marcado' in page.inner_text('.hoja-tit') and page.locator('[data-marca-aqui]').is_visible(), m1)
         page.click('[data-marca-aqui]'); page.wait_for_timeout(200)
         traz = page.evaluate("JSON.parse(localStorage.getItem('naihual.trazo') || '[]').length")
         check(M + ' 5.0 «Estoy aquí» deja tu punto ahí y lo suma a tu camino (guardado solo en el teléfono)', page.inner_text('[data-donde-txt]') == m1 and page.locator('#mv-yo').count() == 1 and traz == 1 and page.locator('.mv-trazo-p').count() == 1, [page.inner_text('[data-donde-txt]'), traz])
         check(M + ' 5.14 Sin franja de volcanes: queda el botón «Volcán de Agua» y el norte arriba (sin «N» si no gira)', page.locator('[data-hz-cinta]').count() == 0 and page.locator('[data-volcan]').count() == 1 and page.locator('[data-norte]').is_hidden() and page.locator('[data-br-fijar], [data-br-bloquear]').count() == 0)
         # --- 5.1: el mapa sin caja cerrada y «Dibujar calle» con el dedo ---
         check(M + ' 5.3 El fondo no dibuja calles sin datos', page.locator('.mapa-app .mv-niebla, .mapa-app .mv-tramo').count() == 0 and page.locator('.mapa-cobertura').is_visible())
-        page.click('[data-dibujar]'); page.wait_for_timeout(150)
+        taller(page); page.click('#dlg [data-dibujar]'); page.wait_for_timeout(150)
         zb = page.locator('.mapa-zona').bounding_box(); hb = page.locator('[data-hoja]').bounding_box()
         y0 = min(zb['y'] + zb['height'] * 0.55, hb['y'] - 40); x0 = zb['x'] + 30
         vb0 = page.get_attribute('[data-mv-svg]', 'viewBox')
@@ -402,7 +411,7 @@ def main():
         page.mouse.move(x0, y0); page.mouse.down(); page.mouse.move(x0 + 3, y0 + 1); page.mouse.up(); page.wait_for_timeout(150)
         check(M + ' 5.1 Un trazo muy corto no se guarda', len(page.evaluate("JSON.parse(localStorage.getItem('naihual.dibujo') || '[]')")) == 1)
         page.click('[data-dibujo-bar] [data-dibujar]'); page.wait_for_timeout(150)
-        check(M + ' 5.1 «Listo» cierra el lápiz y la calle se queda', page.locator('[data-dibujo-bar]').count() == 0 and page.locator('.mv-lapiz').count() == 1 and page.locator('.mv-dibujo').count() == 1)
+        check(M + ' 5.1 «Listo» cierra el lápiz y la calle se queda', page.locator('[data-dibujo-bar]').count() == 0 and page.locator('[data-pastilla]').count() == 1 and page.locator('.mv-dibujo').count() == 1)
         page.click('[data-hoja-toggle]')
         check(M + ' 5.1 Tus calles dibujadas se pueden borrar desde «Ver más»', page.locator('[data-dibujo-borrar]').count() == 1)
         page.once('dialog', lambda d: d.accept()); page.click('[data-dibujo-borrar]'); page.wait_for_timeout(150)
@@ -420,10 +429,11 @@ def main():
         check(M + ' 5.13 Perfiles de este teléfono: Visitante, Diego, Gaby, Agente 1 y Agente 2', page.locator('[data-perfil-usar]').count() == 5 and page.locator('[data-perfil-usar][aria-pressed="true"]').count() == 1 and all(any(n in x for x in nombres) for n in ('Visitante', 'Diego', 'Gaby', 'Agente 1', 'Agente 2')), nombres)
         page.fill('[data-bform="perfil"] input[name="nombre"]', 'Diego prueba'); page.click('[data-bform="perfil"] button[type="submit"]'); page.wait_for_timeout(150)
         check(M + ' 5.0 El perfil se puede renombrar en el teléfono', page.locator('#perfil-btn').get_attribute('title') == 'Diego prueba')
-        abrir_cerca(page); page.click('[data-donde-ref="catedral"]')
-        dt = page.inner_text('[data-donde-txt]')
-        check(M + ' 5.3 El atajo a la Catedral usa la ubicación documentada y la llama aproximada', 'Catedral de San José' in dt and 'aproximado' in dt and page.locator('#mv-yo').is_visible(), dt)
         abrir_cerca(page)
+        check(M + ' 5.15 Cerca sin repetidos: sin «Tengo hambre», sin «Quiero caminar», sin la segunda lista de lugares ni el botón de agente', page.locator('[data-hambre], [data-caminar], [data-donde-ref], .hoja [data-ag-panel]').count() == 0 and page.locator('[data-modo="juego"]').inner_text() == 'Mis calles')
+        cat_geo = page.evaluate("(() => { const c = window.NAIHUAL_LUGARES.find(r => r.id === 'catedral').coords; return { latitude: c.lat, longitude: c.lng, accuracy: 5 }; })()")
+        page.context.grant_permissions(['geolocation']); page.context.set_geolocation(cat_geo)
+        page.click('[data-cerca-cerrar]'); page.click('[data-donde]'); page.wait_for_timeout(1500); page.context.clear_permissions(); abrir_cerca(page)
         lt = page.inner_text('[data-cerca-lista]')
         check(M + ' Ya ubicado, la lista cuenta desde tu punto: «Cerca de vos» y la Catedral «aquí»', 'Cerca de vos' in lt and page.locator('[data-cerca="p:catedral"] small').inner_text() == 'aquí', lt[:160])
         page.click('[data-cerca-cerrar]')
@@ -441,21 +451,15 @@ def main():
         page.click('[data-marca-cancelar]') if page.locator('[data-marca-cancelar]').count() else None
         page.click('[data-mv-zoom="-1"]'); page.click('[data-mv-zoom="-1"]'); page.click('[data-mv-zoom="-1"]')
         etiquetas = page.evaluate("[...document.querySelectorAll('[data-mvfiltro]')].map(e => e.textContent.trim())")
-        check(M + ' 4.3 Los filtros son las 5 categorías de Diego, cada una con su color', etiquetas == ['Todo', 'Hostales/hoteles', 'Restaurantes/cafés', 'Bares/música', 'Cultura/museos/artesanos/artistas', 'Paisajes/foto/postales'] and page.locator('[data-mvfiltro] .chip-dot').count() == 5, etiquetas)
+        check(M + ' 5.15 Los filtros son las 5 categorías de Diego con nombres cortos, cada una con su color', etiquetas == ['Todo', 'Dormir', 'Comer', 'Noche', 'Cultura', 'Paisajes'] and page.locator('[data-mvfiltro] .chip-dot').count() == 5, etiquetas)
         abrir_cerca(page); page.click('[data-mvfiltro="paisajes"]')
         cats = page.evaluate("[...document.querySelectorAll('[data-mv^=\"p:\"]')].map(e => e.getAttribute('data-mv').slice(2))")
         check(M + ' 5.3 El filtro de paisajes excluye monumentos y no usa pines sin fuente autorizada', cats == ['tanque'] and 'Paisajes/foto/postales' in page.inner_text('.cerca-head b'), cats)
         page.click('[data-mvfiltro="all"]')
         page.click('[data-cerca="p:arco"]') if page.locator('[data-cerca="p:arco"]').count() else page.locator('[data-cerca]').first.click()
         k_card = page.locator('[data-mv-card]').get_attribute('data-mv-card'); n_card = page.locator('[data-mv-card] h3').inner_text()
-        page.click('[data-mv-card] [data-estoy-en]')
-        check(M + ' 4.3 La tarjeta de un lugar trae «Estoy aquí»: tu punto queda en ese lugar', n_card in page.inner_text('[data-donde-txt]') and page.locator('[data-mv-card]').count() == 0, [k_card, page.inner_text('[data-donde-txt]')])
-        abrir_cerca(page); page.click('[data-hambre]')
-        cats = page.evaluate("[...document.querySelectorAll('[data-mv^=\"p:\"]')].map(e => e.getAttribute('data-mv').slice(2))")
-        check(M + ' 5.3 «Tengo hambre» aplica el filtro con un aviso si todavía faltan coordenadas documentadas', not cats and 'Restaurantes/cafés' in page.inner_text('.cerca-head b'), cats)
-        page.click('[data-hambre]')
-        page.click('[data-caminar]')
-        check(M + ' «Quiero caminar» abre las playlists con su mapa dibujado', page.locator('[data-route-detail]').count() == 1 and page.locator('.mapframe svg').count() == 1)
+        check(M + ' 5.15 La ficha de un lugar queda en lo justo: «Vamos», «Info» y guardar (sin «Estoy aquí» repetido)', page.locator('[data-mv-card] [data-estoy-en]').count() == 0 and page.locator('[data-mv-card] [data-vamos], [data-mv-card] a[href*="google.com/maps"]').count() >= 1 and page.locator('[data-mv-card] [data-open]').count() == 1, k_card)
+        page.click('[data-mv-cerrar]')
         # --- 5.2: volver a tu punto, incluso donde todavía faltan calles ---
         cm = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                                  geolocation={'latitude': 14.55649, 'longitude': -90.74670, 'accuracy': 6},
@@ -473,7 +477,7 @@ def main():
                 && r.top > a.top && r.bottom < document.querySelector('.hoja').getBoundingClientRect().top;
             }""")
         check(M + ' 5.3 Tu punto se centra fuera de las calles conocidas y sin contar cuadras',
-              'falta verificar la calle' in pm.locator('[data-donde-txt]').inner_text() and punto_visible()
+              'Calle sin nombre todavía' in pm.locator('[data-donde-txt]').inner_text() and punto_visible()
               and pm.locator('[data-donde-txt] .donde-acc').inner_text() == '±6 m')
         abrir_cerca(pm)
         check(M + ' 5.3 Cerca conserva tu ubicación fuera del centro',
@@ -606,6 +610,7 @@ def main():
         page.click('[data-tab="inicio"]')
         taller(page)
         check(M + ' Inicio: tarjeta de la beta', page.locator('[data-beta-card]').count() == 1 and '0 anotaciones' in page.locator('[data-beta-card]').inner_text().lower())
+        page.click('#dlg [data-close]')
         check(M + ' Botón de emergencias visible', page.locator('#sos').is_visible())
         page.click('#sos')
         check(M + ' Emergencias (3.18): 110, 122, 123 y 1500, cada uno se puede marcar, con su fuente', [a.get_attribute('href') for a in page.locator('#dlg [data-sos-list] a').all()] == ['tel:110', 'tel:122', 'tel:123', 'tel:1500'] and 'INGUAT' in page.inner_text('#dlg [data-sos-src]'), page.inner_text('#dlg'))
@@ -956,9 +961,9 @@ def main():
                 check('[pública] El patrocinado se identifica', 'Patrocinado' in cards.nth(1).inner_text() and 'Patrocinado' not in cards.nth(0).inner_text())
                 check('[pública] La fuente con enlace se puede abrir', cards.nth(0).locator('details.seal a[href="https://example.com/fuente-a"]').count() == 1)
                 check('[pública] 390 px sin desplazamiento horizontal (3 cafés)', no_hscroll(page))
-                page.click('#lang-en')
+                page.click('#lang-btn[data-lang="en"]')
                 check('[pública] Inglés: «Verified · Oct 20, 2026»', 'Verified · Oct 20, 2026' in page.locator('.cards.pilot').last.inner_text())
-                page.click('#lang-es')
+                page.click('#lang-btn[data-lang="es"]')
             page.click('[data-tab=\"guia\"]'); page.click('[data-conoce] [data-go=\"explorar\"]')
             feed = page.inner_text('main')
             n_pub = {'cero': 0, 'uno': 1, 'cuatro': 4}[name]
@@ -1234,7 +1239,7 @@ def main():
         pa.wait_for_selector('#tabs [data-publish]')
         k = kv()
         taller(pa)
-        check(R + ' Agente adentro: «+ Publicar» en la barra, taller a la vista y el círculo dice quién es', barra(pa) == ['Mapa', 'Descubrir', 'Publicar', 'Guía', 'Mío'] and pa.locator('[data-beta-card]').count() == 1 and (pa.click('[data-perfil-abrir]') or True) and '★ Ana' in pa.inner_text('[data-menu-perfil] h2') and pa.locator('[data-menu-perfil] [data-pf-agente]').count() == 1 and (pa.click('#dlg [data-close]') or True), barra(pa))
+        check(R + ' Agente adentro: «+ Publicar» en la barra, taller a la vista y el círculo dice quién es', barra(pa) == ['Mapa', 'Descubrir', 'Publicar', 'Guía', 'Mío'] and pa.locator('[data-beta-card]').count() == 1 and (pa.click('#dlg [data-close]') or True) and (pa.click('[data-perfil-abrir]') or True) and '★ Ana' in pa.inner_text('[data-menu-perfil] h2') and pa.locator('[data-menu-perfil] [data-pf-agente]').count() == 1 and (pa.click('#dlg [data-close]') or True), barra(pa))
         check(R + ' El servidor guarda solo la huella de la palabra, nunca la palabra', 'cfg:clave' in k and len(k['cfg:clave'].get('hash', '')) == 64 and 'palabra-secreta-1' not in json.dumps(k), k.get('cfg:clave'))
         # --- El agente publica, anota algo privado y marca «me gustó» ---
         pa.click('#tabs [data-publish]')
@@ -1266,7 +1271,7 @@ def main():
         pa.goto(url); pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(500)
         taller(pa)
         check(P_ + ' El agente ve la barra del mapa: «Poner pin», «Estoy aquí» y «Pegar enlace»', pa.locator('[data-pin-bar] [data-pin-modo]').count() == 1 and pa.locator('[data-pin-aqui]').count() == 1 and pa.locator('[data-pin-enlace]').count() == 1)
-        pa.click('[data-pin-modo]')
+        taller(pa); pa.click('#dlg [data-pin-modo]')
         check(P_ + ' «Poner pin» pide tocar el mapa dibujado', pa.locator('[data-mv-wrap="inicio"].poniendo').count() == 1 and pa.locator('[data-pin-hint]').is_visible())
         bx = pa.locator('[data-mv-wrap="inicio"] svg').bounding_box(); pa.locator('[data-mv-wrap="inicio"] svg').click(position={'x': bx['width'] * 0.3, 'y': bx['height'] * 0.55}); pa.wait_for_selector('[data-bform="pin2"]')
         pa.fill('[data-bform="pin2"] input[name="nombre"]', 'Comedor de prueba'); pa.fill('[data-bform="pin2"] textarea[name="nota"]', 'Pepián los jueves')
@@ -1275,7 +1280,7 @@ def main():
         nc = [x for x in kv().get('col:campo', []) if x.get('tipo') == 'nota_claude' and x.get('lugar') == 'Comedor de prueba']
         check(P_ + ' 5.12 Tocar el mapa → ventana nueva; «Enviar a Claude»: borrador con el punto, «comida» y quién lo puso; la nota no queda en el pin, me llega privada', len(pins) == 1 and pins[0].get('estado') == 'borrador' and not pins[0].get('pub') and pins[0].get('categoria') == 'comida' and pins[0].get('cats') == ['comida'] and pins[0].get('de') == 'Ana' and 14.4 < pins[0].get('lat', 0) < 14.72 and not pins[0].get('nota') and len(nc) == 1 and nc[0].get('texto') == 'Pepián los jueves', [pins, nc])
         # Enlace corto (sin punto) no alcanza; enlace largo sí.
-        pa.click('[data-pin-enlace]'); pa.fill('[data-bform="pin"] input[name="nombre"]', 'Panadería del enlace')
+        taller(pa); pa.click('#dlg [data-pin-enlace]'); pa.fill('[data-bform="pin"] input[name="nombre"]', 'Panadería del enlace')
         pa.fill('[data-bform="pin"] input[name="maps"]', 'https://maps.app.goo.gl/abc123'); pa.click('[data-bform="pin"] [data-pin-borrador]')
         corto = pa.locator('[data-bform="pin"] [data-post-msg]').inner_text()
         pa.fill('[data-bform="pin"] input[name="maps"]', 'https://www.google.com/maps/place/Pan/@14.5581,-90.7302,17z'); pa.select_option('[data-bform="pin"] select[name="categoria"]', 'postres'); pa.click('[data-pin-save="publicado"]'); pa.wait_for_timeout(900)
@@ -1283,7 +1288,7 @@ def main():
         check(P_ + ' Pegar enlace: el corto avisa que no trae el punto; el largo guarda el punto y se publica', 'no trae el punto' in corto and len(pe) == 1 and pe[0].get('lat') == 14.5581 and pe[0].get('lng') == -90.7302 and pe[0].get('pub') == 1 and pe[0].get('categoria') == 'postres', [corto, pe])
         # Estoy aquí (ubicación del teléfono simulada en el Parque Central).
         ca.grant_permissions(['geolocation']); ca.set_geolocation({'latitude': 14.5573, 'longitude': -90.7337})
-        pa.click('[data-pin-aqui]'); pa.wait_for_selector('[data-bform="pin2"][data-lat]'); pa.fill('[data-bform="pin2"] input[name="nombre"]', 'Café donde estoy'); pa.press('[data-bform="pin2"] input[name="nombre"]', 'Enter'); pa.wait_for_timeout(1200)
+        taller(pa); pa.click('#dlg [data-pin-aqui]'); pa.wait_for_selector('[data-bform="pin2"][data-lat]'); pa.fill('[data-bform="pin2"] input[name="nombre"]', 'Café donde estoy'); pa.press('[data-bform="pin2"] input[name="nombre"]', 'Enter'); pa.wait_for_timeout(1200)
         pins = [x for x in kv().get('col:beta', []) if x.get('tipo') == 'pin']; pq = [x for x in pins if x.get('nombre') == 'Café donde estoy']
         check(P_ + ' «Estoy aquí» toma el punto del teléfono; Enter guarda como borrador', len(pq) == 1 and abs(pq[0]['lat'] - 14.5573) < 1e-4 and pq[0].get('estado') == 'borrador', pq)
         # El visitante solo recibe y ve el publicado.
@@ -1491,7 +1496,7 @@ def main():
         # Un punto que la app no conoce, sin señal: se guarda callado para «Actualizar».
         pa.click('[data-casa]') if pa.locator('[data-casa-panel]').count() else None
         sv = pa.locator('[data-mv-wrap="inicio"] svg'); bx = sv.bounding_box()
-        for _ in range(3): pa.click('[data-mv-zoom="1"]')
+        acercar(pa, 3)
         pa.wait_for_timeout(300)
         # Un punto sin ningún lugar a menos de ~100 px (a este acercamiento, más de 40 m).
         vacio = pa.evaluate("""() => { const z = document.querySelector('.mapa-zona').getBoundingClientRect();
@@ -1502,7 +1507,7 @@ def main():
         pa.mouse.click(vacio[0], vacio[1]); pa.wait_for_timeout(300)
         check(A_ + ' Sin señal, tocar un punto desconocido lo guarda para revisar después, sin avisos', len(pa.evaluate("JSON.parse(localStorage.getItem('naihual.revisar') || '[]')")) == 1 and pa.locator('[data-google-punto]').count() == 0 and pa.locator('[data-revisar]').count() == 0)
         # Dibujar una calle con el dedo, sin señal.
-        pa.click('[data-dibujar]'); sv = pa.locator('[data-mv-wrap="inicio"] svg'); bx = sv.bounding_box()
+        taller(pa); pa.click('#dlg [data-dibujar]'); sv = pa.locator('[data-mv-wrap="inicio"] svg'); bx = sv.bounding_box()
         x0, y0 = bx['x'] + bx['width'] * 0.3, bx['y'] + bx['height'] * 0.45
         pa.mouse.move(x0, y0); pa.mouse.down()
         for i in range(1, 12): pa.mouse.move(x0 + i * 12, y0 + i * 3)
@@ -1514,8 +1519,8 @@ def main():
         # Vuelve la señal: la solicitud se manda sola y aparece «Actualizar · 1».
         ca.set_offline(False); SIN_SENAL.discard('agente'); pa.evaluate("window.dispatchEvent(new Event('online'))"); pa.wait_for_timeout(1500)
         ent_calle = [x for x in kv().get('col:entrada', []) if x.get('tipo') == 'calle']
-        check(A_ + ' Con señal: la solicitud de la calle se manda sola (sin nombres) y sale «Actualizar · 1»', len(ent_calle) == 1 and ent_calle[0].get('aparato', '').startswith('ap-') and 'Ana' not in json.dumps(ent_calle) and pa.locator('[data-revisar]').count() == 1, ent_calle)
-        pa.click('[data-revisar]'); pa.wait_for_selector('[data-revisar-lista]')
+        check(A_ + ' Con señal: la solicitud de la calle se manda sola (sin nombres) y la estrella del agente marca 1 por actualizar', len(ent_calle) == 1 and ent_calle[0].get('aparato', '').startswith('ap-') and 'Ana' not in json.dumps(ent_calle) and pa.locator('[data-herr-abrir] [data-revisar-n]').inner_text() == '1', ent_calle)
+        taller(pa); pa.click('#dlg [data-revisar]'); pa.wait_for_selector('[data-revisar-lista]')
         href = pa.locator('[data-revisar-abrir]').first.get_attribute('href')
         check(A_ + ' «Actualizar» abre ese punto en Google (solo para confirmar)', href.startswith('https://www.google.com/maps/search/?api=1&query=14.'), href)
         pa.click('[data-revisar-listo]')
@@ -1526,11 +1531,11 @@ def main():
             pg.wait_for_selector('#tabs [data-publish]'); pg.click('[data-tab="inicio"]'); pg.wait_for_timeout(600); taller(pg)
             return c, pg, er
         pa.reload(); pa.wait_for_selector('[data-mv-wrap="inicio"]'); pa.wait_for_timeout(900); taller(pa)
-        check(A_ + ' Quien la dibujó no la puede aprobar', pa.locator('[data-sol-abrir]').count() == 1 and (pa.click('[data-sol-abrir]') or True) and pa.locator('[data-sol-ok]').count() == 0)
+        check(A_ + ' Quien la dibujó no la puede aprobar', pa.locator('[data-sol-abrir]').count() == 1 and (pa.click('#dlg [data-sol-abrir]') or True) and pa.locator('[data-sol-ok]').count() == 0)
         pa.click('#dlg [data-close]')
-        cb, pb, eb = otro_agente('Beto'); pb.click('[data-sol-abrir]'); pb.click('[data-sol-ok]'); pb.wait_for_timeout(900)
+        cb, pb, eb = otro_agente('Beto'); taller(pb); pb.click('#dlg [data-sol-abrir]'); pb.click('[data-sol-ok]'); pb.wait_for_timeout(900)
         check(A_ + ' Primer agente: queda 1 de 2 y todavía no entra al mapa de todos', not kv().get('col:calles') and 'Falta' in pb.locator('#toast').inner_text())
-        cc2, pc2, ec2 = otro_agente('Caro'); pc2.click('[data-sol-abrir]'); pc2.click('[data-sol-ok]'); pc2.wait_for_timeout(900)
+        cc2, pc2, ec2 = otro_agente('Caro'); taller(pc2); pc2.click('#dlg [data-sol-abrir]'); pc2.click('[data-sol-ok]'); pc2.wait_for_timeout(900)
         check(A_ + ' Segundo agente distinto: aprobada y entra al mapa de todos', len(kv().get('col:calles', [])) == 1 and 'Aprobada' in pc2.locator('#toast').inner_text())
         vistos['visitante'].clear(); pv.goto(url); pv.reload(); pv.wait_for_selector('[data-mv-wrap="inicio"]'); pv.wait_for_timeout(900)
         check(A_ + ' El visitante ya la ve como calle aprobada, sin saber quién la dibujó ni quién votó', pv.locator('.mv-tramo.aprobada').count() == 1 and 'ap-' not in ' '.join(b for _, _, _, b in vistos['visitante']))
@@ -1552,7 +1557,9 @@ def main():
         pv.click('[data-tab="inicio"]')
         cd8, pd8, ed8 = otro_agente('Dani')
         check(G_ + ' 5.14 Agente: sin franja de volcanes; botón «Volcán de Agua» con flecha y mapa con el norte arriba', pd8.locator('[data-hz-cinta], [data-br-dial], [data-br-fijar], [data-br-bloquear]').count() == 0 and pd8.locator('[data-volcan]').count() == 1 and 'rotate(0' in (pd8.locator('.mv-giro').get_attribute('style') or '') and pd8.locator('[data-norte]').is_hidden())
-        check(G_ + ' Agente: arriba del mapa dice que entraste como agente', 'Dani' in pd8.inner_text('.mv-agente-ok'))
+        taller(pd8)
+        check(G_ + ' 5.15 Agente: la estrella abre sus herramientas con su nombre (sin letrero fijo sobre el mapa)', pd8.locator('.mv-agente-ok').count() == 0 and 'Dani' in pd8.inner_text('#dlg [data-herr-dlg] h2'))
+        pd8.click('#dlg [data-close]')
         pd8.click('[data-volcan]'); pd8.wait_for_selector('#dlg [data-volcan-info]')
         check(G_ + ' 5.14 «¿Dónde está el Volcán de Agua?» muestra un dibujo (Agua al sur; Fuego y Acatenango a la derecha) sin alturas inventadas', pd8.locator('#dlg .volcan-dibujo').count() == 1 and 'Acatenango' in pd8.inner_text('#dlg') and ' m ' not in pd8.inner_text('#dlg [data-volcan-info] p'))
         pd8.click('#dlg [data-close]')
@@ -1600,12 +1607,10 @@ def main():
         check(G_ + ' Cada logro se gana una sola vez (no infinitos): seguir caminando no lo repite', (lg2.get('hechos') or {}).get('m10') == (lg.get('hechos') or {}).get('m10') and (lg2.get('pts') or {}).get('m10') == 20)
         check(G_ + ' 5.12 El doble toque ya no marca esquina: vuelve a acercar el mapa', (lg2.get('c') or {}).get('esquina', 0) == (lg_a.get('c') or {}).get('esquina', 0) and pd8.locator('[data-mv-wrap="inicio"] svg').get_attribute('viewBox') != vb0, [lg2.get('c'), vb0])
         check(G_ + ' 5.12 Formas de casas (Microsoft, ODbL) en gris, y se llenan donde caminaste', pd8.locator('.mv-formas').count() == 1 and len(pd8.locator('#mv-formas-on').get_attribute('d') or '') > 20)
-        pd8.click('[data-herr-min]'); pd8.wait_for_timeout(200)
-        mini = pd8.locator('.mv-herr.min').count() == 1 and pd8.locator('.mapa-zona [data-dibujar]').count() == 0 and pd8.locator('[data-casa]').count() == 0
-        pd8.click('[data-herr-min]'); pd8.wait_for_timeout(200)
-        check(G_ + ' 5.12 «Ocultar» minimiza Dibujar calle, Volver a casa y Agente; «Herramientas» los vuelve a mostrar', mini and pd8.locator('.mapa-zona [data-dibujar]').count() == 1 and pd8.locator('[data-casa]').count() == 1)
-        pd8.click('[data-gestos]'); pd8.wait_for_selector('#dlg [data-gestos-lista]')
-        check(G_ + ' 5.12 El botón «?» explica todos los gestos', 'Dejar el dedo apretado' in pd8.inner_text('#dlg [data-gestos-lista]') and 'Doble toque' in pd8.inner_text('#dlg [data-gestos-lista]'))
+        pas = pd8.locator('[data-pastilla] button').count()
+        check(G_ + ' 5.15 Sobre el mapa, una sola columna de íconos: volcán, casa y estrella (sin «Ocultar», sin «?» ni «Dibujar calle» sueltos)', pas == 3 and pd8.locator('[data-herr-min], .mapa-zona [data-gestos], .mapa-zona > [data-dibujar], .mv-herr').count() == 0, pas)
+        pd8.click('[data-perfil-abrir]'); pd8.click('[data-menu-perfil] [data-gestos]'); pd8.wait_for_selector('#dlg [data-gestos-lista]')
+        check(G_ + ' 5.15 Los gestos se explican desde el menú del perfil', 'Dejar el dedo apretado' in pd8.inner_text('#dlg [data-gestos-lista]') and 'Doble toque' in pd8.inner_text('#dlg [data-gestos-lista]'))
         pd8.click('#dlg [data-close]')
         pd8.click('[data-juego-fin]') if pd8.locator('[data-juego-fin]').count() else None
         pd8.wait_for_timeout(300)
@@ -1861,7 +1866,7 @@ def main():
             vals = {'¿Dónde estoy?': contrast(p2, '#donde-btn'), 'pestaña activa': contrast(p2, '#tabs [aria-current="page"]'), 'beta': contrast(p2, '[data-beta-card] .btn.primary')}
             p2.evaluate('''document.querySelector('.hoja').insertAdjacentHTML('beforeend', '<div class="hoja-tit"><p class="donde-txt" id="m-pos">Punto marcado</p></div>')''')
             vals['estado de ubicación'] = contrast(p2, '#m-pos')
-            p2.click('[data-tab="guia"]'); p2.click('#chips [data-chip="cafe"]')
+            p2.click('#dlg [data-close]'); p2.click('[data-tab="guia"]'); p2.click('#chips [data-chip="cafe"]')
             p2.wait_for_timeout(150)
             vals['sello verificado'] = contrast(p2, 'details.seal.ok summary')
             vals['patrocinado'] = contrast(p2, '.tag.sp')
