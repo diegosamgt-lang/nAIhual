@@ -70,3 +70,9 @@ window.NAIHUAL_LUGARES = [
   {"id": "yellowhouse", "coords": {"lat": 14.560797, "lng": -90.737102, "aprox": false, "fuente": "OpenStreetMap"}, "nombre": "Yellow House Hostel", "categoria": "hospedaje", "direccion": "1a Calle Poniente 24", "tipo": "Hostal", "fuente": "Hostelworld · hostales en Antigua", "fuente_url": "https://www.hostelworld.com/hostels/north-america/guatemala/antigua/", "estado": "borrador", "guardianes": ["iq"], "consulta_web": "2026-10-29", "pendiente": "Dirección según OpenStreetMap (16-nov-2026): confirmala en Google Maps. Sin calificaciones (B6).", "origen": "ia"},
   {"id": "casicasa", "coords": {"lat": 14.550961, "lng": -90.734102, "aprox": false, "fuente": "OpenStreetMap"}, "nombre": "Casi Casa", "categoria": "hospedaje", "direccion": "5a Avenida Sur 21", "tipo": "Hostal", "fuente": "Hostelworld · hostales en Antigua", "fuente_url": "https://www.hostelworld.com/hostels/north-america/guatemala/antigua/", "estado": "borrador", "guardianes": ["iq"], "consulta_web": "2026-10-29", "pendiente": "Dirección según OpenStreetMap (16-nov-2026): confirmala en Google Maps. Sin calificaciones (B6).", "origen": "ia"}
 ];
+
+// Dirección publicada por el negocio. Sin coordenadas ni afirmación de visita.
+window.NAIHUAL_DIRECCIONES = [
+  {nombre:'Doña Luisa Xicotencatl',direccion:'4a Calle Oriente 12',url:'https://donaluisaxicotencatl.com/',fecha:'2026-12-26'},
+  {nombre:'Mesón Panza Verde',direccion:'5a Avenida Sur 19',url:'https://es.panzaverde.com/contact',fecha:'2026-12-26'}
+];
