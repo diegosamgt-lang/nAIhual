@@ -1,4 +1,4 @@
-"""Recorridos de 5.16 con la app y el Worker locales. No escribe en producción.
+"""Recorridos de 5.17 con la app y el Worker locales. No escribe en producción.
 CHROMIUM_PATH=/ruta/a/chrome python3 pruebas/prueba_calle.py
 """
 import os
@@ -45,17 +45,46 @@ def probar(browser, url, api):
         return json.load(urllib.request.urlopen(api+'__kv',timeout=5))
     def shot(p,name):
         if os.getenv('CAPTURAS'):
+            p.evaluate('''() => Promise.all(document.getAnimations().filter(a =>
+                a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))''')
             p.screenshot(path=os.path.join(os.environ['CAPTURAS'],name+'.png'))
     errors=[]
     connected=[True]
     a=agente('Prueba A')
     v=telefono()
+    # La 5.16 cambiaba de aspecto con el sistema y la pantalla de escritorio.
+    # Verificamos la disposición real en la ventana de Diego y dos teléfonos.
+    for w,h in [(320,600),(390,844),(862,854)]:
+        v.set_viewport_size({'width':w,'height':h})
+        v.emulate_media(color_scheme='dark')
+        v.wait_for_selector('[data-ubicar17]')
+        v.wait_for_function("document.fonts.status === 'loaded'")
+        assert v.locator('html').get_attribute('data-theme')=='light'
+        assert v.evaluate("""() => {
+            const rect=s=>document.querySelector(s).getBoundingClientRect();
+            const panel=rect('.hoja'), mapa=rect('.mapa-zona'), barra=rect('#tabs');
+            const caminar=rect('[data-juego-ini]'), buscar=rect('[data-n-search]');
+            return document.documentElement.scrollWidth<=innerWidth && Math.abs(panel.width-mapa.width)<2
+              && Math.abs(panel.width-barra.width)<2 && panel.width<=510 && panel.top>=mapa.bottom-24
+              && caminar.bottom<=barra.top+1 && buscar.width>mapa.width*.85;
+        }"""), (w,h)
+        shot(v,'inicio-'+str(w))
+    v.set_viewport_size({'width':390,'height':844})
+    v.click('[data-ubicar17]')
+    v.click('[data-centro17="parque"]')
+    assert 'Parque' in v.inner_text('[data-ubicar17]')
+    print('OK · inicio en 320, 390 y 862 px y elección manual del origen')
     v.click('[data-n-cat=comer]')
     assert 'Doña Luisa' in v.inner_text('main')
     assert v.locator('[data-mv="p:parque"]').count()
     connected[0]=False
     v.context.set_offline(True)
     v.click('#tabs [data-proponer]')
+    v.wait_for_function("document.querySelector('#dlg[open]').getBoundingClientRect().height >= innerHeight-1")
+    shot(v,'agregar-visitante')
+    vista=v.locator('.n-map svg').first.get_attribute('viewBox')
+    v.click('[data-zoom17="1"]')
+    assert vista!=v.locator('.n-map svg').first.get_attribute('viewBox')
     v.click('.n-map')
     v.fill('#dlg [name=nombre]','Local visitante')
     v.fill('#dlg [name=texto]','Prueba privada de integración')
@@ -87,8 +116,10 @@ def probar(browser, url, api):
         a.wait_for_timeout(1100)
         a.context.set_geolocation({'latitude':14.55678+i*.00006,'longitude':-90.73402,'accuracy':5})
     a.wait_for_timeout(500)
+    assert a.inner_text('[data-tiempo17]')!='00:00'
     shot(a,'walk')
     a.click('.n-walk [data-n-add]')
+    shot(a,'agregar-agente')
     a.fill('#dlg [name=nombre]','Local agente')
     a.select_option('#dlg select','comida')
     a.fill('#dlg [name=texto]','nota privada XYZ')
