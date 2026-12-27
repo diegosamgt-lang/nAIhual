@@ -543,6 +543,7 @@ def main():
         check(M + ' Sin Aliados Fundadores ni Q250', 'Q250' not in page.inner_text('main') and 'Aliados' not in page.inner_text('main'))
         # --- Mío: perfil y guardados ---
         page.click('[data-tab="guardados"]')
+        page.click('.n-profile summary')
         check(M + ' Mío: «¿Cómo venís a Antigua?» con los 6 perfiles, sin agente', page.locator('[data-perfil]').count() == 6 and 'Agente' not in page.inner_text('[data-perfil-pick]'))
         page.click('[data-perfil="mochilero"]'); page.click('[data-tab="descubrir"]')
         check(M + ' Perfil «Viajo con poco»: primero su playlist, marcada «Para vos», sin esconder las otras', page.locator('.route-card').first.get_attribute('data-route') == 'tanque' and page.locator('.route-card').count() == N_PLAYLISTS and page.locator('.fplay').first.locator('[data-para-vos]').count() == 1)
@@ -555,6 +556,7 @@ def main():
         on = page.evaluate("[...document.querySelectorAll('[data-perfil][aria-checked=\"true\"]')].map(b => b.dataset.perfil)")
         check(M + ' Perfiles como interruptores: hasta 2 encendidos (el tercero apaga el primero)', sorted(on) == ['mochilero', 'turista'], on)
         page.reload(); page.wait_for_selector('main > *'); page.click('[data-tab="guardados"]')
+        page.click('.n-profile summary')
         check(M + ' Los perfiles se quedan en el teléfono', page.locator('[data-perfil][aria-checked="true"]').count() == 2)
         page.click('[data-perfil="turista"]'); page.click('[data-perfil="mochilero"]'); page.click('[data-tab="descubrir"]')
         check(M + ' Apagados, vuelve el orden de siempre', page.locator('.route-card').first.get_attribute('data-route') == 'centro')
@@ -1640,9 +1642,9 @@ def main():
         if pd8.locator('#dlg[open] [data-close]').count(): pd8.click('#dlg [data-close]')
         pd8.click('[data-tab="guardados"]'); pd8.click('.n-log:has([data-logros]) summary'); pd8.wait_for_selector('[data-logros]')
         check(G_ + ' «Mío» muestra el nivel, los puntos y la lista de logros (hechos con ★)', 'Nivel ' in pd8.inner_text('[data-logros]') and pd8.locator('.logro-lista li.hecho').count() >= 4 and pd8.locator('.logro-lista li').count() >= 15)
-        niv = pd8.locator('#perfil-btn .nivel-fig').get_attribute('data-nivel') if pd8.locator('#perfil-btn .nivel-fig').count() else ''
+        niv = pd8.locator('[data-logros] .nivel-fig').get_attribute('data-nivel') if pd8.locator('[data-logros] .nivel-fig').count() else ''
         tot8 = sum((pd8.evaluate("JSON.parse(localStorage.getItem('naihual.logros')).pts") or {}).values())
-        check(G_ + ' 5.13 El nivel sale en una figura bajo el perfil (1–20: rombo de jade) y el aro toma su color', niv == str(tot8 // 100 + 1) and tot8 >= 100 and pd8.locator('#perfil-btn .nivel-fig[data-fig="jade"]').count() == 1 and pd8.evaluate("document.documentElement.getAttribute('data-rango')") == '1' and pd8.locator('[data-figuras] .fig').count() == 6 and pd8.locator('[data-figuras] .fig.on[data-fig-k="jade"]').count() == 1 and pd8.evaluate("getComputedStyle(document.getElementById('perfil-btn')).boxShadow") != 'none', [niv, tot8])
+        check(G_ + ' 5.17 El nivel y su figura de jade están en Mis logros y dejan libre el perfil', niv == str(tot8 // 100 + 1) and tot8 >= 100 and pd8.locator('[data-logros] .nivel-fig[data-fig="jade"]').count() == 1 and pd8.evaluate("document.documentElement.getAttribute('data-rango')") == '1' and pd8.locator('[data-figuras] .fig').count() == 6 and pd8.locator('[data-figuras] .fig.on[data-fig-k="jade"]').count() == 1 and pd8.locator("[data-logros] .nivel-fig").is_visible() and pd8.locator("#perfil-btn .nivel-fig").count()==0, [niv, tot8])
         rec = [x for x in kv().get('col:campo', []) if x.get('tipo') == 'tramo' and x.get('de') == 'Dani']
         check(G_ + ' 5.14 El recorrido del agente ya subió solo al terminar: en «Mío» no queda nada por mandar (nada atrapado en el teléfono)', len(rec) >= 1 and pd8.locator('[data-recorrido-mandar]').count() == 0, len(rec))
         check(G_ + ' Consola sin errores', not ed8, ed8)
@@ -1669,7 +1671,7 @@ def main():
         sw_txt = open(os.path.join(APP, 'sw.js'), encoding='utf-8').read()
         archivos = sorted({f for f in re.findall(r"'\./([^']*)'", sw_txt) if f})
         peso = sum(os.path.getsize(os.path.join(APP, f)) for f in archivos)
-        check(L_ + ' Toda la app (lo que se guarda en el teléfono) pesa menos de 1 MB', peso < 1000000 and len([f for f in archivos if f.startswith('fonts/')]) == 5, peso)
+        check(L_ + ' Toda la app (lo que se guarda en el teléfono) pesa menos de 1 MB', peso < 1000000 and {f for f in archivos if f.startswith('fonts/')} == {'fonts/'+f for f in os.listdir(os.path.join(APP,'fonts')) if f.endswith('.woff2')}, peso)
         check(L_ + ' Las letras salen de la app misma, no de Google', 'fonts.googleapis' not in code and "font-src 'self'" in code and all(os.path.exists(os.path.join(APP, f)) for f in archivos))
         cs = browser.new_context(viewport={'width': 390, 'height': 844}); ps = cs.new_page(); es_ = []
         ps.on('pageerror', lambda e: es_.append(str(e)))
@@ -1677,7 +1679,12 @@ def main():
         ps.evaluate("navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)")
         ps.wait_for_function("async () => { const k = await caches.keys(); if (!k.length) return false; const c = await caches.open(k[0]); return (await c.keys()).length >= 20; }", timeout=20000)
         cs.set_offline(True); ps.reload(); ps.wait_for_selector('[data-mv-wrap="inicio"]', timeout=15000)
-        letras = ps.evaluate("document.fonts.ready.then(() => document.fonts.check('700 16px Sora') && document.fonts.check('400 16px Inter') && [...document.fonts].some(f => f.family.replace(/\"/g, '') === 'Sora' && f.status === 'loaded'))")
+        letras = ps.evaluate('''async () => {
+          await document.fonts.ready;
+          const familias = ['400 16px Inter', '700 16px Inter', '500 16px "IBM Plex Mono"'];
+          const fuentes = await Promise.all(familias.map(f => document.fonts.load(f)));
+          return fuentes.every((lista,i) => lista.length > 0 && lista.every(f => f.status === 'loaded') && document.fonts.check(familias[i]));
+        }''')
         check(L_ + ' Modo avión: abre entera desde el teléfono, con sus letras', letras and ps.locator('.mv-calles-referencia').count() == 1 and not es_, es_)
         cs.close()
         # --- La política de seguridad de la página (CSP) no rompe la app ---
@@ -1745,6 +1752,7 @@ def main():
         pw13.reload(); pw13.wait_for_selector('main > *'); pw13.wait_for_timeout(1200)
         check(B_ + ' No vuelve a salir; se puede ver otra vez desde el círculo del perfil', pw13.locator('#dlg [data-bienv]').count() == 0 and (pw13.click('[data-perfil-abrir]') or True) and (pw13.click('[data-bienv-otra]') or True) and pw13.locator('#dlg [data-bienv="0"]').count() == 1)
         pw13.keyboard.press('Escape'); pw13.click('[data-tab="guia"]'); pw13.wait_for_selector('[data-faq]')
+        pw13.click('[data-ia-nota] summary')
         nfaq = pw13.locator('[data-faq-q]').count(); nota = pw13.inner_text('[data-ia-nota]')
         pw13.click('[data-faq] summary'); pw13.click('[data-faq-q="sos"]'); pw13.wait_for_timeout(300)
         rsos = pw13.locator('.msg').last.inner_text()
@@ -1763,8 +1771,10 @@ def main():
           localStorage.setItem('naihual.logros', JSON.stringify({ hechos: {}, pts: { x: 99999 }, c: {} })); }""")
         pz.reload(); pz.wait_for_selector('#mv-pintadas-viejas', state='attached'); pz.wait_for_timeout(500)
         vj = pz.evaluate("[...document.querySelectorAll('#mv-pintadas-viejas path')].map(e => [e.getAttribute('data-meses'), e.style.opacity, (e.getAttribute('d') || '').length > 10])")
-        fz = pz.evaluate("[document.querySelector('#perfil-btn .nivel-fig') && document.querySelector('#perfil-btn .nivel-fig').getAttribute('data-fig'), document.querySelector('#perfil-btn .nivel-fig') && document.querySelector('#perfil-btn .nivel-fig').getAttribute('data-nivel'), document.documentElement.getAttribute('data-rango')]")
-        check(G_ + ' 5.13 Calles de hace 2 meses se ven al 42 %; el nivel tope es 100 con el círculo de oro (no baja)', vj == [['2', '0.42', True]] and (pz.locator('#mv-pintadas').get_attribute('d') or '') == '' and fz == ['sol', '100', '6'], [vj, fz])
+        sin_pintar=(pz.locator('#mv-pintadas').get_attribute('d') or '') == ''
+        pz.click('[data-tab=guardados]'); pz.click('details:has([data-logros]) summary')
+        fz = pz.evaluate("[document.querySelector('[data-logros] .nivel-fig') && document.querySelector('[data-logros] .nivel-fig').getAttribute('data-fig'), document.querySelector('[data-logros] .nivel-fig') && document.querySelector('[data-logros] .nivel-fig').getAttribute('data-nivel'), document.documentElement.getAttribute('data-rango')]")
+        check(G_ + ' 5.13 Calles de hace 2 meses se ven al 42 %; el nivel tope es 100 con el círculo de oro (no baja)', vj == [['2', '0.42', True]] and sin_pintar and fz == ['sol', '100', '6'], [vj, fz])
         # 5.13 · «¿Sigue siendo este lugar?»: un lugar conocido sin visitar hace 2 meses pide confirmación; «Sí, sigue» lo quita y la calle vuelve a brillar
         pz.evaluate("""() => { const J = JSON.parse(localStorage.getItem('naihual.juego')); J.desc = { parque: 1 }; J.pts.push([14.556786, -90.734022, Date.now() - 65 * 864e5, true, 5]); localStorage.setItem('naihual.juego', JSON.stringify(J)); }""")
         pz.reload(); pz.wait_for_selector('main > *'); pz.click('[data-tab="guardados"]'); pz.wait_for_timeout(400)
@@ -1867,6 +1877,7 @@ def main():
         ctx.close()
         for scheme in ['light', 'dark']:
             c2, p2, e2 = new_page(browser, url, FIX['cuatro'], scheme, PREV)
+            p2.click('#perfil-btn');p2.click('[data-tema-usar="'+scheme+'"]');p2.click('#dlg [data-close]')
             taller(p2)
             vals = {'¿Dónde estoy?': contrast(p2, '#donde-btn'), 'pestaña activa': contrast(p2, '#tabs [aria-current="page"]'), 'beta': contrast(p2, '[data-beta-card] .btn.primary')}
             p2.evaluate('''document.querySelector('.hoja').insertAdjacentHTML('beforeend', '<div class="hoja-tit"><p class="donde-txt" id="m-pos">Punto marcado</p></div>')''')
@@ -1885,6 +1896,7 @@ def main():
 
         for scheme in ['light', 'dark']:
             c2, p2, e2 = new_page(browser, url, scheme=scheme)
+            p2.click('#perfil-btn');p2.click('[data-tema-usar="'+scheme+'"]');p2.click('#dlg [data-close]')
             valor = contrast(p2, '[data-mv-wrap="inicio"] .geo-nombre', 'fill')
             check('5.4 Contraste ≥ 4.5 en los nombres del mapa (%s)' % scheme, valor >= 4.5, round(valor, 2))
             c2.close()
